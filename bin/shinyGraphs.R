@@ -1,8 +1,9 @@
-myargs = commandArgs(trailingOnly = TRUE)
+myargs <- commandArgs(trailingOnly = TRUE)
+
 # #Expected formats:
-# myargs[1] = "/mnt/ntfs/Output_RNASeq1/DeSeqResults,/mnt/ntfs/Output_RNASeq1/DeSeqResults/GeneEnrich_Results"
+# myargs[1] = "/mnt/ntfs/Output_RNASeq1/DeSeqResults,/mnt/ntfs/Output_RNASeq1/DeSeqResults/GeneEnrich_Results/Upregulated"
 # myargs[2] = "/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries/"
-# myargs[3] = "DESEQ2,GSEA"
+# myargs[3] = "DESEQ2,GSEA_Upregulated"
 
 # Ensure libraries path is loaded first
 if (length(myargs) >= 2) {
@@ -26,18 +27,20 @@ for (pkg in required_libs) {
 folder_paths   <- strsplit(myargs[1], ",")[[1]]
 analysis_modes <- strsplit(myargs[3], ",")[[1]]
 
-# --- MAIN LOOP CHANGED: PDF CREATION IS NOW INSIDE THE LOOP ---
+# --- MAIN LOOP ---
 for (i in seq_along(folder_paths)) {
   folder_path <- folder_paths[i]
   
   # Safeguard against mismatched argument lengths
   mode_name <- if (i <= length(analysis_modes)) analysis_modes[i] else paste0("Folder_", i)
   
-  # Create a clean, unique PDF filename for this specific folder
-  pdf_filename <- sprintf("%s_Analysis_Report.pdf", mode_name)
-  
   cat(sprintf("\n==================================================\n"))
   cat(sprintf("--> Starting Folder %d/%d: %s (%s)\n", i, length(folder_paths), basename(folder_path), mode_name))
+  
+  if (!dir.exists(folder_path)) {
+    cat(sprintf("    ! Directory does not exist: %s. Skipping.\n", folder_path))
+    next
+  }
   
   # Fetch all PNG images inside this directory
   image_files <- list.files(folder_path, pattern = "\\.png$", full.names = TRUE, recursive = TRUE)
@@ -47,30 +50,24 @@ for (i in seq_along(folder_paths)) {
     next
   }
   
+  # Determine save location: Save the PDF directly inside the target folder (or parent)
+  pdf_filename <- file.path(folder_path, sprintf("%s_Analysis_Report.pdf", mode_name))
+  
   cat(sprintf("    Found %d PNG files. Opening dedicated PDF: %s\n", length(image_files), pdf_filename))
   
-  # Set the working directory to this folder so the PDF drops directly inside it
-  if (dir.exists(folder_path)) {
-    setwd(folder_path)
-  }
-  
-  # Open a dedicated PDF graphics device just for this folder
+  # Open a dedicated PDF graphics device using the absolute file path
   pdf(file = pdf_filename, width = 11, height = 8.5) # Landscape orientation
   
   for (img_path in image_files) {
     
-    # Safely compute relative path (e.g., Upregulated/gseMKEGG_DotPlot) without inline closures
+    # Safely compute relative path (e.g., Upregulated/gseMKEGG_DotPlot)
     clean_folder <- normalizePath(folder_path, winslash = "/", mustWork = FALSE)
     clean_img    <- normalizePath(img_path, winslash = "/", mustWork = FALSE)
     
-    # Strip base directory path cleanly
     rel_path <- sub(paste0("^", clean_folder, "/?"), "", clean_img, ignore.case = TRUE)
     img_display_name <- tools::file_path_sans_ext(rel_path)
     
     cat(sprintf("    + Adding image: %s\n", img_display_name))
-    
-    #img_name <- tools::file_path_sans_ext(basename(img_path))
-    #cat(sprintf("    + Adding image: %s\n", img_name))
     
     # Aggressive garbage collection before processing the next image matrix
     gc(verbose = FALSE)
@@ -92,9 +89,9 @@ for (i in seq_along(folder_paths)) {
     title_text <- sprintf("%s | %s", mode_name, img_display_name)
     text_size <- if (nchar(title_text) > 50) 10 else 12
     
-    # Title Header Viewport
+    # Title Header Viewport (FIXED: fontSize -> fontsize)
     pushViewport(viewport(y = 0.95, height = 0.08, just = "top"))
-    grid.text(title_text, gp = gpar(fontface = "bold", fontSize = text_size))
+    grid.text(title_text, gp = gpar(fontface = "bold", fontsize = text_size))
     popViewport()
     
     # Image Viewport with Aspect Ratio Auto-scaling
@@ -121,7 +118,6 @@ for (i in seq_along(folder_paths)) {
       
     }, error = function(e) {
       cat(sprintf("    [ERROR] Failed to render raster for %s. Skipping page.\n", img_display_name))
-      if (length(current.vp()) > 1) popViewport()
     })
     
     # Explicitly release memory right now
@@ -129,7 +125,6 @@ for (i in seq_along(folder_paths)) {
   }
   
   # CRITICAL: Close the PDF device for THIS folder immediately.
-  # This flushes data to disk and completely frees up R's graphical memory allocation.
   cat(sprintf("    Closing PDF device for %s...\n", mode_name))
   while (dev.cur() > 1) {
     invisible(dev.off())
@@ -147,3 +142,4 @@ for (i in seq_along(folder_paths)) {
 
 cat("\n==================================================\n")
 cat("All folders and subdirectories processed completely.\n")
+

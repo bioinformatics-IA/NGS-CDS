@@ -1,3 +1,4 @@
+
 #===============================================================================
 #                         COMMAND LINE ARGUMENTS
 #===============================================================================
@@ -102,7 +103,9 @@ for (pkg in required_libs) {
   })
 }
 
-organism<-"org.Hs.eg.db" #"org.Mm.eg.db"#
+# CHANGED (5): organism DB comes from the optional 9th argument (Java sends the GUI field)
+organism <- if (length(myargs) >= 9 && nzchar(trimws(myargs[9]))) trimws(myargs[9]) else "org.Hs.eg.db"
+cat("[INFO] Annotation organism package:", organism, "\n")
 #Checking whether organism is already installed or not
 installed_packages <- organism %in% rownames(installed.packages(lib = myargs[2]))
 
@@ -125,12 +128,17 @@ suppressPackageStartupMessages(library(organism,lib.loc = myargs[2],character.on
 resAlpha =as.numeric(myargs[3])
 padj = as.numeric(myargs[4])
 log2fold =as.numeric(myargs[5])
+# CHANGED (4): independent filtering must use the same FDR level as the final padj cut-off
+if (!is.na(padj) && !isTRUE(all.equal(resAlpha, padj))) {
+  cat(sprintf("[NOTE] results(alpha) set to the padj cut-off (%g) instead of the typed alpha (%g).\n", padj, resAlpha))
+}
+resAlpha <- padj
 
 #RESULTS OPTIONS
 #FACTORS
 selectedFactor=myargs[6] #Factor Column Name
 value1 = myargs[7] #
-value2 = myargs[8]
+value2 = if (length(myargs) >= 8) myargs[8] else ""   # CHANGED: robust if the argument is missing
 #LIST
 
 readcounts <- readRDS("readcounts.RDS")
@@ -153,7 +161,9 @@ sink.reset <- function(){
 
 setwd(file.path(myargs[1], "DeSeqResults"))
 .libPaths()
-cat("\n=================== DESEQ2 RESULT ANALYSIS STARTED ===================\n")
+cat("===================================================\n")
+cat("========== DESEQ2 RESULT ANALYSIS STARTED =========\n")
+cat("===================================================\n")
 
 tryCatch({
   res <- resultsNames(dds)
@@ -165,92 +175,99 @@ tryCatch({
 
 #STEP 4: Saving RESULTS
 
-if(selectedFactor=="LIST")
-{
-  
-  cat("\nANALYSIS MODE: Processing results by contrast list...\n")
-  
-  #Removing any square brackets from value1
-  value1 = gsub("\\[|\\]", "", value1)
-  #Split value1 on comma and save as a list
-  value1=trimws(strsplit(value1, ",")[[1]])
-  
-  cat("\nSelected values by the user: ", paste(value1, collapse=", "), "\n")
-  
-  # Initialize a data frame to store all results combined
-  combined_res_df <- data.frame()
-  valid_results_names <- resultsNames(dds)
-  
-   for(x in value1) {
-    v <- make.names(x)
-    
-    if(v %in% valid_results_names) {
-  
-          res <- results(dds, alpha=resAlpha, name=v)
-      
-      res <- res[order(res$padj), ]  # order by adjusted p-value
-      
-      # Convert to data frame and add contrast name
-      temp_df <- as.data.frame(res)
-      temp_df$contrast <- v
-      
-      combined_res_df <- rbind(combined_res_df, temp_df)
-      
-      cat("Processed contrast (Direct Match): ", v, "\n")
-      
-    } else {
-      # CASE 2: Attempt auto-swapping placement around '_vs_'
-      # E.g., convert "ZNF384_STATUS_mutated_vs_wildtype" -> "ZNF384_STATUS_wildtype_vs_mutated"
-      
-      swapped_v <- NULL
-      # Extract factor name, level1, level2 using regex splitting on '_vs_'
-      parts <- unlist(strsplit(v, "_vs_"))
-      if (length(parts) == 2) {
-        # Split parts[1] on the last underscore to isolate factor name and level1
-        factor_parts <- unlist(strsplit(parts[1], "_(?=[^_]+$)", perl=TRUE))
-        
-        if (length(factor_parts) == 2) {
-          factor_name <- factor_parts[1]
-          level1      <- factor_parts[2]
-          level2      <- parts[2]
-          
-          # Construct flipped string
-          swapped_v <- paste0(factor_name, "_", level2, "_vs_", level1)
-        }
-      }
-      
-      # Check if the swapped version exists in DESeq2 resultsNames
-      if (!is.null(swapped_v) && swapped_v %in% valid_results_names) {
-        cat("Note: Swapped placement detected for '", v, "'. Extracting contrast directly via DESeq2 contrast vector...\n", sep="")
-        
-        # Extract contrast with requested numerator/denominator (flips log2FC signs automatically)
-        res <- results(dds, alpha=resAlpha, contrast=c(factor_name, level1, level2))
-        res <- res[order(res$padj), ]
-        
-        temp_df <- as.data.frame(res)
-        temp_df$contrast <- v
-        combined_res_df <- rbind(combined_res_df, temp_df)
-        
-        cat("Processed contrast (Auto-Swapped Match): ", v, " using baseline from ", swapped_v, "\n", sep="")
-        
-      } else {
-        # CASE 3: Neither exact nor swapped contrast exists -> Stop execution with clear user feedback
-        stop(
-          "\n\n[ERROR]: The selected contrast '", x, "' (processed as '", v, "') was not found in the DESeq2 object.\n",
-          "Available contrasts in DESeq2 are:\n  - ", paste(valid_results_names, collapse="\n  - "), "\n\n",
-          "Please check for typos or select the contrast directly from the dropdown list option instead of text entry.\n",
-          call. = FALSE
-        )
-      }
-      
+# ---- CHANGED (1): helpers to map a comparison onto the real factors / levels -------------
+# value as typed -> real level of the factor (also accepts the make.names() spelling, e.g. X24h for 24h)
+match_level <- function(x, lv) {
+  i <- which(lv == x);                if (length(i) > 0) return(lv[i[1]])
+  i <- which(make.names(lv) == x);    if (length(i) > 0) return(lv[i[1]])
+  NA_character_
+}
+# "FACTOR_levelA_vs_levelB"  ->  list(factor, num, den); level names may contain "_"
+parse_contrast_name <- function(nm, dds) {
+  cd   <- colData(dds)
+  facs <- names(cd)[vapply(cd, function(x) is.factor(x) || is.character(x), logical(1))]
+  facs <- facs[order(-nchar(facs))]                       # longest factor name first
+  for (f in facs) {
+    pre <- paste0(f, "_")
+    if (!startsWith(nm, pre)) next
+    rest <- substring(nm, nchar(pre) + 1)
+    lv   <- levels(factor(cd[[f]]))
+    pos  <- gregexpr("_vs_", rest, fixed = TRUE)[[1]]
+    if (pos[1] == -1) next
+    for (p in pos) {                                      # try every "_vs_" split point
+      a <- match_level(substr(rest, 1, p - 1), lv)
+      b <- match_level(substring(rest, p + 4), lv)
+      if (!is.na(a) && !is.na(b) && a != b) return(list(factor = f, num = a, den = b))
     }
   }
-  # Use the combined data frame as 'res_df'
-  res_df <- combined_res_df
-  
+  NULL
+}
+
+contrast_label <- NULL
+
+if(selectedFactor=="LIST")
+{
+  cat("\nANALYSIS MODE: Processing result by list (resultsNames / pairwise comparison)...\n")
+
+  #Removing any square brackets and split on comma
+  items <- gsub("\\[|\\]", "", value1)
+  items <- trimws(strsplit(items, ",")[[1]])
+  items <- items[nzchar(items)]
+  cat("\nSelected values by the user: ", paste(items, collapse=", "), "\n")
+
+  # CHANGED (2): exactly one comparison per run
+  if (length(items) != 1) {
+    stop("\n[ERROR]: Please select exactly ONE comparison per run (you selected ", length(items),
+         ").\nRun the second comparison separately (Rerun DeSeq Results).\n", call. = FALSE)
+  }
+  x <- items[1]
+  valid_results_names <- resultsNames(dds)
+
+  # CHANGED (3)
+  if (identical(x, "Intercept")) {
+    stop("\n[ERROR]: 'Intercept' is not a differential-expression comparison. Select a comparison from the list.\n", call. = FALSE)
+  }
+
+  if (x %in% valid_results_names || make.names(x) %in% valid_results_names) {
+    # exact coefficient (main effect vs reference level, or an interaction term)
+    v   <- if (x %in% valid_results_names) x else make.names(x)
+    res <- results(dds, alpha = resAlpha, name = v)
+    contrast_label <- v
+    cat("Processed comparison (exact resultsNames match): ", v, "\n")
+  } else {
+    pc <- parse_contrast_name(x, dds)
+    if (is.null(pc)) {
+      stop("\n\n[ERROR]: The selected comparison '", x, "' was not found in the DESeq2 object.\n",
+           "Available coefficients are:\n  - ", paste(valid_results_names, collapse = "\n  - "), "\n\n",
+           "Select the comparison from the list instead of typing it.\n", call. = FALSE)
+    }
+    cat(sprintf("Comparison '%s' is not a model coefficient -> running contrast: %s  (%s vs %s)\n",
+                x, pc$factor, pc$num, pc$den))
+    res <- results(dds, alpha = resAlpha, contrast = c(pc$factor, pc$num, pc$den))
+    contrast_label <- paste0(pc$factor, "_", pc$num, "_vs_", pc$den)
+  }
+
+  res <- res[order(res$padj), ]  # order by adjusted p-value
+  res_df <- as.data.frame(res)
+  res_df$contrast <- contrast_label
+
 }else{
   cat("\nANALYSIS MODE: Processing results by explicit contrast factor...\n")
-  res <- results(dds,alpha =resAlpha,contrast = c(selectedFactor,value1,value2)) 
+  # CHANGED (1): value1 = numerator (compared level), value2 = reference (denominator) level
+  if (!(selectedFactor %in% colnames(colData(dds)))) {
+    stop("\n[ERROR]: Factor '", selectedFactor, "' not found in the sample data. Available: ",
+         paste(colnames(colData(dds)), collapse = ", "), "\n", call. = FALSE)
+  }
+  lv  <- levels(factor(colData(dds)[[selectedFactor]]))
+  num <- match_level(value1, lv); den <- match_level(value2, lv)
+  if (is.na(num) || is.na(den)) {
+    stop("\n[ERROR]: Level(s) '", value1, "' / '", value2, "' not found in factor '", selectedFactor,
+         "'. Available levels: ", paste(lv, collapse = ", "), "\n", call. = FALSE)
+  }
+  if (num == den) stop("\n[ERROR]: The two levels must be different.\n", call. = FALSE)
+  cat(sprintf("Contrast: %s  |  log2FC = log2(%s / %s)  (reference = %s)\n", selectedFactor, num, den, den))
+  res <- results(dds,alpha =resAlpha,contrast = c(selectedFactor,num,den)) 
+  contrast_label <- paste0(selectedFactor, "_", num, "_vs_", den)
   # Print the explicit log2 fold change formula from DESeq2 metadata
   cat("DESeq2 Comparison Formula:", mcols(res)$description[2], "\n")
   
@@ -262,19 +279,12 @@ if(selectedFactor=="LIST")
 cat("\nTop DESeq2 Results ordred by padj\n")
 print(head(res_df))
 cat("\nDESeq2 Result Summary:\n")
-if(selectedFactor == "LIST") {
-  print("Summary is per contrast available in 'contrast' column of res_df")
-} else {
-  print(summary(res))
-}
+print(summary(res))   # CHANGED: 'res' is always a single comparison now
 
 #===========================================================================
 
 ##NORMALIZED COUNTS
 normalized_counts <- as.data.frame( counts(dds, normalized=TRUE))
-
-#Creating Results data frame
-#res_df <- as.data.frame(res) 
 
 # Suggest minimum values found in res_df
 min_padj <- min(res_df$padj, na.rm = TRUE)
@@ -288,17 +298,51 @@ cat(sprintf("Observed Range: padj [%.3e to %.3f] | |log2FC| [%.3f to %.3f]\n", m
 cat(sprintf("Filtering Criteria: padj < %.3g and |log2FoldChange| > %.2f\n", padj, log2fold))
 cat("-----------------------------------------------------\n")
 
-#print("Suggested thresholds based on data:")
-#print(sprintf("padj limit = %f to %f", min_padj, max_padj))
-#print(sprintf("log2FoldChange limit = %f to %f", min_log2fold,max_log2fold))
-
 # Set a boolean column for significance based on padj and log2FoldChange
 res_df$significant <- ifelse(res_df$padj < padj & abs(res_df$log2FoldChange) > log2fold, "Significant", NA) #Adding Significant col to res_df
 print(sprintf("Adding an extra column 'Significant' in result data frame where padj<%f and log2FoldChange>%f",padj,log2fold))
 # Check if there are any significant genes
 if (sum(res_df$significant == "Significant", na.rm = TRUE) == 0) {
   
-  print(sprintf("ERROR: No significant genes found based on the given padj and log2FoldChange thresholds. Check padj or log2FoldChange range again."))
+  print(sprintf("WARNING: No significant genes found based on the given padj and log2FoldChange thresholds. Check padj or log2FoldChange range again."))   # CHANGED (6)
+  
+  # NEW: diagnose which filter is the problem
+  res_valid <- res_df[!is.na(res_df$padj) & !is.na(res_df$log2FoldChange), ]
+  n_padj_only <- sum(res_valid$padj < padj)
+  n_lfc_only  <- sum(abs(res_valid$log2FoldChange) > log2fold)
+  
+  cat("\n--------------------- DIAGNOSIS ---------------------\n")
+  cat(sprintf("Genes tested (non-NA padj): %d\n", nrow(res_valid)))
+  cat(sprintf("Genes passing padj < %.3g only:      %d\n", padj, n_padj_only))
+  cat(sprintf("Genes passing |log2FC| > %.2f only:  %d\n", log2fold, n_lfc_only))
+  
+  # NEW: gene counts for common alternative cutoffs
+  padj_opts <- c(0.01, 0.05, 0.1, 0.2, 0.25)
+  lfc_opts  <- c(1, 0.585, 0.5, 0.3)   # 0.585 = 1.5-fold change
+  count_grid <- outer(padj_opts, lfc_opts,
+                      Vectorize(function(p, l) sum(res_valid$padj < p & abs(res_valid$log2FoldChange) > l)))
+  dimnames(count_grid) <- list(paste0("padj<", padj_opts), paste0("|LFC|>", lfc_opts))
+  cat("\nNumber of significant genes at alternative cutoffs:\n")
+  print(count_grid)
+  
+  # NEW: suggest the strictest cutoffs that still give at least a few genes
+  min_genes <- 5
+  cand <- expand.grid(padj = padj_opts, lfc = lfc_opts)
+  cand$n <- mapply(function(p, l) sum(res_valid$padj < p & abs(res_valid$log2FoldChange) > l),
+                   cand$padj, cand$lfc)
+  cand <- cand[cand$n >= min_genes, ]
+  cand <- cand[order(cand$padj, -cand$lfc), ]   # strictest padj first, then largest LFC
+  
+  if (nrow(cand) > 0) {
+    cat(sprintf("\nSUGGESTION: padj < %.3g and |log2FC| > %.3g gives %d genes.\n",
+                cand$padj[1], cand$lfc[1], cand$n[1]))
+    cat("Note: a looser padj raises the false discovery rate; interpret results with caution.\n")
+  } else {
+    cat(sprintf("\nSUGGESTION: even padj < %.2f with |log2FC| > %.1f gives fewer than %d genes.\n",
+                max(padj_opts), min(lfc_opts), min_genes))
+    cat("The comparison may have little differential expression. Check sample size, PCA/outliers, and the design formula.\n")
+  }
+  cat("-----------------------------------------------------\n")
   
 } else {
   print(sprintf("Significant genes found (%d):",nrow(res_df[!is.na(res_df$significant), ])))
@@ -354,11 +398,18 @@ cat("\n*****************************************************\n")
 sink.reset()
 
 # Dynamically annotate Gene Symbols, Ensembl IDs, and Entrez IDs
-res_df <- annotate_genes_dynamic(res_df, db = org.Hs.eg.db)
+res_df <- annotate_genes_dynamic(res_df, db = get(organism))   # CHANGED (5): not hard-coded to human
 
 # Save results to clean CSV
 write.csv(res_df, "DESeq_results.csv", row.names = FALSE)
 cat("Results successfully saved with dynamic gene annotations to DESeq_results.csv\n")
+write.csv(res_df, paste0("DESeq_results_", gsub("[^A-Za-z0-9._-]+", "_", contrast_label), ".csv"), row.names = FALSE)
+
+# CHANGED (6): results are saved -> stop cleanly if nothing is significant (the clustering/heatmap code below needs DE genes)
+if (nrow(deGenes) == 0) {
+  stop("No significant genes found for padj < ", padj, " and |log2FC| > ", log2fold,
+       ". Results were saved to DESeq_results.csv - adjust the thresholds and rerun.", call. = FALSE)
+}
 
 ########################
 # Hierarchical clustering Plot: dist() or hclust()

@@ -65,6 +65,8 @@ import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.LinkedHashMap; //NEW
+import java.util.TreeSet;
 
 /**
  *
@@ -78,6 +80,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
     private DefaultListModel deFactorListModel, model1, interactionListModel; //check this 
     private String analysisP;
     private boolean tableFlag = true, rcodeError = false;
+    private boolean pipelineBusy = false; //New
 
     /**
      * Creates new form RNASeqAnalysisInternalFrame
@@ -101,6 +104,23 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         };
 
         initComponents();
+        //New
+        deFactorList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION); // exactly ONE comparison per run
+        jLabel28.setText("Select ONE comparison from the list:");
+        jLabel90.setText("Choose a factor (column) and two levels - the FIRST level is compared against the SECOND, which is the REFERENCE: log2FC = first / second.");
+        jLabel25.setText("Fraction of samples with counts > 0 (Y, 0-1):");
+        countThresh1.setText("0.1");   // was 0.9; with the corrected meaning 0.1 ~ the behaviour you had before
+        jTextField3.setText("0.05");   // alpha for independent filtering = the FDR cut-off (see DESeqResults.R)
+        jLabel94.setText("FDR Threshold:");   // the edgeR cut-off is applied to the FDR, not to the raw PValue
+        contrastValue.setToolTipText("Formula e.g.  treated - control  or  (a.t + b.t)/2 - (a.c + b.c)/2 ; or name:weight pairs ; or a numeric vector. Weights are used exactly as typed.");
+        interceptOption.addActionListener(e -> updateTestListForSelection());
+        interactionTermCombo.addActionListener(e -> rebuildDeseqComparisonList());
+        interactionList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                rebuildDeseqComparisonList();
+            }
+        });
+        //end New
         // Set up lowercase cell editor for all cells
         setLowerCaseCellEditor(sampleTable);
 
@@ -165,6 +185,98 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
     }//Constructor
 //##############################################################################
+
+//          FUNCTIONS
+    /**
+     * New (replaces generateInteractionEffects): rebuilds the DESeq2 comparison
+     * list. - no 'Intercept' entry (it is not a DE comparison) - main effects:
+     * every ordered pair of levels FACTOR_levelA_vs_levelB (DESeqResults.R runs
+     * them as contrasts) - interaction coefficients are predicted the way
+     * DESeq2 names them: non-reference levels (reference = first level,
+     * C-locale order) joined with ".", e.g. GENDERmale.TREATMENTdrug, only for
+     * the terms selected in the interaction list
+     */
+    public void rebuildDeseqComparisonList() {
+        deFactorListModel.clear();
+        if (!tableLockBtn.isSelected() || sampleTable.getColumnCount() < 2) {
+            return;
+        }
+        Map<String, List<String>> factorLevels = new LinkedHashMap<>();
+        for (int col = 1; col < sampleTable.getColumnCount(); col++) {
+            TreeSet<String> lv = new TreeSet<>();
+            for (int row = 0; row < sampleTable.getRowCount(); row++) {
+                Object o = sampleTable.getValueAt(row, col);
+                if (o != null && !cleanLevel(o.toString()).isEmpty()) {
+                    lv.add(cleanLevel(o.toString()));
+                }
+            }
+            factorLevels.put(sampleTable.getColumnName(col), new ArrayList<>(lv));
+        }
+        List<String> factors = new ArrayList<>(factorLevels.keySet());
+        if (singleFactorRadio.isSelected() && factors.size() > 1) {
+            factors = factors.subList(0, 1);   // single-factor mode: design = first factor column only
+        }
+        for (String f : factors) {
+            List<String> lv = factorLevels.get(f);
+            for (int i = 0; i < lv.size(); i++) {
+                for (int j = 0; j < lv.size(); j++) {
+                    if (i != j) {
+                        deFactorListModel.addElement(f + "_" + lv.get(i) + "_vs_" + lv.get(j));
+                    }
+                }
+            }
+        }
+        if (multiFactorRadio.isSelected() && interactionTermCombo.getSelectedIndex() == 1) {
+            for (String term : interactionList.getSelectedValuesList()) {
+                List<String> combos = new ArrayList<>();
+                combos.add("");
+                for (String f : term.split(":")) {
+                    List<String> lv = factorLevels.get(f);
+                    if (lv == null || lv.size() < 2) {
+                        combos.clear();
+                        break;
+                    }
+                    List<String> next = new ArrayList<>();
+                    for (String c : combos) {
+                        for (int k = 1; k < lv.size(); k++) {   // k = 0 is the reference level
+                            next.add((c.isEmpty() ? "" : c + ".") + f + lv.get(k));
+                        }
+                    }
+                    combos = next;
+                }
+                for (String c : combos) {
+                    deFactorListModel.addElement(c);
+                }
+            }
+        }
+    }
+
+    /**
+     * New: value exactly as saveTableToTSV() writes it to sample_groups.tsv
+     * (trimmed, whitespace -> ".").
+     */
+    private String cleanLevel(String v) {
+        return v == null ? "" : v.trim().replaceAll("\\s+", ".");
+    }
+    /** New: panels follow the analysis radio buttons (before: they stayed stale after changing the method). */
+    private void updateResultPanels() {
+        boolean locked = tableLockBtn.isSelected();
+        boolean deseq = analysisP.equalsIgnoreCase("deSeq2") || analysisP.equalsIgnoreCase("both");
+        boolean edge = analysisP.equalsIgnoreCase("edgeR") || analysisP.equalsIgnoreCase("both");
+        resDEPanel.setVisible(locked && deseq);
+        edgeRDesignPanel.setVisible(locked && edge);
+        resEDPanel.setVisible(locked && edge);
+    }
+
+    /**
+     * New: keeps the pipeline buttons disabled while R is running.
+     */
+    private void setBusy(boolean busy) {
+        pipelineBusy = busy;
+        inputButton.setEnabled(!busy);
+        reRunResults.setEnabled(!busy);
+        jButton25.setEnabled(!busy);
+    }
 
     public void exampleInputData() {
         output_Dir.setText("/home/iffy/TestFiles/FINALOUTPUTS/");
@@ -338,7 +450,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
                     String line;
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
                         publish("\r\n" + line);
 
                     }
@@ -351,7 +463,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 } catch (IOException | InterruptedException ex) {
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
                     rcodeError = true;
                 }
@@ -435,7 +547,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
                     String line;
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
                         publish("\r\n" + line);
 
                         if (line.contains("Execution halted")) {
@@ -454,7 +566,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     rcodeError = true;
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
                 }
                 return status;
@@ -475,6 +587,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
                 App.bar.setIndeterminate(false);
                 if (!rcodeError) {
+                    setBusy(false);
 
 //                    Map<String, List<String>> factorLevels;
 //                    try {
@@ -607,7 +720,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     int i = 0;
 
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
 
                         if (line.contains("Coordinate system already present.")
                                 || line.contains("using 'apeglm' for LFC shrinkage.")
@@ -620,14 +733,6 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
                         publish("\r\n" + line);
 
-//                        if (line.startsWith("[1] \"Intercept,")) {
-//                            line = line.replaceAll("\"", "");
-//                            String[] parts = line.substring(3).split(",");
-//                            for (String str : parts) {
-//                                publish(str);
-//                            }
-//
-//                        }//endif
                         if (line.toLowerCase().contains("error:") || line.toLowerCase().contains("error in")) {
 
                             rcodeError = true;
@@ -650,7 +755,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 } catch (IOException | InterruptedException ex) {
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
                     rcodeError = true;
 
@@ -709,6 +814,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     cmdList.add(jTextField1.getText()); //log2fold 5
 
                     if (jRadioContrast.isSelected()) {
+                        // value1 = numerator (compared level), value2 = reference level  => log2FC = value1 / value2
                         cmdList.add(contrastFactorCombo.getSelectedItem().toString()); //selectedfactor 6
                         cmdList.add(combination1.getSelectedItem().toString()); //value1 7 
                         cmdList.add(combination2.getSelectedItem().toString()); //value2 8
@@ -718,6 +824,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                         cmdList.add(deFactorList.getSelectedValuesList().toString().replaceAll(" ", "")); //value1
                         cmdList.add(""); //value2 8
                     }
+                    cmdList.add(jTextField8.getText().trim()); //9 organism New
 
                     ProcessBuilder pb = new ProcessBuilder(cmdList);
                     pb.redirectErrorStream(true);
@@ -728,7 +835,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     int i = 0;
 
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
                         publish("\r\n" + line);
                         if (line.startsWith("[1] \"Intercept,")) {
                             line = line.replaceAll("\"", "");
@@ -749,7 +856,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
                             String errorDetails;
                             while ((errorDetails = reader.readLine()) != null) {
-                                App.LOGGER.info("\r\n" + errorDetails);
+                                App.LOGGER.info(errorDetails);
                                 publish("\r\n" + errorDetails);
                             }
                             break;
@@ -770,7 +877,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 } catch (IOException | InterruptedException ex) {
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
                     rcodeError = true;
 
@@ -848,7 +955,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     int i = 0;
 
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
                         publish("\r\n" + line);
                         if (line.startsWith("[1] \"Intercept,")) {
                             line = line.replaceAll("\"", "");
@@ -880,7 +987,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 } catch (IOException | InterruptedException ex) {
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error(" ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
                     rcodeError = true;
 
@@ -988,7 +1095,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     int i = 0;
 
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
                         publish("\r\n" + line);
                         if (line.startsWith("[1] \"Intercept,")) {
                             line = line.replaceAll("\"", "");
@@ -1020,7 +1127,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 } catch (IOException | InterruptedException ex) {
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
                     rcodeError = true;
 
@@ -1115,7 +1222,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     String line;
 
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
                         publish("\r\n" + line);
 
                         if ((line.contains("Execution halted")) || (line.contains("ERROR: Failed"))) {
@@ -1134,7 +1241,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 } catch (IOException | InterruptedException ex) {
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
 
                     rcodeError = true;
@@ -1160,12 +1267,15 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     if (deseqRadio.isSelected()) {
                         runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), output_Dir.getText().concat("DeSeqResults") + "," + output_Dir.getText().concat("DeSeqResults/GeneEnrich_Results"), System.getProperty("user.dir").concat("/R_Libraries"), "DESEQ2,GSEA");
                     } else if (edgeRadio.isSelected()) {
-                        runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), output_Dir.getText().concat("EdgeRResults") + "," + output_Dir.getText().concat("EdgeRResults/GeneEnrich_Results"), System.getProperty("user.dir").concat("/R_Libraries"), "EDGER,GSEA");
+                      runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), output_Dir.getText().concat("EdgeRResults") + "," + output_Dir.getText().concat("EdgeRResults/GeneEnrich_Results"), System.getProperty("user.dir").concat("/R_Libraries"), "EDGER,GSEA");
                     } else if (bothRadio.isSelected()) {
 
-                        runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), output_Dir.getText().concat("DeSeqResults") + "," + output_Dir.getText().concat("EdgeRResults") + "," + output_Dir.getText().concat("DeSeqResults/GeneEnrich_Results") + "," + output_Dir.getText().concat("EdgeRResults/GeneEnrich_Results"), System.getProperty("user.dir").concat("/R_Libraries"), "DESEQ2,EDGER,GSEA_DESEQ2,GSEA_EDGER");
+                    runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), output_Dir.getText().concat("DeSeqResults") + "," + output_Dir.getText().concat("EdgeRResults") + "," + output_Dir.getText().concat("DeSeqResults/GeneEnrich_Results") + "," + output_Dir.getText().concat("EdgeRResults/GeneEnrich_Results"), System.getProperty("user.dir").concat("/R_Libraries"), "DESEQ2,EDGER,GSEA_DESEQ2,GSEA_EDGER");
 
                     }
+                }//error if
+                else {
+                    setBusy(false);   // New
                 }//error if
             }
 
@@ -1203,7 +1313,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                     BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
                     String line;
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
+                        App.LOGGER.info(line);
                         publish("\r\n" + line);
                     }//while
 
@@ -1221,7 +1331,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 } catch (IOException | InterruptedException ex) {
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in R analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
                     rcodeError = true;
 
@@ -1242,7 +1352,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
             protected void done() {
                 App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
                 App.bar.setIndeterminate(false);
-
+                setBusy(false);   // New
             }
 
         };
@@ -1309,7 +1419,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 }
                 csvWriter.append("\n");
             }
-            App.LOGGER.info("\r\n" + "TSV file saved successfully: " + filePath);
+            App.LOGGER.info("TSV file saved successfully: " + filePath);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -1343,180 +1453,250 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
             }
         };
     }
-
-    public void generateInteractionEffects(Map<String, Set<String>> factorLevels) {
-        List<String> interactionEffects = new ArrayList<>();
-        List<String> factors = new ArrayList<>(factorLevels.keySet());
-
-        for (int i = 0; i < factors.size(); i++) {
-            String factor1 = factors.get(i);
-            List<String> levels1 = new ArrayList<>(factorLevels.get(factor1));
-            for (int j = i + 1; j < factors.size(); j++) {
-                String factor2 = factors.get(j);
-                List<String> levels2 = new ArrayList<>(factorLevels.get(factor2));
-
-                // Assuming first level is reference, generate interaction like `Factor1Level1.Factor2Level1`
-                String interaction = factor1 + levels1.get(0) + "." + factor2 + levels2.get(0);
-                deFactorListModel.addElement(interaction);
-            }
-        }
-
-    }
-
-    public void predictColumnNames() {
-
-// Clear previous entries in model1
-        model1.clear();
-
-        TableModel model = sampleTable.getModel();
-
-        int colCount = model.getColumnCount();
-        int rowCount = model.getRowCount();
-        // Preserve insertion order and eliminate duplicates
-        Set<String> uniqueCombinations = new LinkedHashSet<>();
-
-        if (colCount <= 1) {
-            return; // Guard clause: Only SampleName column exists
-        }
-        // 1. Always collect individual levels for every factor column (Columns 1 to N)
-        for (int col = 1; col < colCount; col++) {
-            for (int row = 0; row < rowCount; row++) {
-                Object cellObj = model.getValueAt(row, col);
-                if (cellObj != null) {
-                    String val = cellObj.toString().toLowerCase().trim();
-                    if (!val.isEmpty()) {
-                        uniqueCombinations.add(val);
-                    }
-                }
-            }
-        }
-        // 2. If table has 2 or more metadata columns, ALSO generate the dotted interaction tuples
-        if (colCount > 2) {
-            for (int row = 0; row < rowCount; row++) {
-                StringBuilder combinedGroup = new StringBuilder();
-                boolean validRow = true;
-
-                for (int col = 1; col < colCount; col++) {
-                    Object cellObj = model.getValueAt(row, col);
-                    String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
-
-                    if (val.isEmpty()) {
-                        validRow = false;
-                        break;
-                    }
-
-                    combinedGroup.append(val);
-                    if (col < colCount - 1) {
-                        combinedGroup.append(".");
-                    }
-                }
-
-                if (validRow && combinedGroup.length() > 0) {
-                    uniqueCombinations.add(combinedGroup.toString());
-                }
-            }
-        }
-        // Populate model1 (edgeRTestList) with all possible valid group targets
-        for (String groupName : uniqueCombinations) {
-            model1.addElement(groupName);
-        }
-//        
-//        for (int row = 0; row < model.getRowCount(); row++) {
-//            StringBuilder combination = new StringBuilder();
+// Replaced by rebuildDeseqComparisonList
+//    public void generateInteractionEffects(Map<String, Set<String>> factorLevels) {
+//        List<String> interactionEffects = new ArrayList<>();
+//        List<String> factors = new ArrayList<>(factorLevels.keySet());
 //
-//            if ((model.getColumnCount() == 2) || (singleFactorRadio.isSelected())) {
-//                // Only one column for sampleGroups, so no concatenation
-//                String value = model.getValueAt(row, 1).toString().toLowerCase().trim();
-//                uniqueCombinations.add(value);
+//        for (int i = 0; i < factors.size(); i++) {
+//            String factor1 = factors.get(i);
+//            List<String> levels1 = new ArrayList<>(factorLevels.get(factor1));
+//            for (int j = i + 1; j < factors.size(); j++) {
+//                String factor2 = factors.get(j);
+//                List<String> levels2 = new ArrayList<>(factorLevels.get(factor2));
 //
-//            } else {
-//                // Multiple columns for sampleGroups, so concatenate values with a dot separator
+//                // Assuming first level is reference, generate interaction like `Factor1Level1.Factor2Level1`
+//                String interaction = factor1 + levels1.get(0) + "." + factor2 + levels2.get(0);
+//                deFactorListModel.addElement(interaction);
+//            }
+//        }
 //
-//                for (int col = 1; col < model.getColumnCount(); col++) {
+//    }
+
+// New Modiied   
+//    public void predictColumnNames() {
+//
+    //// Clear previous entries in model1
+//        model1.clear();
+//
+//        TableModel model = sampleTable.getModel();
+//
+//        int colCount = model.getColumnCount();
+//        int rowCount = model.getRowCount();
+//        // Preserve insertion order and eliminate duplicates
+//        Set<String> uniqueCombinations = new LinkedHashSet<>();
+//
+//        if (colCount <= 1) {
+//            return; // Guard clause: Only SampleName column exists
+//        }
+//        // 1. Always collect individual levels for every factor column (Columns 1 to N)
+//        for (int col = 1; col < colCount; col++) {
+//            for (int row = 0; row < rowCount; row++) {
+//                Object cellObj = model.getValueAt(row, col);
+//                if (cellObj != null) {
+//                    String val = cellObj.toString().toLowerCase().trim();
+//                    if (!val.isEmpty()) {
+//                        uniqueCombinations.add(val);
+//                    }
+//                }
+//            }
+//        }
+//        // 2. If table has 2 or more metadata columns, ALSO generate the dotted interaction tuples
+//        if (colCount > 2) {
+//            for (int row = 0; row < rowCount; row++) {
+//                StringBuilder combinedGroup = new StringBuilder();
+//                boolean validRow = true;
+//
+//                for (int col = 1; col < colCount; col++) {
 //                    Object cellObj = model.getValueAt(row, col);
 //                    String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
 //
-//                    combination.append(val);
-//                    if (col < model.getColumnCount() - 1) {
-//                        combination.append(".");
+//                    if (val.isEmpty()) {
+//                        validRow = false;
+//                        break;
+//                    }
+//
+//                    combinedGroup.append(val);
+//                    if (col < colCount - 1) {
+//                        combinedGroup.append(".");
 //                    }
 //                }
-//                uniqueCombinations.add(combination.toString());
 //
+//                if (validRow && combinedGroup.length() > 0) {
+//                    uniqueCombinations.add(combinedGroup.toString());
+//                }
 //            }
-//        }//end for
-//        // Add each unique combination to model1
-//        for (String colName : uniqueCombinations) {
-//            model1.addElement(colName);
 //        }
+//        // Populate model1 (edgeRTestList) with all possible valid group targets
+//        for (String groupName : uniqueCombinations) {
+//            model1.addElement(groupName);
+//        }
+//// Old        
+////        for (int row = 0; row < model.getRowCount(); row++) {
+////            StringBuilder combination = new StringBuilder();
+////
+////            if ((model.getColumnCount() == 2) || (singleFactorRadio.isSelected())) {
+////                // Only one column for sampleGroups, so no concatenation
+////                String value = model.getValueAt(row, 1).toString().toLowerCase().trim();
+////                uniqueCombinations.add(value);
+////
+////            } else {
+////                // Multiple columns for sampleGroups, so concatenate values with a dot separator
+////
+////                for (int col = 1; col < model.getColumnCount(); col++) {
+////                    Object cellObj = model.getValueAt(row, col);
+////                    String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
+////
+////                    combination.append(val);
+////                    if (col < model.getColumnCount() - 1) {
+////                        combination.append(".");
+////                    }
+////                }
+////                uniqueCombinations.add(combination.toString());
+////
+////            }
+////        }//end for
+////        // Add each unique combination to model1
+////        for (String colName : uniqueCombinations) {
+////            model1.addElement(colName);
+////        }
+//
+//    }
 
+    public void predictColumnNames() {
+        updateTestListForSelection();
     }
+    //Replaced by New same method
+//    public void updateTestListForSelection() {
+//        
+//        model1.clear();
+//
+//        TableModel model = sampleTable.getModel();
+//        int colCount = model.getColumnCount();
+//        int rowCount = model.getRowCount();
+//
+//        if (colCount <= 1) {
+//            return; // Guard clause
+//        }
+//
+//        Set<String> targetGroups = new LinkedHashSet<>();
+//
+//        if (singleFactorRadio.isSelected()) {
+//            // Mode 1: Single Factor — Collect individual levels from Column 1 only
+//            for (int row = 0; row < rowCount; row++) {
+//                Object cellObj = model.getValueAt(row, 1);
+//                if (cellObj != null) {
+//                    String val = cellObj.toString().toLowerCase().trim();
+//                    if (!val.isEmpty()) {
+//                        targetGroups.add(val);
+//                    }
+//                }
+//            }
+//        } else {
+//            // Mode 2: Multi Factor — Generate concatenated dotted tuples across all factor columns
+//            for (int row = 0; row < rowCount; row++) {
+//                StringBuilder groupKey = new StringBuilder();
+//                boolean validRow = true;
+//
+//                for (int col = 1; col < colCount; col++) {
+//                    Object cellObj = model.getValueAt(row, col);
+//                    String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
+//
+//                    if (val.isEmpty()) {
+//                        validRow = false;
+//                        break;
+//                    }
+//
+//                    groupKey.append(val);
+//                    if (col < colCount - 1) {
+//                        groupKey.append(".");
+//                    }
+//                }
+//
+//                if (validRow && groupKey.length() > 0) {
+//                    targetGroups.add(groupKey.toString());
+//                }
+//            }
+//        }
+//
+//        // Populate edgeRTestList model
+//        for (String group : targetGroups) {
+//            model1.addElement(group);
+//        }
+//
+//        // Refresh contrastValue default string if applicable
+//        StringBuilder defaultContrast = new StringBuilder();
+//        for (int i = 0; i < model1.size(); i++) {
+//            defaultContrast.append(model1.getElementAt(i)).append(":0");
+//            if (i < model1.size() - 1) {
+//                defaultContrast.append(",");
+//            }
+//        }
+//        contrastValue.setText(defaultContrast.toString());
+//    }
 
     public void updateTestListForSelection() {
+        // New: list = the real design columns of edgeRMatrix.R (same make.names() spelling, same order).
+        //  - with the intercept design the first group is the reference and is called "Intercept" (as in R)
+        //  - exactTest works on the group names, so it always gets the plain group names
         model1.clear();
+        if (sampleTable.getModel().getColumnCount() <= 1) {
+            return;
+        }
+        List<String> groups = buildEdgeRGroupNames();
+        int t = edgeRTestCombo.getSelectedIndex();
+        boolean hasIntercept = interceptOption.getSelectedIndex() == 1;
+        for (int i = 0; i < groups.size(); i++) {
+            String g = groups.get(i);
+            if (hasIntercept && i == 0 && t != 1) {
+                g = "Intercept";
+            }
+            model1.addElement(g);
+        }
+        // Default contrast text: "compared - reference" (a formula; weights are used exactly as typed)
+        if (groups.size() >= 2) {
+            contrastValue.setText(hasIntercept ? groups.get(1) : groups.get(1) + " - " + groups.get(0));
+        } else {
+            contrastValue.setText("");
+        }
+    }
 
+    /**
+     * New: group names exactly as edgeRMatrix.R builds them: single factor :
+     * make.names(first factor column) multi factor : make.names(all factor
+     * columns joined with ".") sorted in C-locale order (= level order of the R
+     * factor, first = reference level of an intercept design).
+     */
+    private List<String> buildEdgeRGroupNames() {
+        List<String> result = new ArrayList<>();
         TableModel model = sampleTable.getModel();
         int colCount = model.getColumnCount();
-        int rowCount = model.getRowCount();
-
         if (colCount <= 1) {
-            return; // Guard clause
+            return result;
         }
-
-        Set<String> targetGroups = new LinkedHashSet<>();
-
-        if (singleFactorRadio.isSelected()) {
-            // Mode 1: Single Factor — Collect individual levels from Column 1 only
-            for (int row = 0; row < rowCount; row++) {
-                Object cellObj = model.getValueAt(row, 1);
-                if (cellObj != null) {
-                    String val = cellObj.toString().toLowerCase().trim();
-                    if (!val.isEmpty()) {
-                        targetGroups.add(val);
-                    }
+        int lastCol = singleFactorRadio.isSelected() ? 1 : colCount - 1;
+        TreeSet<String> groups = new TreeSet<>();
+        for (int row = 0; row < model.getRowCount(); row++) {
+            StringBuilder g = new StringBuilder();
+            boolean valid = true;
+            for (int col = 1; col <= lastCol; col++) {
+                Object o = model.getValueAt(row, col);
+                String val = (o == null) ? "" : cleanLevel(o.toString());
+                if (val.isEmpty()) {
+                    valid = false;
+                    break;
                 }
+                if (col > 1) {
+                    g.append('.');
+                }
+                g.append(val);
             }
-        } else {
-            // Mode 2: Multi Factor — Generate concatenated dotted tuples across all factor columns
-            for (int row = 0; row < rowCount; row++) {
-                StringBuilder groupKey = new StringBuilder();
-                boolean validRow = true;
-
-                for (int col = 1; col < colCount; col++) {
-                    Object cellObj = model.getValueAt(row, col);
-                    String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
-
-                    if (val.isEmpty()) {
-                        validRow = false;
-                        break;
-                    }
-
-                    groupKey.append(val);
-                    if (col < colCount - 1) {
-                        groupKey.append(".");
-                    }
-                }
-
-                if (validRow && groupKey.length() > 0) {
-                    targetGroups.add(groupKey.toString());
-                }
+            if (valid) {
+                groups.add(makeRName(g.toString()));
             }
         }
-
-        // Populate edgeRTestList model
-        for (String group : targetGroups) {
-            model1.addElement(group);
-        }
-
-        // Refresh contrastValue default string if applicable
-        StringBuilder defaultContrast = new StringBuilder();
-        for (int i = 0; i < model1.size(); i++) {
-            defaultContrast.append(model1.getElementAt(i)).append(":0");
-            if (i < model1.size() - 1) {
-                defaultContrast.append(",");
-            }
-        }
-        contrastValue.setText(defaultContrast.toString());
+        result.addAll(groups);
+        return result;
     }
 
     // Recursive method to generate combinations of interaction terms
@@ -1825,7 +2005,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         upPanel.setOpaque(false);
 
         inputButton.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        inputButton.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/next1.png"))); // NOI18N
+        inputButton.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/next1.png")); // NOI18N
         inputButton.setText("NEXT");
         inputButton.setBorderPainted(false);
         inputButton.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
@@ -2517,7 +2697,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         jLabel18.setText("Select Factor Level:");
 
         reRunResults.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        reRunResults.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/next1.png"))); // NOI18N
+        reRunResults.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/next1.png")); // NOI18N
         reRunResults.setText("Rerun DeSeq Results");
         reRunResults.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -2747,7 +2927,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         jScrollPane10.setViewportView(edgeRTestList);
 
         jButton25.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jButton25.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/bill2.png"))); // NOI18N
+        jButton25.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/bill2.png")); // NOI18N
         jButton25.setText("Genrate Results");
         jButton25.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -2962,7 +3142,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         jComboBox8.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "fgsea", "DOSE" }));
 
         jButton11.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jButton11.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/graph4.png"))); // NOI18N
+        jButton11.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/graph4.png")); // NOI18N
         jButton11.setText("RUN GSEA");
         jButton11.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -3052,7 +3232,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
         jLabel76.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
         jLabel76.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel76.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/updateProduct1.png"))); // NOI18N
+        jLabel76.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/updateProduct1.png")); // NOI18N
         jLabel76.setText("Restore Defaults...");
         jLabel76.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -3379,9 +3559,8 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         } else if (inputButton.getText().equalsIgnoreCase("Run Pipeline")) {
 
             if (checkDown()) {
-                inputButton.setEnabled(false);
-                // CREATING sample_groups.csv FILE from sampleTable
-                saveTableToTSV(output_Dir.getText() + "sample_groups.tsv");
+                setBusy(true); //New
+                //inputButton.setEnabled(false);
 
                 runRDF(System.getProperty("user.dir").concat("/bin/onlyDF.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
 
@@ -3402,6 +3581,7 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
         // 2. Clear edgeRTestList and update it based on newly selected radio button
         updateTestListForSelection();
+        rebuildDeseqComparisonList();   // New: the DESeq2 list depends on single / multiple mode
 
     }//GEN-LAST:event_singleFactorRadioActionPerformed
 
@@ -3413,32 +3593,79 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
         // 2. Clear edgeRTestList and update it based on newly selected radio button
         updateTestListForSelection();
+        rebuildDeseqComparisonList();   // New: the DESeq2 list depends on single / multiple mode
+
 
     }//GEN-LAST:event_multiFactorRadioActionPerformed
+//New 
+
+    private boolean isNumber(javax.swing.JTextField field) {
+        try {
+            Double.parseDouble(field.getText().trim());
+            return true;
+        } catch (NumberFormatException ex) {
+            return false;
+        }
+    }
+
+    /**
+     * New: validation of the DESeq2 result options (returns an error text or
+     * null).
+     */
+    private String validateDeseqSelection() {
+        if (!isNumber(jTextField1) || !isNumber(jTextField2) || !isNumber(jTextField3)) {
+            return "DESeq2: log2FoldChange, padj and alpha must be numbers";
+        }
+        if (jRadioContrast.isSelected()) {
+            if (contrastFactorCombo.getSelectedItem() == null || combination1.getSelectedItem() == null || combination2.getSelectedItem() == null) {
+                return "DESeq2: select a factor and two levels for the contrast";
+            }
+            if (combination1.getSelectedIndex() == combination2.getSelectedIndex()) {
+                return "Both factor levels should be different for contrast";
+            }
+        } else if (jRadioList.isSelected()) {
+            if (deFactorList.getSelectedIndices().length != 1) {
+                return "DESeq2: select exactly ONE comparison from the list (run further comparisons with 'Rerun DeSeq Results')";
+            }
+        } else {
+            return "DESeq2: choose 'By Contrast' or 'By List'";
+        }
+        return null;
+    }
+
 
     private void reRunResultsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_reRunResultsActionPerformed
 
-        rcodeError = false;
-
-        if (jRadioContrast.isSelected()) {
-            if (combination1.getSelectedIndex() == combination2.getSelectedIndex()) {
-                warningLabel.setText("**ERROR: Both factor levels should be different");
-                rcodeError = true;
-            }
-
-        } else if (jRadioList.isSelected()) {
-
-            if (!((deFactorList.getSelectedIndices().length > 0) && (deFactorList.getSelectedIndices().length <= 2))) {
-                warningLabel.setText("Select at least one or maximum two terms from the list");
-                rcodeError = true;
-            }
+        // New: validated like the main pipeline; re-runs ONLY the DESeq2 results (no automatic edgeR / GSEA restart)
+        warningLabel.setText(null);
+        String err = validateDeseqSelection();
+        if (err != null) {
+            warningLabel.setText("**ERROR: " + err);
+            return;
         }
+        setBusy(true);
+        runDESeqResult(System.getProperty("user.dir").concat("/bin/DESeqResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
 
-        if (!rcodeError) {
-            runDESeqResult(System.getProperty("user.dir").concat("/bin/DESeqResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
-
-        }
-
+//        rcodeError = false;
+//
+//        if (jRadioContrast.isSelected()) {
+//            if (combination1.getSelectedIndex() == combination2.getSelectedIndex()) {
+//                warningLabel.setText("**ERROR: Both factor levels should be different");
+//                rcodeError = true;
+//            }
+//
+//        } else if (jRadioList.isSelected()) {
+//
+//            if (!((deFactorList.getSelectedIndices().length > 0) && (deFactorList.getSelectedIndices().length <= 2))) {
+//                warningLabel.setText("Select at least one or maximum two terms from the list");
+//                rcodeError = true;
+//            }
+//        }
+//
+//        if (!rcodeError) {
+//            runDESeqResult(System.getProperty("user.dir").concat("/bin/DESeqResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
+//
+//        }
 
     }//GEN-LAST:event_reRunResultsActionPerformed
 
@@ -3517,43 +3744,110 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         jScrollPane2.getViewport().setViewPosition(new Point(0, 0));
     }//GEN-LAST:event_warningLabelPropertyChange
 
+    /**
+     * New: ONE validation for the edgeR options, used by checkDown() and
+     * jButton25 (returns an error text or null).
+     */
+    private String validateEdgeRSelection() {
+        if (!isNumber(jTextField21) || !isNumber(jTextField22)) {
+            return "edgeR: FDR and logFC thresholds must be numbers";
+        }
+        int t = edgeRTestCombo.getSelectedIndex();
+        boolean intercept = interceptOption.getSelectedIndex() == 1;
+        List<String> sel = edgeRTestList.getSelectedValuesList();
+        int n = sel.size();
+        switch (t) {
+            case 0:
+                return "edgeR: select a test type";
+            case 1: // exactTest
+                if (n != 2) {
+                    return "exactTest: select exactly two groups (upper = reference, lower = compared against it)";
+                }
+                return null;
+            case 2: // glmQLFTest(coef)
+            case 4: // glmLRT(coef)
+                if (!intercept) {
+                    return "Coefficient tests need the 'With Intercept' design. With 'No Intercept' (~0 + group) use a contrast test.";
+                }
+                if (n < 1 || n > 2) {
+                    return "Select one coefficient (or two for a joint test)";
+                }
+                if (sel.contains("Intercept")) {
+                    return "'Intercept' is the reference group, not a comparison - select another coefficient";
+                }
+                return null;
+            case 3: // glmQLFTest(contrast)
+            case 5: // glmLRT(contrast)
+                String c = contrastValue.getText().trim();
+                if (c.isEmpty()) {
+                    return "Enter a contrast, e.g.  treated - control";
+                }
+                if (!c.matches("[A-Za-z0-9_.:,+*/()\\s-]+")) {
+                    return "The contrast contains characters that are not allowed (use group names, + - * / ( ) : , and numbers)";
+                }
+                return null;
+            case 6: // glmTreat
+                if (intercept) {
+                    if (n != 1 || sel.contains("Intercept")) {
+                        return "glmTreat (with intercept): select exactly one coefficient (not 'Intercept')";
+                    }
+                } else if (n != 2) {
+                    return "glmTreat (no intercept): select exactly two groups (upper = reference, lower = compared)";
+                }
+                return null;
+            default:
+                return "edgeR: unknown test type";
+        }
+    }
+
+
     private void jButton25ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton25ActionPerformed
-        rcodeError = false;
 
-        //Select, exactTest, glmQLFit+glmQLFTest(coef), glmQLFit+glmQLFTest(contrast), glmFit+glmLRT(coef), glmFit+glmLRT(contrast), glmTreat      
-        if (edgeRTestCombo.getSelectedIndex() == 0) {
-            warningLabel.setText("Select any test type.");
-            rcodeError = true;
-        } else if (edgeRTestCombo.getSelectedIndex() == 1) {
-            if (edgeRTestList.getSelectedIndices().length != 2) {
-                warningLabel.setText("Must select two coefficents");
-                rcodeError = true;
-            }
-
-        } else if ((edgeRTestCombo.getSelectedIndex() == 2) || (edgeRTestCombo.getSelectedIndex() == 4) || (edgeRTestCombo.getSelectedIndex() == 6)) {
-            if (edgeRTestList.getSelectedIndices().length < 1) {
-                warningLabel.setText("Select any coefficent(s)");
-                rcodeError = true;
-            }
-
-        } else if ((edgeRTestCombo.getSelectedIndex() == 3) || (edgeRTestCombo.getSelectedIndex() == 5)) { //contrast
-            // Regular expression for a comma-separated list of number
-            //  String pattern = "^[-]?\\\\d+(\\\\.\\\\d+)?(,[-]?\\\\d+(\\\\.\\\\d+)?)*$";
-            String pattern = "^([a-zA-Z_][a-zA-Z0-9_]*:-?\\d+(\\.\\d+)?)(,\\s*[a-zA-Z_][a-zA-Z0-9_]*:-?\\d+(\\.\\d+)?)*$";
-
-            if (contrastValue.getText().isEmpty()) {
-                warningLabel.setText("**ERROR: Fill all fields");
-                rcodeError = true;
-            } else if (!(contrastValue.getText().trim().matches(pattern))) {
-                warningLabel.setText("**ERROR: Contrast pattern isn't correct  ");
-                rcodeError = true;
-            }
-
+// New: one shared validation (validateEdgeRSelection); re-runs ONLY the edgeR results
+        warningLabel.setText(null);
+        String err = validateEdgeRSelection();
+        if (err != null) {
+            warningLabel.setText("**ERROR: " + err);
+            return;
         }
-        if (!rcodeError) {
-            runEdgeRResult(System.getProperty("user.dir").concat("/bin/edgeRResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));//, "COMBINED"
+        setBusy(true);
+        runEdgeRResult(System.getProperty("user.dir").concat("/bin/edgeRResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));//, "COMBINED"
 
-        }
+//        rcodeError = false;
+//
+//        //Select, exactTest, glmQLFit+glmQLFTest(coef), glmQLFit+glmQLFTest(contrast), glmFit+glmLRT(coef), glmFit+glmLRT(contrast), glmTreat      
+//        if (edgeRTestCombo.getSelectedIndex() == 0) {
+//            warningLabel.setText("Select any test type.");
+//            rcodeError = true;
+//        } else if (edgeRTestCombo.getSelectedIndex() == 1) {
+//            if (edgeRTestList.getSelectedIndices().length != 2) {
+//                warningLabel.setText("Must select two coefficents");
+//                rcodeError = true;
+//            }
+//
+//        } else if ((edgeRTestCombo.getSelectedIndex() == 2) || (edgeRTestCombo.getSelectedIndex() == 4) || (edgeRTestCombo.getSelectedIndex() == 6)) {
+//            if (edgeRTestList.getSelectedIndices().length < 1) {
+//                warningLabel.setText("Select any coefficent(s)");
+//                rcodeError = true;
+//            }
+//
+//        } else if ((edgeRTestCombo.getSelectedIndex() == 3) || (edgeRTestCombo.getSelectedIndex() == 5)) { //contrast
+//            // Regular expression for a comma-separated list of number
+//               String pattern = "^([a-zA-Z_][a-zA-Z0-9_]*:-?\\d+(\\.\\d+)?)(,\\s*[a-zA-Z_][a-zA-Z0-9_]*:-?\\d+(\\.\\d+)?)*$";
+//
+//            if (contrastValue.getText().isEmpty()) {
+//                warningLabel.setText("**ERROR: Fill all fields");
+//                rcodeError = true;
+//            } else if (!(contrastValue.getText().trim().matches(pattern))) {
+//                warningLabel.setText("**ERROR: Contrast pattern isn't correct  ");
+//                rcodeError = true;
+//            }
+//
+//        }
+//        if (!rcodeError) {
+//            runEdgeRResult(System.getProperty("user.dir").concat("/bin/edgeRResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));//, "COMBINED"
+//
+//        }
 
     }//GEN-LAST:event_jButton25ActionPerformed
 
@@ -3575,48 +3869,91 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
                 updateTestListForSelection();
                 edgeRTestList.setEnabled(true);
 
+                // New: the help texts now describe what the code really does
                 if (index == 1) { // exactTest
-                    selectInfoLabel.setText("Must select two coefficients & set PValue, LogFC");
+                    selectInfoLabel.setText("Select exactly TWO groups: the upper one is the REFERENCE, the lower one is compared against it (logFC = lower vs upper).");
                     testInfoLabel.setText("Simple Two-Group Comparison");
                     testInfoLabel1.setText("");
                     testInfoLabel2.setText("");
                     contrastValue.setEnabled(false);
 
                 } else if (index == 2) { // glmQLFTest (coef)
-                    selectInfoLabel.setText("Select either one or two coefficients.");
+                    selectInfoLabel.setText("Select one coefficient (two = joint test). The first group is the reference and is called 'Intercept'.");
                     testInfoLabel.setText("Quasi-Likelihood F-Test for Complex Design with coefficients");
-                    testInfoLabel1.setText("Tests whether 1+ coefficients are significantly different from 0.");
-                    testInfoLabel2.setText("Use this only if your design includes an intercept (e.g., ~group). Not recommended for groups comparison");
+                    testInfoLabel1.setText("Tests whether the coefficient is different from 0 (= that group vs the reference group).");
+                    testInfoLabel2.setText("Needs the 'With Intercept' design. For comparisons between other groups use a contrast.");
                     contrastValue.setEnabled(false);
 
                 } else if (index == 3) { // glmQLFTest (contrast)
-                    selectInfoLabel.setText("Set contrast vector using +1 (include), -1 (subtract), 0 (ignore) for each group column.");
+                    selectInfoLabel.setText("Type a contrast, e.g.  treated - control  or  (a.t + b.t)/2 - (a.c + b.c)/2. Weights are used exactly as typed.");
                     testInfoLabel.setText("Quasi-Likelihood F-Test for Complex Design with contrast");
-                    testInfoLabel1.setText("");
-                    testInfoLabel2.setText("");
+                    testInfoLabel1.setText("Also accepted: name:weight pairs (treated:1,control:-1) or a numeric vector in design-column order.");
+                    testInfoLabel2.setText("Interaction example: (m.t - m.c) - (f.t - f.c)");
                     contrastValue.setEnabled(true);
 
                 } else if (index == 4) { // glmLRT (coef)
                     testInfoLabel.setText("Likelihood Ratio Test for Complex Design with coefficients");
-                    testInfoLabel1.setText("Tests whether 1+ model coefficients are significantly different from 0");
-                    testInfoLabel2.setText("");
-                    selectInfoLabel.setText("Select either one or two coefficients");
+                    testInfoLabel1.setText("Tests whether the coefficient is different from 0 (= that group vs the reference group).");
+                    testInfoLabel2.setText("Needs the 'With Intercept' design.");
+                    selectInfoLabel.setText("Select one coefficient (two = joint test). The first group is the reference and is called 'Intercept'.");
                     contrastValue.setEnabled(false);
 
                 } else if (index == 5) { // glmLRT (contrast)
                     testInfoLabel.setText("Likelihood Ratio Test for Complex Design with contrast");
-                    testInfoLabel1.setText("");
+                    testInfoLabel1.setText("Also accepted: name:weight pairs (treated:1,control:-1) or a numeric vector in design-column order.");
                     testInfoLabel2.setText("");
-                    selectInfoLabel.setText("Set contrast vector using +1 (include), -1 (subtract), 0 (ignore) for each group column.");
+                    selectInfoLabel.setText("Type a contrast, e.g.  treated - control  or  (a.t + b.t)/2 - (a.c + b.c)/2. Weights are used exactly as typed.");
                     contrastValue.setEnabled(true);
 
                 } else if (index == 6) { // glmTreat
                     testInfoLabel.setText("Minimum Fold-Change Testing");
-                    testInfoLabel1.setText("");
+                    testInfoLabel1.setText("The LogFC threshold is the minimum |log2 fold change| that is tested (H0: |logFC| <= threshold).");
                     testInfoLabel2.setText("");
-                    selectInfoLabel.setText("Must select one coefficient & set LogFC");
+                    selectInfoLabel.setText("No-intercept design: select TWO groups (upper = reference, lower = compared). With intercept: select ONE coefficient.");
                     contrastValue.setEnabled(false);
                 }
+//                if (index == 1) { // exactTest
+//                    selectInfoLabel.setText("Must select two coefficients & set PValue, LogFC");
+//                    testInfoLabel.setText("Simple Two-Group Comparison");
+//                    testInfoLabel1.setText("");
+//                    testInfoLabel2.setText("");
+//                    contrastValue.setEnabled(false);
+//
+//                } else if (index == 2) { // glmQLFTest (coef)
+//                    selectInfoLabel.setText("Select either one or two coefficients.");
+//                    testInfoLabel.setText("Quasi-Likelihood F-Test for Complex Design with coefficients");
+//                    testInfoLabel1.setText("Tests whether 1+ coefficients are significantly different from 0.");
+//                    testInfoLabel2.setText("Use this only if your design includes an intercept (e.g., ~group). Not recommended for groups comparison");
+//                    contrastValue.setEnabled(false);
+//
+//                } else if (index == 3) { // glmQLFTest (contrast)
+//                    selectInfoLabel.setText("Set contrast vector using +1 (include), -1 (subtract), 0 (ignore) for each group column.");
+//                    testInfoLabel.setText("Quasi-Likelihood F-Test for Complex Design with contrast");
+//                    testInfoLabel1.setText("");
+//                    testInfoLabel2.setText("");
+//                    contrastValue.setEnabled(true);
+//
+//                } else if (index == 4) { // glmLRT (coef)
+//                    testInfoLabel.setText("Likelihood Ratio Test for Complex Design with coefficients");
+//                    testInfoLabel1.setText("Tests whether 1+ model coefficients are significantly different from 0");
+//                    testInfoLabel2.setText("");
+//                    selectInfoLabel.setText("Select either one or two coefficients");
+//                    contrastValue.setEnabled(false);
+//
+//                } else if (index == 5) { // glmLRT (contrast)
+//                    testInfoLabel.setText("Likelihood Ratio Test for Complex Design with contrast");
+//                    testInfoLabel1.setText("");
+//                    testInfoLabel2.setText("");
+//                    selectInfoLabel.setText("Set contrast vector using +1 (include), -1 (subtract), 0 (ignore) for each group column.");
+//                    contrastValue.setEnabled(true);
+//
+//                } else if (index == 6) { // glmTreat
+//                    testInfoLabel.setText("Minimum Fold-Change Testing");
+//                    testInfoLabel1.setText("");
+//                    testInfoLabel2.setText("");
+//                    selectInfoLabel.setText("Must select one coefficient & set LogFC");
+//                    contrastValue.setEnabled(false);
+//                }
             }
         }
 
@@ -3624,9 +3961,20 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_edgeRTestComboItemStateChanged
 
     private void addColumnButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addColumnButtonActionPerformed
-        String newColumn = JOptionPane.showInputDialog(this, "Enter column name:").toUpperCase();
 
-        if (newColumn != null && !newColumn.isBlank()) {
+        // New: Cancel returned null and .toUpperCase() threw a NullPointerException;
+        // the name is also turned into a valid R name (spaces / symbols would break the design formula)
+        String input = JOptionPane.showInputDialog(this, "Enter column name:");
+        if (input == null) {
+            return;
+        }
+        String wanted = input.trim().toUpperCase();
+        String newColumn = makeRName(wanted);
+
+        if (!newColumn.isBlank()) {
+            if (!newColumn.equals(wanted)) {
+                JOptionPane.showMessageDialog(this, "The column name was changed to a valid R name: " + newColumn);
+            }
             if (!columnExists(newColumn)) {
                 sampleTableModel.addColumn(newColumn);
             } else {
@@ -3634,6 +3982,15 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
             }
         }
 
+//        String newColumn = JOptionPane.showInputDialog(this, "Enter column name:").toUpperCase();
+//
+//        if (newColumn != null && !newColumn.isBlank()) {
+//            if (!columnExists(newColumn)) {
+//                sampleTableModel.addColumn(newColumn);
+//            } else {
+//                JOptionPane.showMessageDialog(this, newColumn + " already exists.");
+//            }
+//        }
 
     }//GEN-LAST:event_addColumnButtonActionPerformed
 
@@ -3666,17 +4023,31 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         combination2.removeAllItems();
         int selectedColumnIndex = contrastFactorCombo.getSelectedIndex() + 1; // +1 to skip first column
 
+        if (selectedColumnIndex < 1) {
+            return;
+        }
+        // New: sorted (C-locale order = R level order, first = reference level) and spelled like sample_groups.tsv
+        // (a HashSet gave a random order and raw values with spaces that R never sees)
+
         Set<String> uniqueValues = new HashSet<>();
         for (int i = 0; i < sampleTable.getRowCount(); i++) {
             Object value = sampleTable.getValueAt(i, selectedColumnIndex);
-            if (value != null) {
-                uniqueValues.add(value.toString());
+//            if (value != null) {
+//                uniqueValues.add(value.toString());
+//            }
+            if (value != null && !cleanLevel(value.toString()).isEmpty()) {
+                uniqueValues.add(cleanLevel(value.toString()));
             }
         }
 
         for (String value : uniqueValues) {
             combination1.addItem(value);
             combination2.addItem(value);
+        }
+         // New: first = compared level, second = reference -> start with two DIFFERENT levels
+        if (combination1.getItemCount() > 1) {
+            combination1.setSelectedIndex(1);
+            combination2.setSelectedIndex(0);
         }
     }//GEN-LAST:event_contrastFactorComboActionPerformed
 
@@ -3713,7 +4084,11 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
     private void tableLockBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tableLockBtnActionPerformed
         if (tableLockBtn.isSelected()) {
+          //  saveTableToTSV(output_Dir.getText() + "sample_groups.tsv");
             if (sampleTable.getModel().getColumnCount() >= 2 && !hasEmptyCells(sampleTable)) {
+                //New the TSV is written only after the table passed the validation 
+                saveTableToTSV(output_Dir.getText() + "sample_groups.tsv");
+                
                 tableLockBtn.setText("Unlock Table");
                 addColumnButton.setEnabled(false);
                 deleteColumnButton.setEnabled(false);
@@ -3745,95 +4120,86 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
                 }
 
-//Check if table has two columns or more: If two use Single Factor else use Multiple
-// Get the number of columns
-                int columnCount = sampleTable.getColumnCount();
-                // Retrieve column names in 'factors'
-                List<String> factors = new ArrayList<>();
+                       // New: DESeq2 comparison list (no 'Intercept', real level names, predicted interaction names)
+                rebuildDeseqComparisonList();
 
-                for (int i = 1; i < columnCount; i++) {  // Skip the first column
-                    String columnName = sampleTable.getColumnName(i);
-                    factors.add(columnName);
-                }
-
-                deFactorListModel.clear();
-
-                // Retrieve unique values (levels) for each 'factor'
-                Map<String, Set<String>> factorLevels = new HashMap<>();
-                for (String columnName : factors) {
-                    //Set<String> levels = new HashSet<>();
-                    Set<String> levels = new LinkedHashSet<>();
-                    int columnIndex = sampleTable.getColumnModel().getColumnIndex(columnName);
-                    for (int row = 0; row < sampleTable.getRowCount(); row++) {
-                        levels.add(sampleTable.getValueAt(row, columnIndex).toString().toLowerCase());
-                    }
-                    factorLevels.put(columnName, levels);
-                }//end for
-
-                //Start adding intercepts
-                deFactorListModel.addElement("Intercept");
-//This is the Old code
-//                // 2. Generate main effect combinations
+                // New: edgeR group list + default contrast (built the same way as edgeRMatrix.R)
+                updateTestListForSelection();
+// New Repalced by above two functions
+////Check if table has two columns or more: If two use Single Factor else use Multiple
+//// Get the number of columns
+//                int columnCount = sampleTable.getColumnCount();
+//                // Retrieve column names in 'factors'
+//                List<String> factors = new ArrayList<>();
+//
+//                for (int i = 1; i < columnCount; i++) {  // Skip the first column
+//                    String columnName = sampleTable.getColumnName(i);
+//                    factors.add(columnName);
+//                }
+//
+//                deFactorListModel.clear();
+//
+//                // Retrieve unique values (levels) for each 'factor'
+//                Map<String, Set<String>> factorLevels = new HashMap<>();
+//                for (String columnName : factors) {
+//                    //Set<String> levels = new HashSet<>();
+//                    Set<String> levels = new LinkedHashSet<>();
+//                    int columnIndex = sampleTable.getColumnModel().getColumnIndex(columnName);
+//                    for (int row = 0; row < sampleTable.getRowCount(); row++) {
+//                        levels.add(sampleTable.getValueAt(row, columnIndex).toString().toLowerCase());
+//                    }
+//                    factorLevels.put(columnName, levels);
+//                }//end for
+//
+//                //Start adding intercepts
+//                deFactorListModel.addElement("Intercept");
+//                // 2. Generate main effect combinations (Updated with makeRName and full pairwise support)
 //                for (Map.Entry<String, Set<String>> entry : factorLevels.entrySet()) {
-//                    List<String> levels = new ArrayList<>(entry.getValue());
+//                    String factorName = makeRName(entry.getKey());
+//                    List<String> rawLevels = new ArrayList<>(entry.getValue());
+//
+//                    // Sanitize levels
+//                    List<String> levels = new ArrayList<>();
+//                    for (String l : rawLevels) {
+//                        levels.add(makeRName(l));
+//                    }
+//
 //                    if (levels.size() > 1) {
-//                        String base = levels.get(0);
-//                        for (int i = 1; i < levels.size(); i++) {
-//
-//                            deFactorListModel.addElement(entry.getKey() + "_" + levels.get(i) + "_vs_" + base);
+//                        // Generate all pairwise non-self comparisons (Level_i vs Level_j)
+//                        for (int i = 0; i < levels.size(); i++) {
+//                            for (int j = 0; j < levels.size(); j++) {
+//                                if (i != j) {
+//                                    deFactorListModel.addElement(factorName + "_" + levels.get(i) + "_vs_" + levels.get(j));
+//                                }
+//                            }
 //                        }
-//
-//                        // deFactorListModel.addElement(entry.getKey() + "_" + levels.get(1) + "_vs_" + levels.get(0));
 //                    }
 //                }
-//This is new ..
-// 2. Generate main effect combinations (Updated with makeRName and full pairwise support)
-                for (Map.Entry<String, Set<String>> entry : factorLevels.entrySet()) {
-                    String factorName = makeRName(entry.getKey());
-                    List<String> rawLevels = new ArrayList<>(entry.getValue());
-
-                    // Sanitize levels
-                    List<String> levels = new ArrayList<>();
-                    for (String l : rawLevels) {
-                        levels.add(makeRName(l));
-                    }
-
-                    if (levels.size() > 1) {
-                        // Generate all pairwise non-self comparisons (Level_i vs Level_j)
-                        for (int i = 0; i < levels.size(); i++) {
-                            for (int j = 0; j < levels.size(); j++) {
-                                if (i != j) {
-                                    deFactorListModel.addElement(factorName + "_" + levels.get(i) + "_vs_" + levels.get(j));
-                                }
-                            }
-                        }
-                    }
-                }
-
-//End new
-                // 3. Generate interaction terms
-                List<String> factorsT = new ArrayList<>(factorLevels.keySet());
-                if (factorsT.size() > 1) {
-                    generateInteractionEffects(factorLevels);
-
-                }
-//Adding edgeR result design list
-                predictColumnNames();
-
-                ////
-            DefaultListModel<String> model1 = (DefaultListModel<String>) edgeRTestList.getModel();
-                StringBuilder defaultContrast = new StringBuilder();
-
-                for (int i = 0; i < model1.size(); i++) {
-                    String group = model1.getElementAt(i);
-                    defaultContrast.append(group).append(":0");
-                    if (i < model1.size() - 1) {
-                        defaultContrast.append(",");
-                    }
-                }
-
-// Set the generated string into your contrast text field
-                contrastValue.setText(defaultContrast.toString());
+//
+////End new
+//                // 3. Generate interaction terms
+//                List<String> factorsT = new ArrayList<>(factorLevels.keySet());
+//                if (factorsT.size() > 1) {
+//                    generateInteractionEffects(factorLevels);
+//
+//                }
+////Adding edgeR result design list
+//                predictColumnNames();
+//
+//                ////
+//            DefaultListModel<String> model1 = (DefaultListModel<String>) edgeRTestList.getModel();
+//                StringBuilder defaultContrast = new StringBuilder();
+//
+//                for (int i = 0; i < model1.size(); i++) {
+//                    String group = model1.getElementAt(i);
+//                    defaultContrast.append(group).append(":0");
+//                    if (i < model1.size() - 1) {
+//                        defaultContrast.append(",");
+//                    }
+//                }
+//
+//// Set the generated string into your contrast text field
+//                contrastValue.setText(defaultContrast.toString());
 
                 //Panels Settings
                 analysisModePanel.setVisible(true);
@@ -3883,11 +4249,17 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
         }
         // Replace non-alphanumeric characters (except underscores) with dots
         String clean = name.replaceAll("[^a-zA-Z0-9_]", ".");
-        // If it starts with a digit or dot followed by digit, prepend 'X'
-        if (clean.matches("^[0-9.].*")) {
+ // New: same rule as R's make.names(): prepend 'X' if it starts with a digit or with "." followed by a digit
+        // (the old rule also prefixed names that merely started with "." and had no digit)
+        if (clean.matches("^([0-9]|\\.[0-9]).*")) {
             clean = "X" + clean;
         }
         return clean;
+//        // If it starts with a digit or dot followed by digit, prepend 'X'
+//        if (clean.matches("^[0-9.].*")) {
+//            clean = "X" + clean;
+//        }
+//        return clean;
     }
 
     public boolean hasEmptyCells(JTable table) {
@@ -3958,7 +4330,15 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
                             // Update the table row with the corresponding file data
                             for (int col = 1; col < values.length; col++) {
-                                sampleTableModel.setValueAt(values[col].toLowerCase(), rowIndex, col);
+                                // 1. Get value, handle nulls, and trim
+                                String cellValue = (values[col] != null ? values[col].trim() : "");
+
+                                // 2. Replace spaces with dots (matching your requirement)
+                                cellValue = cellValue.replaceAll("\\s+", ".");
+
+                                // 3. Set into table (converted to lowercase as you originally had)
+                                sampleTableModel.setValueAt(cellValue.toLowerCase(), rowIndex, col);
+                                //     sampleTableModel.setValueAt(values[col].toLowerCase(), rowIndex, col);
                             }
                         }
                     }
@@ -4048,13 +4428,6 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
     }//GEN-LAST:event_countsFileBtnActionPerformed
 
-    private void jLabel99MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel99MouseClicked
-        output_Dir.setText("/home/iffy/PhD_Data/CASESTUDY/1-Hepatocellular_carcinoma_100/RNASeq_PRJNA867011/TestingDESeq2/");
-        countsFolderTxt.setText("/home/iffy/PhD_Data/CASESTUDY/1-Hepatocellular_carcinoma_100/RNASeq_PRJNA867011");
-
-
-    }//GEN-LAST:event_jLabel99MouseClicked
-
     private void filteringComboItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_filteringComboItemStateChanged
         if (filteringCombo.getSelectedIndex() == 0) // None,   
         {
@@ -4074,6 +4447,12 @@ public class DEGenesAnalysis extends javax.swing.JInternalFrame {
 
 
     }//GEN-LAST:event_filteringComboItemStateChanged
+
+    private void jLabel99MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel99MouseClicked
+        output_Dir.setText("/mnt/sdb1/CaseStudy/CaseStudies/4-CL Cancer(RNASeq)/TestingSoftwareChangings/");
+        countsFolderTxt.setText("/mnt/sdb1/CaseStudy/CaseStudies/4-CL Cancer(RNASeq)/");
+
+    }//GEN-LAST:event_jLabel99MouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

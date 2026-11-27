@@ -1,19 +1,19 @@
+
 #===============================================================================
 #                         COMMAND LINE ARGUMENTS
 #===============================================================================
 myargs = commandArgs(trailingOnly=TRUE)
 
+
 Sys.getenv("R_LIBS_USER") 
 ##############################################################################
- # myargs[1]="/mnt/ntfs/Output_RNASeq1/"
- # myargs[2]="/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries/"
- # myargs[3]="both"
- # myargs[4]=10  #count
- # myargs[5]=0.9 #percentage
- # myargs[6]="SINGLE"
- # 
- # myargs[7]="NO"
- # myargs[8]="CONDITION"
+# myargs[1] = "/mnt/sdb1/CaseStudy/CaseStudies/4-CL Cancer(RNASeq)/"
+# myargs[2] = "/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries"
+# myargs[3] = "both"
+# myargs[4] = "10"
+# myargs[5] = "0.9"
+# myargs[6] = "MULTIPLE"
+# myargs[7] = "NO"
 ###########################################################################
 
 dir.create(file.path(myargs[1], "DeSeqResults"))
@@ -78,6 +78,12 @@ cat("Row names of sample metadata (df):\n")
 print(rownames(df))
 
 
+# CHANGED (3): same samples but different order -> re-order df instead of failing
+if (!all(colnames(readcounts) == rownames(df)) &&
+    setequal(colnames(readcounts), rownames(df)) && !anyDuplicated(rownames(df))) {
+  cat("Re-ordering sample metadata (df) to match the column order of readcounts...\n")
+  df <- df[colnames(readcounts), , drop = FALSE]
+}
 if (all(colnames(readcounts) == rownames(df))) {
   cat("Sample names are properly aligned: each column in 'readcounts' matches a row in 'df'.\n")
 } else {
@@ -132,13 +138,17 @@ invisible(dev.off())
     if(interaction == "YES"){
       #List of interaction terms
       interaction1=as.list(strsplit(myargs[8], ",")[[1]])
-     # interaction2=myargs[7]
-      design_formula=formula(paste("~", paste(paste(names(df)[2:ncol(df)], collapse = " + "),paste(" + ", paste(c(interaction1), collapse = "+"))))) 
+       # CHANGED (5): clean formula  ~ A + B + A:B  (was built with nested paste calls)
+      design_formula <- formula(paste("~", paste(c(names(df)[2:ncol(df)], unlist(interaction1)), collapse = " + ")))
     }#yes interaction
     else if(interaction == "NO"){ #Selects all colums from Second to the Last e.g: ~Gender + Disease + Drug + Time
       design_formula <- formula(paste("~", paste(names(df)[2:ncol(df)], collapse = " + "))) #For all columns
     }#No interaction
     
+    # CHANGED (4): make sure every factor column is a factor (not integer/numeric)
+    # (levels sorted in C-locale order -> reference level = first level, identical to what the Java GUI predicts)
+    for (cn in names(df)[2:ncol(df)]) df[[cn]] <- factor(as.character(df[[cn]]), levels = sort(unique(as.character(df[[cn]])), method = "radix"))
+
     print("Creating dds Matrix for following design formula: ")
     print(design_formula)
    
@@ -149,7 +159,7 @@ invisible(dev.off())
   }else  if(factMode=="SINGLE"){
     
     # Ensure second column of df is a factor
-    df[[2]] <- as.factor(df[[2]])
+    df[[2]] <- factor(as.character(df[[2]]), levels = sort(unique(as.character(df[[2]])), method = "radix"))   # CHANGED: deterministic level order (reference = first level)
     # Create design formula based on the second column of df
     design_formula <- formula(paste("~", paste(names(df)[2])))
     
@@ -178,7 +188,8 @@ invisible(dev.off())
   if (myargs[3] == "none") {
     cat("   - No filtering applied. All genes retained.\n")
   }
-  if (myargs[3] == "countsonly" || myargs[3] == "both") {
+  # CHANGED (1): Java sends "countonly"; accept both spellings
+  if (myargs[3] %in% c("countsonly", "countonly") || myargs[3] == "both") {
     cat("Performing gene-level filtering based on read counts...\n")
     cat("   - Retaining genes with total counts ≥", counts, "\n")
     keep <- rowSums(counts(dds)) >= counts
@@ -186,23 +197,13 @@ invisible(dev.off())
     genes_after_counts <- nrow(dds)
   }
   if (myargs[3] == "percentageonly" || myargs[3] == "both") {
-    cat("   - Filtering genes based on ≥",percentage * 100,"% zero counts across samples...\n")
-    
-    # Get count matrix after possible filtering
-    count_mat <- counts(dds)
-    
-    # Determine presence/absence
-    total_samples <- ncol(count_mat)
-    row_zeros <- rowSums(count_mat == 0)
-    present_flags <- row_zeros < (percentage * total_samples)
-    
-    # Filter genes marked as "Present"
-    dds <- dds[present_flags,]
-    
-    # Optional: Add Absent/Present + Combined_Result back to counts matrix if needed
-    counts_df <- as.data.frame(count_mat)
-    counts_df$Absent_or_Present <- ifelse(row_zeros >= 0.9 * total_samples, "Absent", "Present")
-    counts_df$Combined_Result <- rowSums(count_mat)
+    # CHANGED (2): keep genes that are NON-ZERO in at least `percentage` (fraction) of
+    # the samples. (Before: kept genes with fewer than `percentage` of zero samples,
+    # i.e. 0.9 meant "non-zero in more than 10% of samples" - the opposite of the label.)
+    cat("   - Retaining genes with non-zero counts in >=", percentage * 100, "% of the samples...\n")
+    n_samples_now <- ncol(dds)
+    present_flags <- rowSums(counts(dds) > 0) >= ceiling(percentage * n_samples_now)
+    dds <- dds[present_flags, ]
   }
   
   genes_final <- nrow(dds)
@@ -212,7 +213,7 @@ invisible(dev.off())
   cat("======================================================\n")
   cat(sprintf(" Initial Gene Count                  : %d\n", genes_initial))
   
-  if (myargs[3] == "countsonly" || myargs[3] == "both") {
+  if (myargs[3] %in% c("countsonly", "countonly") || myargs[3] == "both") {   # CHANGED (1)
     genes_dropped_counts <- genes_initial - genes_after_counts
     cat(sprintf(" - Dropped by Total Counts Filter    : %d\n", genes_dropped_counts))
   }
@@ -221,7 +222,7 @@ invisible(dev.off())
     # If 'both', baseline is genes_after_counts; if 'percentageonly', baseline is genes_initial
     baseline <- if(myargs[3] == "both") genes_after_counts else genes_initial
     genes_dropped_pct <- baseline - genes_final
-    cat(sprintf(" - Dropped by Zero-Percentage Filter : %d\n", genes_dropped_pct))
+    cat(sprintf(" - Dropped by Presence (>= %.0f%% samples non-zero) Filter : %d\n", percentage * 100, genes_dropped_pct))   # CHANGED (2): wording
   }
   
   total_dropped <- genes_initial - genes_final
@@ -266,16 +267,16 @@ invisible(dev.off())
   
  #Log2 fold change estimates for each gene and each model coefficient.
   cat("Saved log2 fold change estimates to 'dds_coef.csv'.\n")
-  write.table(coef(dds), "dds_coef.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = TRUE)
+  write.table(coef(dds), "dds_coef.csv", sep = ",", quote = FALSE, row.names = TRUE, col.names = NA)   # CHANGED (6): keep gene IDs
   #Cook’s distance for each gene/sample — a measure of outlier influence on model fit.
   cat("Saved Cook’s distance diagnostics to 'dds_cooks.csv'. Helps detect influential samples.\n")
-  write.table(assays(dds)[["cooks"]], "dds_cooks.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = TRUE)
+  write.table(assays(dds)[["cooks"]], "dds_cooks.csv", sep = ",", quote = FALSE, row.names = TRUE, col.names = NA)   # CHANGED (6): keep gene IDs
   #Diagonal of the hat matrix (leverage values) for each gene/sample — indicates how much each point influences the fitted values.
   cat("Saved leverage (hat matrix diagonal) values to 'dds_H.csv'.\n")
-  write.table(assays(dds)[["H"]], "dds_H.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = TRUE)
+  write.table(assays(dds)[["H"]], "dds_H.csv", sep = ",", quote = FALSE, row.names = TRUE, col.names = NA)   # CHANGED (6): keep gene IDs
   #Estimated mean normalized counts for each gene/sample under the model.
   cat("Saved model-estimated mean normalized counts to 'dds_mu.csv'.\n")
-    write.table(assays(dds)[["mu"]], "dds_mu.csv" , sep = ",", quote = FALSE, row.names = FALSE, col.names = TRUE)
+    write.table(assays(dds)[["mu"]], "dds_mu.csv", sep = ",", quote = FALSE, row.names = TRUE, col.names = NA)   # CHANGED (6): keep gene IDs
   
   
   
@@ -285,6 +286,7 @@ invisible(dev.off())
   cat("Results Names (compact view): ", resultName, "\n")
   cat("Detailed Results Names (structured list):\n")
   print(resultsNames(dds))
+  writeLines(resultsNames(dds), "deseq_resultsnames.txt")   # CHANGED (8)
   
   
   #===============================================================================
@@ -343,10 +345,10 @@ invisible(dev.off())
   # Calculate cpm counts for unnormalized and normalized data
   readcounts_raw <- counts(dds, normalized = FALSE)
   logcounts <- log2(readcounts_raw + 1)        
-  print("Logcounts:\n")
+  cat("Logcounts:\n")
   print(head(logcounts,3))
     lognormalized_counts <- log2(normalized_counts + 1) 
-    print("Lognormalized Counts:\n")
+    cat("Lognormalized Counts:\n")
     print(head(lognormalized_counts,3))
     
   cat("\nGenerating Counts_Boxplots (Boxplot_Unnormalized_LogCounts.png, Boxplot_Normalized_LogCounts.png)")
@@ -622,11 +624,15 @@ invisible(dev.off())
   print(names(shrunken_results_list))
   
   cat("\nGenerating MA(DeSeq)_ShrunkenResultsPlot.png\n")
+  # 1. Dynamically scale height based on number of coefficients (e.g., 3 inches per row)
+  dynamic_height <- max(6, length(coef_to_shrink) * 3)
   # Set up a PNG file to save the plots
-  CairoPNG(file = "MA(DeSeq)_ShrunkenResultsPlot.png", width = 11,  height = 6, units = "in", res = 300)
+  CairoPNG(file = "MA(DeSeq)_ShrunkenResultsPlot.png", width = 11,  height = dynamic_height, units = "in", res = 300)
   
   # Set up the plotting area with 1 row and 2 columns
-  par(mfrow = c(length(coef_to_shrink), 2))  # Adjust rows based on number of comparisons
+  #par(mfrow = c(length(coef_to_shrink), 2))  # Adjust rows based on number of comparisons
+  # 2. Set up the plotting area and reduce margins (default is c(5, 4, 4, 2) + 0.1)
+  par(mfrow = c(length(coef_to_shrink), 2), mar = c(4, 4, 2, 1))
   
   # Loop through each coefficient to generate MA plots
   for (coef in coef_to_shrink) {
@@ -651,11 +657,11 @@ invisible(dev.off())
     rld <- readRDS("rld_data.rds")
   } else {
     cat("\nCalculating Regularized log transformation...\n")
-  rld <- rlog(dds, blind=FALSE)
+  rld <- rlog(dds, blind=TRUE)   # CHANGED (7): blind=TRUE for unbiased QC (same as vst)
   cat("Saving rld object to disk...\n")
   saveRDS(rld, file = "rld_data.rds")
   }
-  print("\nRegularized log:")
+  cat("\nRegularized log:")
   print(head(rld))
   print(rowData(rld))
 
@@ -669,15 +675,15 @@ invisible(dev.off())
   } else {
     cat("\nCalculating Variance stabilizing transform...\n")
    VST <- tryCatch({
-    vst(dds,nsub=nrow(dds)) 
+    vst(dds, blind = TRUE, nsub=nrow(dds))   # CHANGED (7): explicit blind=TRUE
     
   },error=function(err){
     # If the first attempt fails, try with default settings
     tryCatch({
-      vst(dds)
+      vst(dds, blind = TRUE)   # CHANGED (7)
     }, error = function(err) {
       # If that also fails, use a subset of rows with mean count > 5
-      return(vst(dds, nsub = sum(rowMeans(counts(dds, normalized = TRUE)) > 5)))
+      return(vst(dds, blind = TRUE, nsub = sum(rowMeans(counts(dds, normalized = TRUE)) > 5)))   # CHANGED (7)
     })
   })
    cat("Saving VST object to disk...\n")
@@ -714,7 +720,7 @@ invisible(dev.off())
     
   #SAMPLE DISTANCE for HEATMAP
   sampleDists <- dist( t( assay(rld) ) )
-  print("\nSample Distance using rld:")
+  cat("\nSample Distance using rld:")
   print(sampleDists)
   sampleDistMatrix <- as.matrix( sampleDists ) #Will be used to draw heatmap
   #Checking out total number of groups to draw on heatmap
@@ -840,35 +846,80 @@ invisible(dev.off())
   ## MeanSD PLOTS
   ## normalized counts, rlog,VST
   #####################################
-  # Check rows with counts greater than 0
-  notAllZero <- (rowSums(counts(dds)) > 0)
-  
-  # Generate meanSdPlot for each dataset, customize, and store them as ggplot objects
-  p1 <- meanSdPlot(log2(counts(dds, normalized = TRUE)[notAllZero, ]+1), plot = FALSE)$gg +
-    ggtitle("Mean-SD Plot for Normalized Counts") + 
+  # # Check rows with counts greater than 0
+  # notAllZero <- (rowSums(counts(dds, normalized = TRUE)) > 0) #Changed: (rowSums(counts(dds)) > 0)
+  # 
+  # # Generate meanSdPlot for each dataset, customize, and store them as ggplot objects
+  # p1 <- meanSdPlot(log2(counts(dds, normalized = TRUE)[notAllZero, ]+1), plot = FALSE)$gg +
+  #   ggtitle("Mean-SD Plot for Normalized Counts") +
+  #   theme_minimal() +
+  #   theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11))
+  # 
+  # p2 <- meanSdPlot(assay(rld)[notAllZero, ], plot = FALSE)$gg +
+  #   ggtitle("Mean-SD Plot for Regularized Log Transformation") +
+  #   theme_minimal() +
+  #   theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11))
+  # 
+  # p3 <- meanSdPlot(assay(VST)[notAllZero, ], plot = FALSE)$gg +
+  #   ggtitle("Mean-SD Plot for VST Transformation") +
+  #   theme_minimal() +
+  #   theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11))
+  # # Save the combined plots in a single file
+  # cat("Generating meanSD(DeSeq)_Plots.png \n")
+  # 
+  # CairoPNG(file = "meanSD(DeSeq)_Plots.png",width = 8, height = 5.5, units = "in", res = 300)
+  # 
+  # # Arrange the plots in one row with 3 columns
+  # grid.arrange(p1, p2, p3, nrow = 3)
+  # 
+  # # Close the graphical device
+  # invisible(dev.off())
+
+  #################################################################
+  ## MeanSD PLOTS (Robust Matrix Conversion)
+  #################################################################
+  # 
+  # Extract normalized counts matrix and filter zero rows
+  norm_mat <- counts(dds, normalized = TRUE)
+  keep_norm <- rowSums(norm_mat) > 0
+  norm_mat_filtered <- log2(norm_mat[keep_norm, ] + 1)
+
+  # Extract rlog matrix and filter zero rows
+  rld_mat <- assay(rld)
+  keep_rld <- rowSums(rld_mat) > 0
+  rld_mat_filtered <- rld_mat[keep_rld, ]
+
+  # Extract VST matrix and filter zero rows
+  vst_mat <- assay(VST)
+  keep_vst <- rowSums(vst_mat) > 0
+  vst_mat_filtered <- vst_mat[keep_vst, ]
+
+  # Generate meanSdPlot for each dataset as ggplot objects
+  p1 <- meanSdPlot(as.matrix(norm_mat_filtered), plot = FALSE)$gg +
+    ggtitle("Mean-SD Plot for Normalized Counts") +
     theme_minimal() +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11)) 
-  
-  p2 <- meanSdPlot(assay(rld)[notAllZero, ], plot = FALSE)$gg +
+    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11))
+
+  p2 <- meanSdPlot(as.matrix(rld_mat_filtered), plot = FALSE)$gg +
     ggtitle("Mean-SD Plot for Regularized Log Transformation") +
     theme_minimal() +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11)) 
-  
-  p3 <- meanSdPlot(assay(VST)[notAllZero, ], plot = FALSE)$gg +
+    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11))
+
+  p3 <- meanSdPlot(as.matrix(vst_mat_filtered), plot = FALSE)$gg +
     ggtitle("Mean-SD Plot for VST Transformation") +
     theme_minimal() +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11)) 
+    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 11))
+
   # Save the combined plots in a single file
   cat("Generating meanSD(DeSeq)_Plots.png \n")
   
-  CairoPNG(file = "meanSD(DeSeq)_Plots.png",width = 8, height = 5.5, units = "in", res = 300)
+  CairoPNG(file = "meanSD(DeSeq)_Plots.png", width = 6, height = 11, units = "in", res = 300)
   
-  # Arrange the plots in one row with 3 columns
-  grid.arrange(p1, p2, p3, nrow = 3)
+  # Arrange the plots (using ncol = 3 for side-by-side or nrow = 3 for stacked)
+  grid.arrange(p1, p2, p3, ncol = 1)
   
   # Close the graphical device
   invisible(dev.off())
-  
 ######################
 # HEATMAPS: 
 # Euclidean Sample Distances (RLOG)
@@ -877,9 +928,9 @@ invisible(dev.off())
   #Heatmap of Euclidean sample distances after rlog transformation.
   colours = colorRampPalette( rev(brewer.pal(9, "Blues")) )(255)
   #12
-  cat("Generating Heatmap1(DeSeq)_Plot.png \n")
+  cat("Generating Heatmap1(DeSeq)_Plot.png using Euclidean sample distances\n")
   CairoPNG(file ="Heatmap1(DeSeq)_Plot.png",width = 12, height = 8.5, units = "in", res = 300)
-  print(pheatmap(sampleDistMatrix,trace = "none",
+  print(pheatmap(sampleDistMatrix,
                  col=colours,
                  main="Heatmap of Euclidean sample distances after rlog transformation.",
                  fontsize = 11,
@@ -907,7 +958,7 @@ invisible(dev.off())
   #===============================================================================
   #           HIGH-QUALITY HEATMAP FOR ~100 SAMPLES
   #===============================================================================
-
+  cat("Generating Heatmap2(DeSeq)_Plot.png using top 35 features by variance\n")
   topVarGenes <- head( order( rowVars( assay(rld) ), decreasing=TRUE ), 35 )
   CairoPNG(file ="Heatmap2(DeSeq)_Plot.png",width = 16, height = 8.5, units = "in", res = 300)
   print(pheatmap( assay(rld)[ topVarGenes, ], 
@@ -923,7 +974,8 @@ invisible(dev.off())
   # PCA PLOTS: 
   # rlog, VST
   ######################  
-  
+  cat("Generating PCA plots using ntop = 500 top features by variance\n")
+  suppressWarnings({
   p1<- DESeq2::plotPCA(rld, intgroup=names(colData(rld))[2:t] ,ntop=500 ) + 
     ggtitle("DESeq2 PCA PLOT rlog")+
     theme(
@@ -938,20 +990,22 @@ invisible(dev.off())
       axis.title = element_text(size = 11, face = "bold"),
       axis.text = element_text(size = 9)
     )
+  })
+  cat("Generating PCA(DeSeq)_rlogPlot.png\n")
   #13 PLOT PCA of rlog
   CairoPNG(file ="PCA(DeSeq)_rlogPlot.png",width = 9, height = 6, units = "in", res = 300)
   # Arrange the plots in one row with 3 columns
   grid.arrange(p1)
   
   invisible(dev.off())
-  
+  cat("Generating PCA(DeSeq)_VSTPlot.png\n")
   CairoPNG(file ="PCA(DeSeq)_VSTPlot.png",width = 9, height = 6, units = "in", res = 300)
   
     grid.arrange(p2)
   
   invisible(dev.off())
-  
-  CairoPNG(file ="PCA(DeSeq)_Plots.png",width = 9, height = 6, units = "in", res = 300)
+  cat("Generating PCA(DeSeq)_Plots.png (Combined)\n")
+  CairoPNG(file ="PCA(DeSeq)_Plots.png",width = 14, height = 10, units = "in", res = 300)
  
   grid.arrange(p1, p2, ncol = 2)
   
@@ -1085,8 +1139,9 @@ invisible(dev.off())
 #####################
 # LOADINGS PLOT:   All components, 1st 4 components
 ####################
-  cat("\nGenerating Loadings(DeSeq)_Plot1.png")
+  cat("\nGenerating Loadings(DeSeq)_Plot1.png\n")
   #Loadings
+  suppressWarnings({
   CairoPNG(file ="Loadings(DeSeq)_Plot1.png",width = 12, height = 7.5, units = "in", res = 300)
   print(PCAtools::plotloadings(p,
                      components = getComponents(p, c(1:10)),
@@ -1113,9 +1168,9 @@ invisible(dev.off())
   
   
   invisible(dev.off())
-  
-  cat("\nGenerating Loadings(DeSeq)_Plot2.png")
-  
+  })
+  cat("\nGenerating Loadings(DeSeq)_Plot2.png\n")
+  suppressWarnings({
   CairoPNG(file ="Loadings(DeSeq)_Plot2.png",width = 12, height = 8, units = "in", res = 300)
   print(PCAtools::plotloadings(p,
                                components = getComponents(p, c(1:4)),
@@ -1140,7 +1195,7 @@ invisible(dev.off())
           )
         )
   invisible(dev.off())
-  
+  })
   
   
   
@@ -1153,7 +1208,7 @@ invisible(dev.off())
   # Temporarily redirect output and warnings to a null connection
   #sink("/dev/null")
   cat("\nGenerating Pairs(DeSeq)_Plot.png")
-  
+  suppressWarnings({
   CairoPNG(file ="Pairs(DeSeq)_Plot.png",width = 10, height = 9.5, units = "in", res = 300) 
   suppressMessages({
     pairs_plot <- pairsplot(p, components = getComponents(p, c(1:5)), 
@@ -1164,9 +1219,10 @@ invisible(dev.off())
   })
   invisible(dev.off())
   
-  
+  })
   ########################################
   # Pair plots by components
+  cat("\nGenerating Pairs Plot by Components...")
   for (i in 2:ncol(df)) {
     Cairo::CairoPNG(file = paste0("Pairplot_",names(p$metadata)[i],".png"),
                     width = 9.5, height = 9, units = "in", res = 300)
@@ -1240,15 +1296,26 @@ invisible(dev.off())
   
   ##############################################################
   cat("\nGenerating Eigencor1(DeSeq)_Plot.png")
+  nPC <- length(p1$components)
   
-  CairoPNG(file ="Eigencor1(DeSeq)_Plot.png",width = 9, height = 6, units = "in", res = 300)
+  CairoPNG(file ="Eigencor1(DeSeq)_Plot.png",width = max(9, 0.35 * nPC + 3), height = max(6, 0.35 * length(names(df)[-1]) + 3), units = "in", res = 300)
   print(eigencorplot(p1,
                components = getComponents(p1, 1:length(p1$components)),
                metavars = c(names(df)[2:ncol(df)]),
                col = c('white', 'cornsilk1', 'gold', 'forestgreen', 'darkgreen'),
+               cexTitleX  = 0.8,    # x-axis title size
+               cexTitleY  = 0.8,    # y-axis title size
+               cexLabX    = 0.7,    # PC labels
+               cexLabY    = 0.7,    # metadata labels
+               cexCorval  = 0.6,    # numbers inside the cells
+               fontCorval = 1,
+               rotLabX    = 45,     # Rotation of x-axis labels
+               cexMain    = 1,
                main = "Eigenvalue Correlation Analysis: Principal Components vs. Metadata Variables",
-               rotLabX = 45,  # Rotation of x-axis labels
-               cexMain= 1
+               plotRsquared = TRUE,
+               corMultipleTestCorrection = 'BH',
+               signifSymbols = c('****', '***', '**', '*', ''),
+               signifCutpoints = c(0, 0.0001, 0.001, 0.01, 0.05, 1)
                
                ) )
 
@@ -1276,7 +1343,8 @@ invisible(dev.off())
   
    print("\nDESeq Matrix and Plots generated")
 
- 
- cat("========== DESEQ MATRIX ANALYSIS FINISED ==========\n")
- 
+  cat("===================================================\n")
+  cat("========== DESEQ MATRIX ANALYSIS FINISED ==========\n")
+  cat("===================================================\n")
+  
  

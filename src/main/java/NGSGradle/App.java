@@ -870,25 +870,40 @@ public class App extends javax.swing.JFrame {
 
     private void openlogMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openlogMenuActionPerformed
 
+        // 1. Try opening the active current log file first (logs/app.log)
+    File logFile = new File("logs/app.log");
+    
+    // 2. If active log doesn't exist, try looking for today's dated archive
+    if (!logFile.exists() || logFile.length() == 0) {
         String todayLog = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
-        File logFile = new File(LOG_PATH + "app-" + todayLog + ".log");
-        if (logFile.exists()) {
-            try {
-                Desktop.getDesktop().open(logFile);
-            } catch (IOException ex) {
-                textArea.append("\nERROR opening application log: " + ex.getMessage());
-            }
-        } else {    
-            textArea.append("\nNo application log found for today.");
-        }
+        logFile = new File("logs/app-" + todayLog + ".log");
+    }
 
-//        try {
-//            Desktop.getDesktop().open(new File(System.getProperty("user.dir").concat("/logs/app.log")));
-//
-//        } catch (IOException ex) {
-//            App.LOGGER.error("\r\nERROR loading logs file: " + ex);
-//            App.textArea.append("\r\nERROR loading logs file: " + ex);
+    if (logFile.exists() && logFile.length() > 0) {
+        try {
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(logFile);
+            } else {
+                textArea.append("\nDesktop integration is not supported on this system.");
+            }
+        } catch (IOException ex) {
+            textArea.append("\nERROR opening application log: " + ex.getMessage());
+        }
+    } else {    
+        textArea.append("\nNo application log found for today.");
+    }
+//        String todayLog = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+//        File logFile = new File(LOG_PATH + "app-" + todayLog + ".log");
+//        if (logFile.exists()) {
+//            try {
+//                Desktop.getDesktop().open(logFile);
+//            } catch (IOException ex) {
+//                textArea.append("\nERROR opening application log: " + ex.getMessage());
+//            }
+//        } else {    
+//            textArea.append("\nNo application log found for today.");
 //        }
+
     }//GEN-LAST:event_openlogMenuActionPerformed
 
     private void clearLogsMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearLogsMenuActionPerformed

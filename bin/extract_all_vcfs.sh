@@ -62,6 +62,8 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 "$DIR/pivot_samples.sh" "$MERGED_FILE" "$PIVOT_FILE"
 
 
-rm -rf "$OUTPUT_DIR"
+#rm -rf "$OUTPUT_DIR"
+# Ensure temporary tsv_outputs is always cleaned up on exit (success or failure)
+trap 'rm -rf "$OUTPUT_DIR"' EXIT
 echo "Deleted output directory: $OUTPUT_DIR"
 

@@ -61,7 +61,7 @@ elif [ "$germSomaticOP" = "SOMATIC" ]; then
     germlineResource="${30}"
     PON="${31}"
     allele="${32}"
-    f1r2="${33}"
+    COMMON_VARIANTS_VCF="${33}"
     genomicInterval="${34}"
     
 elif [ "$germSomaticOP" = "BOTH" ]; then
@@ -73,12 +73,12 @@ elif [ "$germSomaticOP" = "BOTH" ]; then
     germlineResource="${33}"
     PON="${34}"
     allele="${35}"
-    f1r2="${36}"
+    COMMON_VARIANTS_VCF="${36}"
     genomicInterval="${37}"
 fi
 
 
-TempOutputDir="/mnt/ntfs/Output_WES/"
+#TempOutputDir="/media/dr/Iffy/Output_WES/"
 
 GATK_MEM="-Xmx12G"
 TMP_DIR="${OUTPUT_DIR}gatk_tmp"
@@ -272,39 +272,39 @@ done
 echo "Running MarkDuplicates..."
 for bampath in $(echo $BamFilesPath | sed "s/,/ /g")
 do
-filename=$(basename "$bampath") 
-BAMFILE_NAME=$(echo "$filename" | sed -E 's/(\.star\.Aligned\.sortedByCoord\.out)?\.bam$//') 
+	filename=$(basename "$bampath") 
+	BAMFILE_NAME=$(echo "$filename" | sed -E 's/(\.star\.Aligned\.sortedByCoord\.out)?\.bam$//') 
 
-#Check for File already exist or Not (.dedup.bam, .metrices)
-add_bam="${OUTPUT_DIR}""${BAMFILE_NAME}.add.bam"
-dedup_bam="${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam"
-metrices="${OUTPUT_DIR}""${BAMFILE_NAME}.metrices"
+	#Check for File already exist or Not (.dedup.bam, .metrices)
+	add_bam="${OUTPUT_DIR}""${BAMFILE_NAME}.add.bam"
+	dedup_bam="${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam"
+	metrices="${OUTPUT_DIR}""${BAMFILE_NAME}.metrices"
 
-stage="MarkDuplicates"
+	stage="MarkDuplicates"
 
-if grep -q "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" && grep "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" | grep -q "|${stage}"; then
-    # If both sample and stage exist in the file, that means this stage is already done for the sample
-     echo "$BAMFILE_NAME: $stage already done. Skipping MarkDuplicates..."
+	if grep -q "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" && grep "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" | grep -q "|${stage}"; then
+		# If both sample and stage exist in the file, that means this stage is already done for the sample
+		echo "$BAMFILE_NAME: $stage already done. Skipping MarkDuplicates..."
 
-else
-
-echo "java -jar $PICARD_PATH MarkDuplicates -I "${OUTPUT_DIR}""${BAMFILE_NAME}.add.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -M "${OUTPUT_DIR}""${BAMFILE_NAME}.metrices" --CREATE_INDEX true --VALIDATION_STRINGENCY SILENT --REMOVE_DUPLICATES true"
-
-java -jar $PICARD_PATH MarkDuplicates -I "${OUTPUT_DIR}""${BAMFILE_NAME}.add.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -M "${OUTPUT_DIR}""${BAMFILE_NAME}.metrices" --CREATE_INDEX true --VALIDATION_STRINGENCY SILENT --REMOVE_DUPLICATES true
-
-markdup_status=$?
-
-	if [ $markdup_status -eq 0 ] && [ -s "$dedup_bam" ] && [ -s "$metrices" ] && samtools quickcheck -v "$dedup_bam"; then
-     		   update_pipeline_status "$BAMFILE_NAME" "MarkDuplicates"
-
-       	   rm -f "${add_bam}"
-	           echo "MarkDuplicates completed successfully. Deleting intermediate file: $add_bam"
 	else
-  	           echo "Error: MarkDuplicates failed or output BAM is invalid. add.bam NOT deleted."
-	   exit 1
-       fi 
-       #Check-end
-fi      
+
+	echo "java -jar $PICARD_PATH MarkDuplicates -I "${OUTPUT_DIR}""${BAMFILE_NAME}.add.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -M "${OUTPUT_DIR}""${BAMFILE_NAME}.metrices" --CREATE_INDEX true --VALIDATION_STRINGENCY SILENT --REMOVE_DUPLICATES true"
+
+	java -jar $PICARD_PATH MarkDuplicates -I "${OUTPUT_DIR}""${BAMFILE_NAME}.add.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -M "${OUTPUT_DIR}""${BAMFILE_NAME}.metrices" --CREATE_INDEX true --VALIDATION_STRINGENCY SILENT --REMOVE_DUPLICATES true
+
+	markdup_status=$?
+
+		if [ $markdup_status -eq 0 ] && [ -s "$dedup_bam" ] && [ -s "$metrices" ] && samtools quickcheck -v "$dedup_bam"; then
+				update_pipeline_status "$BAMFILE_NAME" "MarkDuplicates"
+
+			rm -f "${add_bam}"
+				echo "MarkDuplicates completed successfully. Deleting intermediate file: $add_bam"
+		else
+				echo "Error: MarkDuplicates failed or output BAM is invalid. add.bam NOT deleted."
+		exit 1
+		fi 
+		#Check-end
+	fi      
 done
 echo "++++++++++++++++++++++++++++++++++++ MarkDuplicates COMPLETED +++++++++++++++++++++++++++++++++++++++++"
 
@@ -315,34 +315,34 @@ echo "++++++++++++++++++++++++++++++++++++ MarkDuplicates COMPLETED ++++++++++++
 echo "Running BuildBamIndex..."
 for bampath in $(echo $BamFilesPath | sed "s/,/ /g")
 do
-filename=$(basename "$bampath") 
-BAMFILE_NAME=$(echo "$filename" | sed -E 's/(\.star\.Aligned\.sortedByCoord\.out)?\.bam$//') 
+	filename=$(basename "$bampath") 
+	BAMFILE_NAME=$(echo "$filename" | sed -E 's/(\.star\.Aligned\.sortedByCoord\.out)?\.bam$//') 
 
 
-#Check for File already exist or Not .add.bam
-dedup_bai="${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bai"
+	#Check for File already exist or Not .add.bam
+	dedup_bai="${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bai"
 
-#if [ -f "$dedup_bai" ]; then
-stage="BuildBamIndex"
-if grep -q "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" && grep "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" | grep -q "|${stage}"; then
-    # If both sample and stage exist in the file
-     echo "$BAMFILE_NAME: $stage already done. Skipping BuildBamIndex..."
- 
-else
-echo "java -jar $PICARD_PATH BuildBamIndex -I "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bai""
-    	java -jar $PICARD_PATH BuildBamIndex -I "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bai"
- index_status=$?
- 
- if [ $index_status -eq 0 ] && [ -s "$dedup_bai" ]; then
-    echo "BuildBamIndex completed successfully. Index file: $dedup_bai"
+	#if [ -f "$dedup_bai" ]; then
+	stage="BuildBamIndex"
+	if grep -q "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" && grep "^${BAMFILE_NAME}|" "$PIPELINE_STATUS_FILE" | grep -q "|${stage}"; then
+		# If both sample and stage exist in the file
+		echo "$BAMFILE_NAME: $stage already done. Skipping BuildBamIndex..."
+	
+	else
+	echo "java -jar $PICARD_PATH BuildBamIndex -I "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bai""
+			java -jar $PICARD_PATH BuildBamIndex -I "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}.dedup.bai"
+	index_status=$?
+	
+	if [ $index_status -eq 0 ] && [ -s "$dedup_bai" ]; then
+		echo "BuildBamIndex completed successfully. Index file: $dedup_bai"
 
- 		 update_pipeline_status "$BAMFILE_NAME" "BuildBamIndex"
-else
-    echo "Error: BuildBamIndex failed or index file ($bai_file) is missing/empty."
-    exit 1
-fi
-     	
-fi
+			update_pipeline_status "$BAMFILE_NAME" "BuildBamIndex"
+	else
+		echo "Error: BuildBamIndex failed or index file ($bai_file) is missing/empty."
+		exit 1
+	fi
+			
+	fi
 done
 echo "++++++++++++++++++++++++++++++++++++ BuildBamIndex COMPLETED +++++++++++++++++++++++++++++++++++++++++"
 
@@ -881,7 +881,7 @@ elif [ "$germSomaticOP" = "SOMATIC" ]; then
 			filename=$(basename "$bampath") 
 			BAMFILE_NAME=$(echo "$filename" | sed -E 's/(\.star\.Aligned\.sortedByCoord\.out)?\.bam$//') 
 			F1R2_FILE="${OUTPUT_DIR}${BAMFILE_NAME}_f1r2.tar.gz"
-			mutect_cmd="./gatk --java-options "-Xmx4G" Mutect2 -R "${REFERENCE}" -I "${TempOutputDir}""${BAMFILE_NAME}.recal_reads.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}_mut.vcf.gz" --f1r2-tar-gz "${F1R2_FILE}""
+			mutect_cmd="./gatk --java-options "-Xmx4G" Mutect2 -R "${REFERENCE}" -I "${OUTPUT_DIR}""${BAMFILE_NAME}.recal_reads.bam" -O "${OUTPUT_DIR}""${BAMFILE_NAME}_mut.vcf.gz" --f1r2-tar-gz "${F1R2_FILE}""
 
 			if [ -n "$germlineResource" ]; then
 				mutect_cmd="$mutect_cmd --germline-resource "${germlineResource}""
@@ -1646,8 +1646,41 @@ if [ "$variantFilterationOp" = "ALL" ]; then
 							exit 1
 						fi
 
+						CONTAM_ARG=""
+			if [ -n "${COMMON_VARIANTS_VCF:-}" ] && [ -f "${COMMON_VARIANTS_VCF}" ]; then
+				if [ ! -f "${RECAL_BAM}" ]; then
+					echo "Error: Recalibrated BAM not found for GetPileupSummaries: ${RECAL_BAM}"
+					exit 1
+				fi
+
+				echo "Step 1a: GetPileupSummaries for $BAMFILE_NAME"
+				./gatk --java-options "-Xms4G -Xmx16G" GetPileupSummaries \
+					-I "${RECAL_BAM}" \
+					-V "${COMMON_VARIANTS_VCF}" \
+					-L "${COMMON_VARIANTS_VCF}" \
+					-O "${PILEUP_TABLE}"
+				if [ $? -ne 0 ]; then
+					echo "Error: GetPileupSummaries failed for $BAMFILE_NAME"
+					exit 1
+				fi
+
+				echo "Step 1b: CalculateContamination for $BAMFILE_NAME"
+				./gatk --java-options "-Xms4G -Xmx8G" CalculateContamination \
+					-I "${PILEUP_TABLE}" \
+					-O "${CONTAM_TABLE}"
+				if [ $? -ne 0 ]; then
+					echo "Error: CalculateContamination failed for $BAMFILE_NAME"
+					exit 1
+				fi
+
+				CONTAM_ARG="--contamination-table \"${CONTAM_TABLE}\""
+			else
+				echo "Note: COMMON_VARIANTS_VCF not set or file missing; skipping GetPileupSummaries/CalculateContamination for $BAMFILE_NAME."
+			fi
+						
+
                     	echo "Step 2: FilterMutectCalls for $BAMFILE_NAME "
-                    	filterVariant_cmd="./gatk --java-options \"-Xms4G -Xmx16G\" FilterMutectCalls -R \"${REFERENCE}\" -V \"${vcfFile}\" --ob-priors \"${ORIENT_MODEL}\" -O \"${OUT_MVFB}\""
+                    	filterVariant_cmd="./gatk --java-options \"-Xms4G -Xmx16G\" FilterMutectCalls -R \"${REFERENCE}\" -V \"${vcfFile}\"  ${CONTAM_ARG} --ob-priors \"${ORIENT_MODEL}\" -O \"${OUT_MVFB}\""
 						
 						echo "FilterMutectCalls Command is : $filterVariant_cmd"
 						eval $filterVariant_cmd
@@ -2478,8 +2511,43 @@ elif [ "$variantFilterationOp" = "BA" ]; then
 							exit 1
 						fi
 
+
+						RECAL_BAM="${OUTPUT_DIR}${BAMFILE_NAME}.recal_reads.bam"
+
+CONTAM_ARG=""
+			if [ -n "${COMMON_VARIANTS_VCF:-}" ] && [ -f "${COMMON_VARIANTS_VCF}" ]; then
+				if [ ! -f "${RECAL_BAM}" ]; then
+					echo "Error: Recalibrated BAM not found for GetPileupSummaries: ${RECAL_BAM}"
+					exit 1
+				fi
+
+				echo "Step 1a: GetPileupSummaries for $BAMFILE_NAME"
+				./gatk --java-options "-Xms4G -Xmx16G" GetPileupSummaries \
+					-I "${RECAL_BAM}" \
+					-V "${COMMON_VARIANTS_VCF}" \
+					-L "${COMMON_VARIANTS_VCF}" \
+					-O "${PILEUP_TABLE}"
+				if [ $? -ne 0 ]; then
+					echo "Error: GetPileupSummaries failed for $BAMFILE_NAME"
+					exit 1
+				fi
+
+				echo "Step 1b: CalculateContamination for $BAMFILE_NAME"
+				./gatk --java-options "-Xms4G -Xmx8G" CalculateContamination \
+					-I "${PILEUP_TABLE}" \
+					-O "${CONTAM_TABLE}"
+				if [ $? -ne 0 ]; then
+					echo "Error: CalculateContamination failed for $BAMFILE_NAME"
+					exit 1
+				fi
+
+				CONTAM_ARG="--contamination-table \"${CONTAM_TABLE}\""
+			else
+				echo "Note: COMMON_VARIANTS_VCF not set or file missing; skipping GetPileupSummaries/CalculateContamination for $BAMFILE_NAME."
+			fi
+
                     	echo "Step 2: FilterMutectCalls for $BAMFILE_NAME "
-                    	filterVariant_cmd="./gatk --java-options \"-Xms4G -Xmx16G\" FilterMutectCalls -R \"${REFERENCE}\" -V \"${vcfFile}\" --ob-priors \"${ORIENT_MODEL}\" -O \"${OUT_MVFB}\""
+                    	filterVariant_cmd="./gatk --java-options \"-Xms4G -Xmx16G\" FilterMutectCalls -R \"${REFERENCE}\" -V \"${vcfFile}\" ${CONTAM_ARG} --ob-priors \"${ORIENT_MODEL}\" -O \"${OUT_MVFB}\""
 						
 						echo "FilterMutectCalls Command is : $filterVariant_cmd"
 						eval $filterVariant_cmd

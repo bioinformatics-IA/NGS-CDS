@@ -1,4 +1,5 @@
 
+
 myargs = commandArgs(trailingOnly=TRUE)
 # Expected Parameter Maps:
 # myargs[1] -> Working Directory Path
@@ -7,10 +8,10 @@ myargs = commandArgs(trailingOnly=TRUE)
 # myargs[4] -> Design intercept option ("NO" / "YES")
 
 # PARAMETERS
-# myargs[1]="/mnt/ntfs/Output_RNASeq1/"#
-# myargs[2]="/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries/"
-# myargs[3]="SINGLE"
-# myargs[4]="NO"
+ # myargs[1]="/mnt/sdb1/CaseStudy/CaseStudies/4-CL Cancer(RNASeq)/"#
+ # myargs[2]="/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries/"
+ # myargs[3]="MULTIPLE"
+ # myargs[4]="NO"
 ##################################################################
 
 setwd(myargs[1])#set current working directory
@@ -43,6 +44,15 @@ sink.reset <- function(){
 readcounts <- readRDS("readcounts.RDS")
 df<-readRDS("df.RDS")
 
+# CHANGED (3): same samples, different order -> re-order df instead of silently mis-assigning groups
+if (!all(colnames(readcounts) == rownames(df))) {
+  if (setequal(colnames(readcounts), rownames(df)) && !anyDuplicated(rownames(df))) {
+    df <- df[colnames(readcounts), , drop = FALSE]
+  } else {
+    stop("Sample names of readcounts and sample metadata (df) do not match.")
+  }
+}
+
 factMode = myargs[3] # "MULTIPLE"
 designMode=myargs[4] # NO(with 0+) / YES(without 0+)
 
@@ -57,14 +67,16 @@ cat(sprintf("Dataset Input Baseline: %d Genes across %d Samples.\n\n", initial_g
 #Groups SINGLEFACTOR or MULTIFACTOR
 if(factMode=="SINGLE")
 {
-  sampleGroups <- factor(df[, 2])
+  sampleGroups <- make.names(df[, 2])   # CHANGED (1): make.names -> valid names for contrasts
+  sampleGroups <- factor(sampleGroups, levels = sort(unique(sampleGroups), method = "radix"))   # C-locale order = order shown in the GUI
   print("Sample Groups created:")
   print(sampleGroups)
   dgList <-DGEList(counts=readcounts[,1:ncol(readcounts)], genes = row.names(readcounts), group = sampleGroups)
 
 } else if ((factMode =="MULTIPLE") && (ncol(df)>2) ){
   # Create sampleGroups by pasting columns 2 to the rest programmatically
-  sampleGroups <- factor(apply(df[, 2:ncol(df)], 1, paste, collapse="."))
+  sampleGroups <- make.names(apply(df[, 2:ncol(df)], 1, function(r) paste(trimws(r), collapse=".")))   # CHANGED (1): make.names + trimws (avoids padded numbers like " 0")
+  sampleGroups <- factor(sampleGroups, levels = sort(unique(sampleGroups), method = "radix"))   # C-locale order = order shown in the GUI
   print("Sample Groups created:")
   print(sampleGroups)
     dgList <-DGEList(counts=readcounts[,1:ncol(readcounts)], genes = row.names(readcounts), group=sampleGroups)
@@ -73,7 +85,7 @@ if(factMode=="SINGLE")
 }
 
 print("DGEList object created. Displaying summary of read counts and sample grouping (Top 10):")
-print(head(dgList,10))
+print(head(dgList,5))
 #Create design for multiple factors
 #sampleGroups <- factor(apply(df[, 2:ncol(df)], 1, paste, collapse="."))
 if(designMode == "NO"){
@@ -82,10 +94,18 @@ if(designMode == "NO"){
 }else if (designMode == "YES"){
   print("Design mode is set to 'YES': Creating design matrix with intercept (~group).")
     design <- model.matrix(~sampleGroups)
-  }
+}else{
+  stop("Design mode must be 'YES' or 'NO'.")   # CHANGED (4)
+}
 
 # Rename the columns without the 'sampleGroups' prefix
-colnames(design) <- levels(sampleGroups)
+# CHANGED (2): with an intercept, column 1 is the INTERCEPT (= mean of the reference group, i.e. the
+# first level) and the other columns are 'level vs reference'. Name it explicitly.
+if (designMode == "YES") {
+  colnames(design) <- c("Intercept", levels(sampleGroups)[-1])
+} else {
+  colnames(design) <- levels(sampleGroups)
+}
 print("Final design matrix for model fitting:")
 print(design)
 
@@ -388,12 +408,6 @@ invisible(dev.off())
 #=====================================================
 #Designing Model GLM Approach
 
-#design <- model.matrix(~0+sampleGroups,data = dgList$samples)
-#colnames(design) <- levels(dgList$samples$group)
-
-#print("DESIGN:")
-#print(design)
-
 #Estimating the predicted log fold changes (logFC) for each gene based on the provided design matrix
 print("Estimating preliminary log fold-changes (logFC) using predFC...")
 logFC <- predFC(dgList,design,prior.count=1,dispersion=0.05)
@@ -409,13 +423,34 @@ if (nrow(logFC) >= 10 ) {
 write.table(logFC, file = "Preliminary_LogFC.tsv", sep = "\t", quote = FALSE, row.names = TRUE)
 cat("\nFull logFC matrix saved to 'Preliminary_LogFC.tsv'\n")
 
+
 print("Correlation matrix of the log fold changes between the different conditions or groups:")
 print(cor(logFC[,1:ncol(logFC)]))
+#Debug: Check why error is coming 
+rownames(design) <- colnames(dgList)
 
+# 1. Ensure design matrix row names strictly match the DGEList column names
+if (!all(rownames(design) == colnames(dgList))) {
+  design <- design[colnames(dgList), , drop = FALSE]
+}else{
+  print("Design matrix row names now match dgList column names perfectly.")
+}
+
+# 2. Check residual degrees of freedom to avoid silent failure
+res_df <- ncol(dgList) - ncol(design)
+cat(sprintf("Residual Degrees of Freedom: %d\n", res_df))
+if (res_df <= 0) {
+  stop("Error: Design matrix is over-parameterized. Residual degrees of freedom ≤ 0.")
+}
   
 #ESTIMATING DISPERSION
 cat("\nEstimating Dispersion ...\n")
 y <- estimateDisp(dgList, design, robust=TRUE)
+
+# 4. Verify slots are populated before plotting
+if (is.null(y$tagwise.dispersion) || length(y$tagwise.dispersion) == 0) {
+  stop("Critical Error: tagwise.dispersion failed to compute. Check design matrix rank.")
+}
 
 print(sprintf("Common dispersion: %f", y$common.dispersion))
 cat(sprintf("Tagwise dispersion (showing first %d):\n", min(10, length(y$tagwise.dispersion))))

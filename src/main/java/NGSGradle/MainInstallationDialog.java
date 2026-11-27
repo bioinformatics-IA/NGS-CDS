@@ -42,15 +42,20 @@ public class MainInstallationDialog extends javax.swing.JDialog {
     //INSTANCE VARIABLES
     private DefaultListModel model, model1;
     private String[] cranPkgs = { "BiocManager","Rcpp", "cpp11", "tidyverse", "RSQLite", "RColorBrewer", "pheatmap",
-        "ggplot2", "gridExtra", "scales", "Cairo" ,"tidyr","dplyr","jsonlite","openxlsx", 
+        "ggplot2", "gridExtra", "scales", "Cairo" ,"tidyr","dplyr","jsonlite",
+        "openxlsx", "forcats","circlize","ComplexHeatmap", "kableExtra", //VCF Analysis
     "codetools", "Matrix", "nlme"
     };
     /*
     markdown(litedown), HDF5Array, glmGamPoi
     */
     
-    private String[] biocPkgs = {"affy", "Biostrings", "limma", "shiny", "vsn","DelayedArray", "PCAtools", "DESeq2", "edgeR","AnnotationDbi",
-        "enrichplot", "clusterProfiler","KEGGREST", "pathview", "ReactomePA"};
+    private String[] biocPkgs = {"openxlsx","affy", "Biostrings", "limma", "shiny", "vsn","DelayedArray", "PCAtools", "DESeq2", "edgeR","AnnotationDbi",
+        "enrichplot","aplot","tidydr","enrichit","ggtangle", "clusterProfiler","KEGGREST", "pathview","graphlayouts", "ReactomePA"
+    , "dorothea" // dependencies ‘bcellViper’, ‘viper’, ‘Seurat’ are not available --> ‘fastDummies’, ‘fitdistrplus’, ‘ica’, ‘RcppHNSW’, ‘scattermore’, ‘sctransform’, ‘spatstat.explore’, ‘spatstat.geom’, ‘RcppThread’ are not available for package ‘Seurat’
+    ,"variancePartition"            //
+            
+    };
     private Map<String, String> envVars;
     private static final String CONFIG_FILE = System.getProperty("user.dir").concat("/src/main/resources/config.properties");
     public static final String LOG_PATH = System.getProperty("user.dir").concat("/logs/");

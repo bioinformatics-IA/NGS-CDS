@@ -6,9 +6,17 @@
 args <- commandArgs(trailingOnly = TRUE)
 # args[1]= "/mnt/ntfs/Output_RNASeq1/"
 # args[2]="/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries" # 2: Lib Path
+if (length(args) < 2) {
+  cat("[ERROR]: Missing required arguments.\n")
+  cat("Usage: Rscript script.R <bam_dir> <user_lib_dir>\n")
+  quit(status = 1)
+}
 
 bam_dir <- normalizePath(args[1])
 user_lib <- normalizePath(args[2])
+cat("==========================================================\n")
+cat(" STARTING BAM / STAR QC PLOT GENERATION PIPELINE\n")
+cat("==========================================================\n")
 
 cat(" Reading files from Directory:", bam_dir, "\n")
 plots_dir <- file.path(bam_dir, "Plots")
@@ -25,23 +33,27 @@ old_libs <- .libPaths()
 required_libs <- c( "Rsamtools", "GenomicAlignments", "IRanges", "tidyverse",
                     "ggplot2",  "dplyr","tidyr","data.table", "RColorBrewer", "Cairo")
 
-cat("Loading libraries...\n")
+cat("STEP 1: LOADING LIBRARIES ---\n")
+
 for (pkg in required_libs) {
   suppressPackageStartupMessages(
     library(pkg, character.only = TRUE)
   )
 }
-cat("Libraries loaded successfully\n\n")
+cat("All required libraries loaded successfully.\n\n")
 
 #-------------------------------------------------------------------------------
 #   INPUT BAM FILES
 # ==========================================================
+cat("STEP 2: SCANNING FOR INPUT FILES ---\n")
 bam_files <- list.files(bam_dir, pattern="\\.bam$", full.names=TRUE)
+cat("Total BAM files:", length(bam_files), "\n")
 
 if (length(bam_files) == 0) {
-  stop("No BAM files found in: ", bam_dir)
+  cat("[WARNING]: No BAM files found in the target directory.\n")
+  cat("[INFO]: Exiting workflow. No plots to generate.\n")
+  quit(status = 0) # Exit gracefully with status 0
 }
-cat("Total BAM files:", length(bam_files), "\n")
 
 
 # # ==========================================================
@@ -193,7 +205,22 @@ cat("Total BAM files:", length(bam_files), "\n")
 #--- Bam coverage code Ends
 #-------------------------------------------------------------------------------
 
+#Reading all files
+log_files <- list.files(
+  bam_dir,
+  pattern = "Log.final.out$",
+  full.names = TRUE
+)
+cat("Number of STAR log files found:", length(log_files), "\n")
 
+
+if (length(log_files) == 0) {
+  cat("[WARNING]: No STAR Log.final.out files found in bam_dir.\n")
+  cat("[INFO]: Please check your path or alignment outputs. Gracefully exiting workflow.\n")
+  quit(status = 0) # Exit gracefully with status 0
+  }
+
+cat("STEP 3: PARSING STAR METRICS & SETTING THEMES ---\n")
 # PLOT Theme
 qc_theme <- theme_bw(base_size = 12) +
   theme(
@@ -242,27 +269,13 @@ read_star_log <- function(file) {
 }
 
 
-
-
-#Reading all files
-log_files <- list.files(
-  bam_dir,
-  pattern = "Log.final.out$",
-  full.names = TRUE
-)
-cat("Number of STAR log files found:", length(log_files), "\n")
-
-
-if (length(log_files) == 0) {
-  stop("No STAR Log.final.out files found in bam_dir. Check path or filename pattern.")
-}
-
 star_qc <- map_dfr(log_files, read_star_log)
-
+cat("STAR logs successfully parsed into data frame.\n")
 
 # =========================
 # Data for multi-category plots
 # =========================
+cat("STEP 4: FORMATTING DATA FOR VISUALIZATION ---\n")
 
 # For Graph 2: Splice comparison
 star_qc_long <- star_qc %>%
@@ -309,8 +322,9 @@ mapping_comp <- mapping_comp %>% mutate(sample = factor(sample, levels = sample_
 
 cat("STAR QC table preview:\n")
 print(head(star_qc))
-
+cat("STEP 5: GENERATING AND SAVING QC PLOTS ---\n")
 # Graph 1: Uniquely mapped reads %
+cat("-> Generating plot 01: Uniquely mapped reads...\n")
 n_samples <- nrow(star_qc)
 
 p1 <- ggplot(star_qc,
@@ -344,7 +358,7 @@ invisible(dev.off())
 
 
 #Graph 2: Total vs Annotated splices (combined bar chart)
-
+cat("-> Generating plot 02: Splice junction detection...\n")
 p2 <- ggplot(star_qc_long,
              aes(x = sample, y = count, fill = splice_type)) +
   geom_col(position = position_dodge(width = 0.75), width = 0.65) +
@@ -371,6 +385,7 @@ print(p2)
 invisible(dev.off())
 
 # Graph 3: Fraction of annotated splices
+cat("-> Generating plot 03: Fraction of annotated splice junctions...\n")
 star_qc <- star_qc %>%
   mutate(annotated_fraction = splices_annotated / splices_total * 100)
 
@@ -421,6 +436,7 @@ invisible(dev.off())
 
 
 # Graph 4: Mapping composition
+cat("-> Generating plot 04: Read mapping composition...\n")
 p4 <- ggplot(mapping_comp,
              aes(x = sample, y = percent, fill = category)) +
   geom_col(width = 0.75) +
@@ -447,6 +463,7 @@ CairoPNG(file.path(plots_dir, "04_mapping_composition.png"),
 print(p4)
 invisible(dev.off())
 
+cat("-> Generating plot 05: Raw sequencing depth...\n")
 p5 <- ggplot(star_qc, aes(x = sample, y = input_reads / 1e6)) +
   geom_col(fill = "#41b6c4", width = 0.7) +
 #  coord_flip() +
@@ -462,6 +479,7 @@ CairoPNG(file.path(plots_dir, "05_raw_sequencing_depth.png"),
 print(p5)
 invisible(dev.off())
 
+cat("-> Generating plot 06: Per-base alignment mismatch rate...\n")
 p6 <- ggplot(star_qc, aes(x = sample, y = mismatch_rate, fill = mismatch_rate)) +
   geom_col(width = 0.7) +
 #  coord_flip() +

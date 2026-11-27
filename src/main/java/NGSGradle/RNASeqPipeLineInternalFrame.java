@@ -315,9 +315,11 @@ public class RNASeqPipeLineInternalFrame extends javax.swing.JInternalFrame {
 
     }
 
-    public void RNASeq1() {
+    public void RNASeqHCC() // HCC Dataset
+    {
 
-        output_Dir.setText("/mnt/ntfs/Output_RNASeq1/");
+        //output_Dir.setText("/mnt/ntfs/Output_RNASeq1/");
+        output_Dir.setText("/mnt/sdb1/CaseStudy/RNASeq_PRJNA867011/Output_RNASeq1/");
         genomeDir.setText("/media/iffy/Ventoy/Reference/star_index/");
         listModelfasta1.addElement("/media/iffy/Ventoy/Reference/star_index/GRCh38.p14.genome.fa");
         sjdbGTFfile.setText("/media/iffy/Ventoy/Reference/star_index/gencode.v48.annotation.gtf");
@@ -791,82 +793,82 @@ public class RNASeqPipeLineInternalFrame extends javax.swing.JInternalFrame {
         listModelreadPair2.addElement("\"/media/nigab/sdc1/Wajya/Iffat/Cohort2/RNASeq_Cohort2/FastP0/SRR28475993_2.fastq.gz\"");
     }
 
-    public void CL_Data(){
+    public void CL_Data() {
         listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164495_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164508_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164516_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164520_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164504_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164496_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164513_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164501_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164502_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164514_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164512_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164515_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164518_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164509_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164524_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164521_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164503_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164497_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164500_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164499_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164505_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164519_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164517_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164507_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164511_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164523_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164498_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164522_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164506_1.fastq.gz\"");
-listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164496_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164497_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164498_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164499_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164500_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164501_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164502_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164503_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164504_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164505_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164506_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164507_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164508_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164509_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164511_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164512_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164513_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164514_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164515_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164516_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164517_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164518_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164519_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164520_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164521_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164522_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164523_1.fastq.gz\"");
+        listModelreadPair1.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164524_1.fastq.gz\"");
 
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164495_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164508_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164516_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164520_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164504_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164496_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164513_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164501_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164502_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164514_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164512_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164515_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164518_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164509_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164524_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164521_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164503_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164497_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164500_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164499_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164505_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164519_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164517_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164507_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164511_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164523_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164498_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164522_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164506_2.fastq.gz\"");
-listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.fastq.gz\"");
-
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164495_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164496_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164497_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164498_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164499_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164500_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164501_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164502_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164503_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164504_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164505_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164506_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164507_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164508_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164509_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164511_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164512_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164513_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164514_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164515_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164516_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164517_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164518_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164519_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164520_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164521_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164522_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164523_2.fastq.gz\"");
+        listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164524_2.fastq.gz\"");
 
     }
-    
-    public void exampleInputData() {
 
-         RNASeq1();
-        // CL_Data();
-      //  RNASeqTB();
-// For NIGAB PC:
-//        output_Dir.setText("/media/nigab/sdc1/Wajya/Iffat/Output_RNASeq1/");
-//        genomeDir.setText("/media/nigab/sda1/Iffat/Reference/star_index/");
-//        listModelfasta1.addElement("/media/nigab/sda1/Iffat/Reference/star_index/GRCh38.p14.genome.fa");
-//        sjdbGTFfile.setText("/media/nigab/sda1/Iffat/Reference/star_index/gencode.v48.annotation.gtf");
+    public void exampleInputData() {
+        //  CL_Data();
+       // RNASeqHCC();
+        //output_Dir.setText("/mnt/sdb1/CaseStudy/RNASeq_PRJNA867011/Output_RNASeq1/");
+         CL_Data();
+
+        output_Dir.setText("/mnt/sdb1/CaseStudy/CaseStudies/4-CL Cancer(RNASeq)/");
+        //  RNASeqTB();  
+        genomeDir.setText("/mnt/sdb1/CaseStudy/Reference/star_index/");
+        listModelfasta1.addElement("/mnt/sdb1/CaseStudy/Reference/star_index/GRCh38.p14.genome.fa");
+        sjdbGTFfile.setText("/mnt/sdb1/CaseStudy/Reference/star_index/gencode.v48.annotation.gtf");
 
     
 
@@ -1236,12 +1238,23 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
             } else if (edgeRTestCombo.getSelectedIndex() == 3) {
                 // Regular expression for a comma-separated list of number
-                String pattern = "^[-]?\\\\d+(\\\\.\\\\d+)?(,[-]?\\\\d+(\\\\.\\\\d+)?)*$";
-                if (contrastValue.getText().isBlank()) {
-                    warningLabel.setText("**ERROR: Fill all fields");
+                //String pattern = "^[-]?\\\\d+(\\\\.\\\\d+)?(,[-]?\\\\d+(\\\\.\\\\d+)?)*$";
+                String rawContrast = contrastValue.getText().trim();
+
+// 1. Check if it's a numeric vector: e.g., "1, -1, 0, 0"
+                String numericVectorPattern = "^[-]?\\d+(\\.\\d+)?(,\\s*[-]?\\d+(\\.\\d+)?)*$";
+// 2. Check if it's a named pair format: e.g., "p1.tumor:1, p2.normal:-1"
+                String namedPairPattern = "^[a-zA-Z0-9_\\.\\s]+:\\s*[-]?\\d+(\\.\\d+)?(,\\s*[a-zA-Z0-9_\\.\\s]+:\\s*[-]?\\d+(\\.\\d+)?)*$";
+// 2. Check if it's a symbolic R formula: e.g., "Tumor - Normal" or "(groupA + groupB)/2"
+                String formulaPattern = "^[a-zA-Z0-9_\\.\\s\\+\\-\\*/()]+$";
+
+                if (rawContrast.isBlank()) {
+                    warningLabel.setText("**ERROR: Please enter a contrast value.");
                     return false;
-                } else if (!(contrastValue.getText().trim().matches(pattern))) {
-                    warningLabel.setText("**ERROR: Contrast pattern isn't correct  ");
+                }
+                // if (!(contrastValue.getText().trim().matches(pattern))) {
+                if (!rawContrast.matches(numericVectorPattern) && !rawContrast.matches(namedPairPattern) && !rawContrast.matches(formulaPattern)) {
+                    warningLabel.setText("**ERROR: Contrast must be a numeric vector (e.g., 1,-1,0) or a valid expression (e.g., A-B) ");
                     return false;
                 }
 
@@ -1799,7 +1812,7 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
         warningLabel.setText(null);
         App.bar.setIndeterminate(true);
-        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress: Running STAR...", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
         SwingWorker<?, ?> worker = new SwingWorker<Integer, String>() {
             private int status;
 
@@ -1992,11 +2005,8 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
                 App.bar.setIndeterminate(false);
                 if (!pipelineError) {
-                    if (combinedRadio.isSelected()) {
 
-                        combinedFeatures(output_Dir.getText());
-                    }
-                          runBAMCharts(System.getProperty("user.dir").concat("/bin/bamCharts.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
+                    runBAMCharts(System.getProperty("user.dir").concat("/bin/bamCharts.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
 
                 }//error
             }//done
@@ -2011,7 +2021,7 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
     // R METHODS
  public void runDESeqMatrix(String rFilePath, String workDir, String rLib) {
         App.bar.setIndeterminate(true);
-        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress: Preparing DESeq2 Matrix...", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
 
         SwingWorker<?, ?> worker = new SwingWorker<Integer, String>() {
             private int status;
@@ -2090,15 +2100,6 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
                         publish("\r\n" + line);
 
-//                        if (line.toLowerCase().contains("error:") || line.toLowerCase().contains("error in")) {
-//
-//                            rcodeError = true;
-//                            if (line.contains("Error in checkFullRank(modelMatrix) :")) {
-//                                publish("\r\n" + "To resolve this, please review the Cross Table of the Sample Data Frame and also avoid redundant interaction terms.\r\n Ensure there are no 0 values for any conditions.\r\n If you find any 0 values, adjust the sample data so that all conditions have non-zero counts, allowing DESeq2 to perform the analysis correctly.");
-//                            }
-//
-//                            break;
-//                        }
                     }//while
 
                     while ((line = stdErr.readLine()) != null) {
@@ -2118,8 +2119,11 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
                     }
 
                     //////////////////////////////////////
+                     //////////////////////////////////////
                     if (!isCancelled()) {
+                        Thread.sleep(1000); // Sleep for 1 second
                         status = p.waitFor();
+                        Thread.sleep(1000); // Sleep for 1 second
                     }
 
                     p.destroy();
@@ -2159,6 +2163,118 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
         worker.execute();
 
+    }
+
+    public void runDownstreamAnalysisQueue(List<String> scriptQueue, String workDir, String rLib, String binPath, String resultsSubDir) {
+        App.bar.setIndeterminate(true);
+
+        SwingWorker<Void, String> worker = new SwingWorker<Void, String>() {
+
+            @Override
+            protected Void doInBackground() {
+                for (String rFilePath : scriptQueue) {
+                    if (isCancelled()) {
+                        break;
+                    }
+
+                    // Extract friendly script name for the border header (e.g. "A2_immune_deconvolution.R")
+                    String scriptName = new java.io.File(rFilePath).getName();
+
+                    // Publish header message to update title border & log output
+                    publish("[HEADER]Running: " + scriptName);
+                    publish("\n====================================================");
+                    publish(" Starting Analysis: " + scriptName);
+                    publish("====================================================\n");
+
+                    Process p;
+                    try {
+                        rcodeError = false;
+                        List<String> cmdList = new ArrayList<>();
+                        cmdList.add("Rscript");
+                        cmdList.add(rFilePath);
+                        cmdList.add(workDir);
+                        cmdList.add(rLib);
+                        cmdList.add(binPath);
+                        cmdList.add(resultsSubDir);
+
+                        // ONLY append the group column if running A1 Classifier
+                        if (scriptName.equals("A1_supervised_classifier.R")) {
+                            // Get the selected value from your ComboBox (e.g., groupComboBox.getSelectedItem().toString())
+                            String selectedGroupCol = groupComboBox.getSelectedItem().toString();
+                            cmdList.add(selectedGroupCol); // arg 5
+                        }
+
+                        ProcessBuilder pb = new ProcessBuilder(cmdList);
+                        pb.redirectErrorStream(true);
+                        p = pb.start();
+
+                        try (BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                            String line;
+                            while ((line = reader.readLine()) != null) {
+                                App.LOGGER.info(line);
+                                publish(line);
+                            }
+                        }
+
+                        int exitCode = p.waitFor();
+                        if (exitCode != 0) {
+                            rcodeError = true;
+                            publish("\n[ERROR] Script " + scriptName + " exited with code " + exitCode + "\n");
+                        } else {
+                            publish("\n [SUCCESS] Completed: " + scriptName + "\n");
+                        }
+                        p.destroy();
+
+                    } catch (IOException | InterruptedException ex) {
+                        ex.printStackTrace(new PrintWriter(App.stack));
+                        App.LOGGER.error("\n ERROR in Downstream R analysis: " + App.stack);
+                        publish("\n ERROR in Downstream R analysis (" + scriptName + "): " + App.stack);
+                        rcodeError = true;
+                    }
+                }
+                return null;
+            }
+
+            @Override
+            protected void process(java.util.List<String> messages) {
+                for (String message : messages) {
+                    // Check if message is a UI title border update request
+                    if (message.startsWith("[HEADER]")) {
+                        String activeScriptName = message.replace("[HEADER]", "");
+                        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(
+                                null, activeScriptName + "...",
+                                javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION,
+                                javax.swing.border.TitledBorder.DEFAULT_POSITION,
+                                new java.awt.Font("Liberation Sans", 1, 15),
+                                new java.awt.Color(255, 255, 255)
+                        ));
+                    } else {
+                        App.textArea.append(message + "\n");
+                    }
+                }
+            }
+
+            @Override
+            protected void done() {
+                // Reset panel border title and stop progress bar
+                App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(
+                        null, "Analysis Completed",
+                        javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION,
+                        javax.swing.border.TitledBorder.DEFAULT_POSITION,
+                        new java.awt.Font("Liberation Sans", 1, 15),
+                        new java.awt.Color(255, 255, 255)
+                ));
+                App.bar.setIndeterminate(false);
+
+                if (!rcodeError) {
+                    App.textArea.append("\n All selected downstream modules executed successfully.\n");
+                } else {
+                    App.textArea.append("\n Queue completed with one or more errors. Check log output above.\n");
+                }
+            }
+        };
+
+        worker.execute();
     }
 
     public void runBAMCharts(String rFilePath, String workDir, String rLib) {
@@ -2251,7 +2367,10 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
                 App.bar.setIndeterminate(false);
                 if (rcodeError == false) {
 
-                    runDESeqResult(System.getProperty("user.dir").concat("/bin/DESeqResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
+                    if (combinedRadio.isSelected()) {
+
+                        combinedFeatures(output_Dir.getText());
+                    }
 
                 }//endif
 
@@ -2265,7 +2384,7 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
     public void runDESeqResult(String rFilePath, String workDir, String rLib) {
         App.bar.setIndeterminate(true);
-        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress: Processing DESeq2 Results...", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
 
         SwingWorker<?, ?> worker = new SwingWorker<Integer, String>() {
             private int status;
@@ -2382,7 +2501,7 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
     public void runEdgeRMatrix(String rFilePath, String workDir, String rLib) {
         App.bar.setIndeterminate(true);
-        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress: Preparing EdgeR Matrix...", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
 
         SwingWorker<?, ?> worker = new SwingWorker<Integer, String>() {
             private int status;
@@ -2487,7 +2606,7 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
     public void runEdgeRResult(String rFilePath, String workDir, String rLib) {
         App.bar.setIndeterminate(true);
-        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress: Processing EdgeR Results....", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
 
         SwingWorker<?, ?> worker = new SwingWorker<Integer, String>() {
             private int status;
@@ -2624,7 +2743,7 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
     public void runGSEAnalysis(String analysis) {
         App.bar.setIndeterminate(true);
-        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress: Running GSEA....", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
 
         SwingWorker<?, ?> worker = new SwingWorker<Integer, String>() {
             private int status;
@@ -2681,8 +2800,8 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
                     String line;
 
                     while ((line = reader.readLine()) != null) {
-                        App.LOGGER.info("\r\n" + line);
-                        publish("\r\n" + line);
+                        App.LOGGER.info(line);
+                        publish(line);
 
                         if ((line.contains("Execution halted")) || (line.contains("ERROR: Failed"))) {
                             rcodeError = true;
@@ -2721,19 +2840,40 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
                 App.bar.setIndeterminate(false);
 
                 if (!rcodeError) {
-                    if (deseqRadio.isSelected()) {
-                        runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), 
-                                output_Dir.getText().concat("DeSeqResults") + "," + output_Dir.getText().concat("DeSeqResults/GeneEnrich_Results"), 
-                                System.getProperty("user.dir").concat("/R_Libraries"), "DESEQ2,GSEA");
-                    } else if (edgeRadio.isSelected()) {
-                        runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), output_Dir.getText().concat("EdgeRResults") + "," + output_Dir.getText().concat("EdgeRResults/GeneEnrich_Results"), System.getProperty("user.dir").concat("/R_Libraries"), "EDGER,GSEA");
-                    } else if (bothRadio.isSelected()) {
-
-                        runShiny(System.getProperty("user.dir").concat("/bin/shinyGraphs.R"), output_Dir.getText().concat("DeSeqResults") + "," + output_Dir.getText().concat("EdgeRResults") + "," + output_Dir.getText().concat("DeSeqResults/GeneEnrich_Results") + "," + output_Dir.getText().concat("EdgeRResults/GeneEnrich_Results"), System.getProperty("user.dir").concat("/R_Libraries"), "DESEQ2,EDGER,GSEA_DESEQ2,GSEA_EDGER");
-
+                    String baseDir = output_Dir.getText().trim();
+                    // Ensure baseDir ends with a slash for clean path concatenation
+                    if (!baseDir.endsWith("/") && !baseDir.endsWith("\\")) {
+                        baseDir = baseDir + "/";
                     }
-                }//error if
 
+                    String rLibPath = System.getProperty("user.dir").concat("/R_Libraries");
+                    String shinyScript = System.getProperty("user.dir").concat("/bin/shinyGraphs.R");
+
+                    if (deseqRadio.isSelected()) {
+                        String folders = baseDir + "DeSeqResults,"
+                                + baseDir + "DeSeqResults/GeneEnrich_Results/Upregulated,"
+                                + baseDir + "DeSeqResults/GeneEnrich_Results/Downregulated";
+
+                        runShiny(shinyScript, folders, rLibPath, "DESEQ2,GSEA_Upregulated,GSEA_Downregulated");
+
+                    } else if (edgeRadio.isSelected()) {
+                        String folders = baseDir + "EdgeRResults,"
+                                + baseDir + "EdgeRResults/GeneEnrich_Results/Upregulated,"
+                                + baseDir + "EdgeRResults/GeneEnrich_Results/Downregulated";
+
+                        runShiny(shinyScript, folders, rLibPath, "EDGER,GSEA_Upregulated,GSEA_Downregulated");
+
+                    } else if (bothRadio.isSelected()) {
+                        String folders = baseDir + "DeSeqResults,"
+                                + baseDir + "EdgeRResults,"
+                                + baseDir + "DeSeqResults/GeneEnrich_Results/Upregulated,"
+                                + baseDir + "DeSeqResults/GeneEnrich_Results/Downregulated,"
+                                + baseDir + "EdgeRResults/GeneEnrich_Results/Upregulated,"
+                                + baseDir + "EdgeRResults/GeneEnrich_Results/Downregulated";
+
+                        runShiny(shinyScript, folders, rLibPath, "DESEQ2,EDGER,DESEQ2_GSEA_Up,DESEQ2_GSEA_Down,EDGER_GSEA_Up,EDGER_GSEA_Down");
+                    }
+                }
             }
 
         };
@@ -2744,76 +2884,51 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
     public void runShiny(String rFilePath, String graphsDir, String rLib, String mode) {
         App.bar.setIndeterminate(true);
-        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In Progress:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+        App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(
+                null, "In Progress: Generating PDF Reports...",
+                javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION,
+                javax.swing.border.TitledBorder.DEFAULT_POSITION,
+                new java.awt.Font("Liberation Sans", 1, 15),
+                new java.awt.Color(255, 255, 255)
+        ));
 
-        SwingWorker<?, ?> worker = new SwingWorker<Integer, String>() {
-            private int status;
+        SwingWorker<Integer, String> worker = new SwingWorker<Integer, String>() {
+            private int status = 0;
 
             @Override
             protected Integer doInBackground() {
-                Process p;
+                Process p = null;
                 try {
                     rcodeError = false;
 
-                    List<String> cmdList = new ArrayList<String>();
-
+                    List<String> cmdList = new ArrayList<>();
                     cmdList.add("Rscript");
-                    cmdList.add(rFilePath); //R Script Path
-                    cmdList.add(graphsDir);  //Working Directory 1
-                    cmdList.add(rLib);//2
-                    cmdList.add(mode);//3  deSeq2,edgeR,GSEA
-
-                    System.out.println("GraphDir is:" + graphsDir);
-
-                    System.out.println("MODE is:" + mode);
+                    cmdList.add(rFilePath); // R Script Path
+                    cmdList.add(graphsDir); // Working Directory / Folders
+                    cmdList.add(rLib);      // R Libs Path
+                    cmdList.add(mode);      // Mode names
 
                     ProcessBuilder pb = new ProcessBuilder(cmdList);
                     pb.redirectErrorStream(true);
                     p = pb.start();
 
-                    Thread.sleep(3000); // Give Shiny time to start
-
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
-                    String line;
-                    boolean openedBrowser = false;
-
-//                    while ((line = reader.readLine()) != null) {
-//                        App.LOGGER.info("\r\n" + line);
-//                        publish("\r\n" + line);
-                      //  if (!openedBrowser && line.contains("Listening on")) {
-                            
-                  if (!openedBrowser ) {
-                try {
-                                // Shiny is ready — open the browser
-                                Desktop.getDesktop().browse(new URI("http://127.0.0.1:8080"));
-                                openedBrowser = true;
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
+                    // Stream R script output directly to the UI text area in real-time
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            App.LOGGER.info(line);
+                            publish(line); // Sends text to process() to update textArea
                         }
+                    }
 
-                        // Optional: break out once Shiny is running
-                        if (openedBrowser) {
-                            App.LOGGER.info("Shiny app is running — exiting reader loop.");
-                            //break; // stop reading output (let Shiny continue running in background)
-                        }
-
-             //       }//while
-
-                     //////////////////////////////////////
-//                    if (!isCancelled()) {
-//                        status = p.waitFor();
-//                    }
-//
-//                    p.destroy();
+                    status = p.waitFor();
+                    p.destroy();
 
                 } catch (IOException | InterruptedException ex) {
-
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in R analysis: " + App.stack);
-                    App.textArea.append("\r\n ERROR in R analysis: " + App.stack);
+                    App.LOGGER.error("\r\n ERROR in Report Generation: " + App.stack);
+                    publish("\r\n ERROR in Report Generation: " + App.stack);
                     rcodeError = true;
-
                 }
                 return status;
             }
@@ -2823,20 +2938,72 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
                 for (String message : messages) {
                     App.textArea.append(message + "\n");
                 }
-
             }
 
             @Override
             protected void done() {
-                App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255)));
+                App.sP.setBorder(javax.swing.BorderFactory.createTitledBorder(
+                        null, "",
+                        javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION,
+                        javax.swing.border.TitledBorder.DEFAULT_POSITION,
+                        new java.awt.Font("Liberation Sans", 1, 15),
+                        new java.awt.Color(255, 255, 255)
+                ));
                 App.bar.setIndeterminate(false);
 
-            }
+                if (rcodeError) {
+                    App.textArea.append("\n[ERROR] PDF report generation failed. Skipping downstream queue.\n");
+                    return;
+                }
 
+                App.textArea.append("\n[SUCCESS] PDF reports generated successfully. Starting downstream analysis queue...\n");
+
+                // --- RUN DOWNSTREAM QUEUE ---
+                String workDir = output_Dir.getText();
+                String rLibPath = System.getProperty("user.dir").concat("/R_Libraries");
+                String binPath = System.getProperty("user.dir").concat("/bin/");
+
+                String resultsSubDir = "";
+                if (deseqRadio.isSelected()) {
+                    resultsSubDir = "DeSeqResults";
+                } else if (edgeRadio.isSelected()) {
+                    resultsSubDir = "EdgeRResults";
+                } else if (bothRadio.isSelected()) {
+                    resultsSubDir = "DeSeqResults";
+                }
+
+                // Build the queue of R scripts based on selected checkboxes
+                List<String> scriptQueue = new ArrayList<>();
+                if (chkA1.isSelected()) {
+                    scriptQueue.add(binPath + "A1_supervised_classifier.R");
+                }
+                if (chkA2.isSelected()) {
+                    scriptQueue.add(binPath + "A2_immune_deconvolution.R");
+                }
+                if (chkA3.isSelected()) {
+                    scriptQueue.add(binPath + "A3_pathway_activity.R");
+                }
+                if (chkA4.isSelected()) {
+                    scriptQueue.add(binPath + "A4_drug_response.R");
+                }
+                if (chkA5.isSelected()) {
+                    scriptQueue.add(binPath + "A5_embeddings.R");
+                }
+                if (chkA6.isSelected()) {
+                    scriptQueue.add(binPath + "A6_survival.R");
+                }
+
+                if (scriptQueue.isEmpty()) {
+                    App.textArea.append("No downstream analysis checkboxes selected.\n");
+                    return;
+                }
+
+                // Execute the sequential queue
+                runDownstreamAnalysisQueue(scriptQueue, workDir, rLibPath, binPath, resultsSubDir);
+            }
         };
 
         worker.execute();
-
     }
 
     /////////////////////////////////////////////////////////////////////
@@ -3180,7 +3347,7 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
                     pipelineError = true;
 
                     ex.printStackTrace(new PrintWriter(App.stack));
-                    App.LOGGER.error("\r\n ERROR in analysis: " + App.stack);
+                    App.LOGGER.error("ERROR in analysis: " + App.stack);
                     App.textArea.append("\r\n ERROR in analysis: " + App.stack);
 
                 }
@@ -3337,25 +3504,24 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
     }//rCount
 
     public Map<String, List<String>> readFactorLevelsFromJson(String jsonFilePath) throws Exception {
-       
+
         System.out.println("JSON FILE PATH: " + jsonFilePath);
         // READ AND PRINT COMPLETE JSON FILE
-    BufferedReader br = new BufferedReader(new FileReader(jsonFilePath));
+        BufferedReader br = new BufferedReader(new FileReader(jsonFilePath));
 
-    String line;
+        String line;
 
-    System.out.println("===== JSON CONTENT START =====");
+        System.out.println("===== JSON CONTENT START =====");
 
-    while ((line = br.readLine()) != null) {
+        while ((line = br.readLine()) != null) {
 
-        System.out.println(line);
+            System.out.println(line);
 
-    }
+        }
 
-    System.out.println("===== JSON CONTENT END =====");
+        System.out.println("===== JSON CONTENT END =====");
 
-    br.close();
-    
+        br.close();
 
         Gson gson = new Gson();
         Type type = new TypeToken<Map<String, List<String>>>() {
@@ -3813,2427 +3979,2553 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
         jLabel74 = new javax.swing.JLabel();
         jLabel75 = new javax.swing.JLabel();
         jLabel76 = new javax.swing.JLabel();
+        downStreamPanel = new javax.swing.JPanel()
+        { public void paintComponent(Graphics g){
+            super.paintComponent(g);
+            g.drawImage(NGSGradle.App.bgInput, 0, 0, null);
+        }
+    }
+    ;
+    jLabel96 = new javax.swing.JLabel();
+    chkA1 = new javax.swing.JCheckBox();
+    chkA2 = new javax.swing.JCheckBox();
+    chkA3 = new javax.swing.JCheckBox();
+    chkA4 = new javax.swing.JCheckBox();
+    chkA5 = new javax.swing.JCheckBox();
+    chkA6 = new javax.swing.JCheckBox();
+    runDownBtn = new javax.swing.JButton();
+    groupComboBox = new javax.swing.JComboBox<>();
+    chkA7 = new javax.swing.JCheckBox();
+    chkA8 = new javax.swing.JCheckBox();
+    chkA9 = new javax.swing.JCheckBox();
 
-        jLabel63.setText("jLabel63");
+    jLabel63.setText("jLabel63");
 
-        setIconifiable(true);
-        setMaximizable(true);
-        setResizable(true);
-        setTitle("RNA SEQ DATA ANALYSIS PIPELINE");
+    setIconifiable(true);
+    setMaximizable(true);
+    setResizable(true);
+    setTitle("RNA SEQ DATA ANALYSIS PIPELINE");
 
-        MainPanel.setBackground(new java.awt.Color(0, 0, 0));
-        MainPanel.setPreferredSize(new java.awt.Dimension(1780, 5578));
-        MainPanel.setLayout(new org.jdesktop.swingx.VerticalLayout());
+    MainPanel.setBackground(new java.awt.Color(0, 0, 0));
+    MainPanel.setPreferredSize(new java.awt.Dimension(1780, 5578));
+    MainPanel.setLayout(new org.jdesktop.swingx.VerticalLayout());
 
-        upPanel.setOpaque(false);
+    upPanel.setOpaque(false);
 
-        nextBtn.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        nextBtn.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/next1.png"))); // NOI18N
-        nextBtn.setText("Proceed to Quality Check");
-        nextBtn.setBorderPainted(false);
-        nextBtn.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        nextBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                nextBtnActionPerformed(evt);
-            }
-        });
+    nextBtn.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    nextBtn.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/next1.png")); // NOI18N
+    nextBtn.setText("Proceed to Quality Check");
+    nextBtn.setBorderPainted(false);
+    nextBtn.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+    nextBtn.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            nextBtnActionPerformed(evt);
+        }
+    });
 
-        warningLabel.setFont(new java.awt.Font("Liberation Sans", 3, 12)); // NOI18N
-        warningLabel.setForeground(new java.awt.Color(255, 0, 0));
-        warningLabel.addPropertyChangeListener(new java.beans.PropertyChangeListener() {
-            public void propertyChange(java.beans.PropertyChangeEvent evt) {
-                warningLabelPropertyChange(evt);
-            }
-        });
+    warningLabel.setFont(new java.awt.Font("Liberation Sans", 3, 12)); // NOI18N
+    warningLabel.setForeground(new java.awt.Color(255, 0, 0));
+    warningLabel.addPropertyChangeListener(new java.beans.PropertyChangeListener() {
+        public void propertyChange(java.beans.PropertyChangeEvent evt) {
+            warningLabelPropertyChange(evt);
+        }
+    });
 
-        helpLabel.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        helpLabel.setForeground(new java.awt.Color(255, 255, 255));
-        helpLabel.setText("Help?");
-        helpLabel.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                helpLabelMouseClicked(evt);
-            }
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                helpLabelMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                helpLabelMouseExited(evt);
-            }
-        });
+    helpLabel.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    helpLabel.setForeground(new java.awt.Color(255, 255, 255));
+    helpLabel.setText("Help?");
+    helpLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            helpLabelMouseClicked(evt);
+        }
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            helpLabelMouseEntered(evt);
+        }
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            helpLabelMouseExited(evt);
+        }
+    });
 
-        javax.swing.GroupLayout upPanelLayout = new javax.swing.GroupLayout(upPanel);
-        upPanel.setLayout(upPanelLayout);
-        upPanelLayout.setHorizontalGroup(
-            upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, upPanelLayout.createSequentialGroup()
-                .addGroup(upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(upPanelLayout.createSequentialGroup()
-                        .addGap(61, 61, 61)
-                        .addComponent(warningLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 1006, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(upPanelLayout.createSequentialGroup()
-                        .addGap(354, 354, 354)
-                        .addComponent(nextBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 328, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 464, Short.MAX_VALUE)
-                .addComponent(helpLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(126, 126, 126))
-        );
-        upPanelLayout.setVerticalGroup(
-            upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(upPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(helpLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(upPanelLayout.createSequentialGroup()
-                        .addComponent(warningLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(nextBtn)))
-                .addContainerGap(9, Short.MAX_VALUE))
-        );
+    javax.swing.GroupLayout upPanelLayout = new javax.swing.GroupLayout(upPanel);
+    upPanel.setLayout(upPanelLayout);
+    upPanelLayout.setHorizontalGroup(
+        upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, upPanelLayout.createSequentialGroup()
+            .addGroup(upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(upPanelLayout.createSequentialGroup()
+                    .addGap(61, 61, 61)
+                    .addComponent(warningLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 1006, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(upPanelLayout.createSequentialGroup()
+                    .addGap(354, 354, 354)
+                    .addComponent(nextBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 328, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 464, Short.MAX_VALUE)
+            .addComponent(helpLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(126, 126, 126))
+    );
+    upPanelLayout.setVerticalGroup(
+        upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(upPanelLayout.createSequentialGroup()
+            .addContainerGap()
+            .addGroup(upPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(helpLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(upPanelLayout.createSequentialGroup()
+                    .addComponent(warningLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(nextBtn)))
+            .addContainerGap(9, Short.MAX_VALUE))
+    );
 
-        MainPanel.add(upPanel);
+    MainPanel.add(upPanel);
 
-        inputPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "INPUT OPTIONS", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 14), new java.awt.Color(255, 255, 255))); // NOI18N
-        inputPanel.setOpaque(false);
+    inputPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "INPUT OPTIONS", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 14), new java.awt.Color(255, 255, 255))); // NOI18N
+    inputPanel.setOpaque(false);
 
-        jLabel32.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel32.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel32.setText("Set Output Directory:");
+    jLabel32.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel32.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel32.setText("Set Output Directory:");
 
-        singleRadioButton.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        singleRadioButton.setForeground(new java.awt.Color(255, 255, 255));
-        singleRadioButton.setSelected(true);
-        singleRadioButton.setText("readFilesIn (Single end reads)");
-        singleRadioButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                singleRadioButtonActionPerformed(evt);
-            }
-        });
+    singleRadioButton.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    singleRadioButton.setForeground(new java.awt.Color(255, 255, 255));
+    singleRadioButton.setSelected(true);
+    singleRadioButton.setText("readFilesIn (Single end reads)");
+    singleRadioButton.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            singleRadioButtonActionPerformed(evt);
+        }
+    });
 
-        pairRadioButton.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        pairRadioButton.setForeground(new java.awt.Color(255, 255, 255));
-        pairRadioButton.setText("readFilesIn (Paired end reads)");
-        pairRadioButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                pairRadioButtonActionPerformed(evt);
-            }
-        });
+    pairRadioButton.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    pairRadioButton.setForeground(new java.awt.Color(255, 255, 255));
+    pairRadioButton.setText("readFilesIn (Paired end reads)");
+    pairRadioButton.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            pairRadioButtonActionPerformed(evt);
+        }
+    });
 
-        readFilesInPair1.setBorder(javax.swing.BorderFactory.createTitledBorder("All sample(s) read 1 only"));
-        readFilesInPair1.setFont(new java.awt.Font("Liberation Sans", 0, 12)); // NOI18N
-        readFilesInPair1.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        readFilesInPair1.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                readFilesInPair1KeyPressed(evt);
-            }
-        });
-        jScrollPane5.setViewportView(readFilesInPair1);
+    readFilesInPair1.setBorder(javax.swing.BorderFactory.createTitledBorder("All sample(s) read 1 only"));
+    readFilesInPair1.setFont(new java.awt.Font("Liberation Sans", 0, 12)); // NOI18N
+    readFilesInPair1.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+    readFilesInPair1.addKeyListener(new java.awt.event.KeyAdapter() {
+        public void keyPressed(java.awt.event.KeyEvent evt) {
+            readFilesInPair1KeyPressed(evt);
+        }
+    });
+    jScrollPane5.setViewportView(readFilesInPair1);
 
-        readFilesInSingle.setBorder(javax.swing.BorderFactory.createTitledBorder("All sample(s) single end reads"));
-        readFilesInSingle.setFont(new java.awt.Font("Liberation Sans", 0, 12)); // NOI18N
-        readFilesInSingle.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        readFilesInSingle.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                readFilesInSingleKeyPressed(evt);
-            }
-        });
-        jScrollPane4.setViewportView(readFilesInSingle);
+    readFilesInSingle.setBorder(javax.swing.BorderFactory.createTitledBorder("All sample(s) single end reads"));
+    readFilesInSingle.setFont(new java.awt.Font("Liberation Sans", 0, 12)); // NOI18N
+    readFilesInSingle.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+    readFilesInSingle.addKeyListener(new java.awt.event.KeyAdapter() {
+        public void keyPressed(java.awt.event.KeyEvent evt) {
+            readFilesInSingleKeyPressed(evt);
+        }
+    });
+    jScrollPane4.setViewportView(readFilesInSingle);
 
-        jButton6.setText("...");
-        jButton6.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton6ActionPerformed(evt);
-            }
-        });
+    jButton6.setText("...");
+    jButton6.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jButton6ActionPerformed(evt);
+        }
+    });
 
-        jButton7.setText("...");
-        jButton7.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton7ActionPerformed(evt);
-            }
-        });
+    jButton7.setText("...");
+    jButton7.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jButton7ActionPerformed(evt);
+        }
+    });
 
-        readFilesInPair2.setBorder(javax.swing.BorderFactory.createTitledBorder("All sample(s) read 2 only"));
-        readFilesInPair2.setFont(new java.awt.Font("Liberation Sans", 0, 12)); // NOI18N
-        readFilesInPair2.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                readFilesInPair2KeyPressed(evt);
-            }
-        });
-        jScrollPane6.setViewportView(readFilesInPair2);
+    readFilesInPair2.setBorder(javax.swing.BorderFactory.createTitledBorder("All sample(s) read 2 only"));
+    readFilesInPair2.setFont(new java.awt.Font("Liberation Sans", 0, 12)); // NOI18N
+    readFilesInPair2.addKeyListener(new java.awt.event.KeyAdapter() {
+        public void keyPressed(java.awt.event.KeyEvent evt) {
+            readFilesInPair2KeyPressed(evt);
+        }
+    });
+    jScrollPane6.setViewportView(readFilesInPair2);
 
-        jButton8.setText("...");
-        jButton8.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton8ActionPerformed(evt);
-            }
-        });
+    jButton8.setText("...");
+    jButton8.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jButton8ActionPerformed(evt);
+        }
+    });
 
-        outputBtn.setText("...");
-        outputBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                outputBtnActionPerformed(evt);
-            }
-        });
+    outputBtn.setText("...");
+    outputBtn.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            outputBtnActionPerformed(evt);
+        }
+    });
 
-        jLabel98.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel98.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel98.setText("Enter all the neccesary input files. NOTE: Path or Filename should not contain any spaces");
+    jLabel98.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel98.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel98.setText("Enter all the neccesary input files. NOTE: Path or Filename should not contain any spaces");
 
-        jLabel103.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel103.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel103.setText("Choose Quality Control Method:");
+    jLabel103.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel103.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel103.setText("Choose Quality Control Method:");
 
-        jLabel104.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel104.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel104.setText("Choose the Differential Expression analysis method:");
+    jLabel104.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel104.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel104.setText("Choose the Differential Expression analysis method:");
 
-        deseqRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        deseqRadio.setForeground(new java.awt.Color(255, 255, 255));
-        deseqRadio.setSelected(true);
-        deseqRadio.setText("DESeq2");
-        deseqRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                deseqRadioActionPerformed(evt);
-            }
-        });
+    deseqRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    deseqRadio.setForeground(new java.awt.Color(255, 255, 255));
+    deseqRadio.setSelected(true);
+    deseqRadio.setText("DESeq2");
+    deseqRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            deseqRadioActionPerformed(evt);
+        }
+    });
 
-        edgeRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        edgeRadio.setForeground(new java.awt.Color(255, 255, 255));
-        edgeRadio.setText("EdgeR");
-        edgeRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                edgeRadioActionPerformed(evt);
-            }
-        });
+    edgeRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    edgeRadio.setForeground(new java.awt.Color(255, 255, 255));
+    edgeRadio.setText("EdgeR");
+    edgeRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            edgeRadioActionPerformed(evt);
+        }
+    });
 
-        bothRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        bothRadio.setForeground(new java.awt.Color(255, 255, 255));
-        bothRadio.setText("Both");
-        bothRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                bothRadioActionPerformed(evt);
-            }
-        });
+    bothRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    bothRadio.setForeground(new java.awt.Color(255, 255, 255));
+    bothRadio.setText("Both");
+    bothRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            bothRadioActionPerformed(evt);
+        }
+    });
 
-        jLabel1.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setText("***EXAMPLE DATA");
-        jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel1MouseClicked(evt);
-            }
-        });
+    jLabel1.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel1.setText("***EXAMPLE DATA");
+    jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            jLabel1MouseClicked(evt);
+        }
+    });
 
-        jLabel90.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel90.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel90.setText("NOTE: User can upload input files in unzipped (*.fq , *.fa) or zipped (*.gz,*.bz2) format");
+    jLabel90.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel90.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel90.setText("NOTE: User can upload input files in unzipped (*.fq , *.fa) or zipped (*.gz,*.bz2) format");
 
-        fastpRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        fastpRadio.setForeground(new java.awt.Color(255, 255, 255));
-        fastpRadio.setText("FastP");
-        fastpRadio.setToolTipText("Use this option for an all-in-one solution that performs quality control, trimming, adapter removal, and generates reports in HTML/JSON formats.");
-        fastpRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fastpRadioActionPerformed(evt);
-            }
-        });
+    fastpRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    fastpRadio.setForeground(new java.awt.Color(255, 255, 255));
+    fastpRadio.setText("FastP");
+    fastpRadio.setToolTipText("Use this option for an all-in-one solution that performs quality control, trimming, adapter removal, and generates reports in HTML/JSON formats.");
+    fastpRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            fastpRadioActionPerformed(evt);
+        }
+    });
 
-        fastqcRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        fastqcRadio.setForeground(new java.awt.Color(255, 255, 255));
-        fastqcRadio.setSelected(true);
-        fastqcRadio.setText("FastQC");
-        fastqcRadio.setToolTipText("Use FastQC to assess the quality of raw sequencing data without applying any trimming or filtering. \nOR\nUse FastQC in combination with a trimming tool (e.g., Trimmomatic) to perform quality control and clean up the data.");
-        fastqcRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fastqcRadioActionPerformed(evt);
-            }
-        });
+    fastqcRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    fastqcRadio.setForeground(new java.awt.Color(255, 255, 255));
+    fastqcRadio.setSelected(true);
+    fastqcRadio.setText("FastQC");
+    fastqcRadio.setToolTipText("Use FastQC to assess the quality of raw sequencing data without applying any trimming or filtering. \nOR\nUse FastQC in combination with a trimming tool (e.g., Trimmomatic) to perform quality control and clean up the data.");
+    fastqcRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            fastqcRadioActionPerformed(evt);
+        }
+    });
 
-        noneRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        noneRadio.setForeground(new java.awt.Color(255, 255, 255));
-        noneRadio.setText("None");
-        noneRadio.setToolTipText("Use this option for an all-in-one solution that performs quality control, trimming, adapter removal, and generates reports in HTML/JSON formats.");
-        noneRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                noneRadioActionPerformed(evt);
-            }
-        });
+    noneRadio.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    noneRadio.setForeground(new java.awt.Color(255, 255, 255));
+    noneRadio.setText("None");
+    noneRadio.setToolTipText("Use this option for an all-in-one solution that performs quality control, trimming, adapter removal, and generates reports in HTML/JSON formats.");
+    noneRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            noneRadioActionPerformed(evt);
+        }
+    });
 
-        javax.swing.GroupLayout inputPanelLayout = new javax.swing.GroupLayout(inputPanel);
-        inputPanel.setLayout(inputPanelLayout);
-        inputPanelLayout.setHorizontalGroup(
-            inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(inputPanelLayout.createSequentialGroup()
-                .addGap(40, 40, 40)
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(inputPanelLayout.createSequentialGroup()
-                        .addComponent(singleRadioButton)
-                        .addGap(18, 18, 18)
-                        .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(inputPanelLayout.createSequentialGroup()
-                                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 450, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jButton6))
-                            .addGroup(inputPanelLayout.createSequentialGroup()
-                                .addComponent(output_Dir, javax.swing.GroupLayout.PREFERRED_SIZE, 956, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(outputBtn))
-                            .addComponent(jLabel90, javax.swing.GroupLayout.PREFERRED_SIZE, 624, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(529, Short.MAX_VALUE))
-                    .addGroup(inputPanelLayout.createSequentialGroup()
-                        .addComponent(pairRadioButton)
-                        .addGap(18, 18, 18)
-                        .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(inputPanelLayout.createSequentialGroup()
-                                .addComponent(fastqcRadio)
-                                .addGap(36, 36, 36)
-                                .addComponent(fastpRadio)
-                                .addGap(18, 18, 18)
-                                .addComponent(noneRadio))
-                            .addGroup(inputPanelLayout.createSequentialGroup()
-                                .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 449, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton7)
-                                .addGap(18, 18, 18)
-                                .addComponent(jScrollPane6, javax.swing.GroupLayout.PREFERRED_SIZE, 458, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jButton8)))
-                        .addGap(0, 0, Short.MAX_VALUE))))
-            .addGroup(inputPanelLayout.createSequentialGroup()
-                .addGap(34, 34, 34)
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel103)
-                    .addComponent(jLabel32)
-                    .addGroup(inputPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel104)
-                        .addGap(50, 50, 50)
-                        .addComponent(deseqRadio)
-                        .addGap(18, 18, 18)
-                        .addComponent(edgeRadio)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(bothRadio))
-                    .addGroup(inputPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel98)
-                        .addGap(27, 27, 27)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 161, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        inputPanelLayout.setVerticalGroup(
-            inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(inputPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel98)
-                    .addComponent(jLabel1))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel32)
-                    .addComponent(output_Dir, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(outputBtn))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel90, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+    javax.swing.GroupLayout inputPanelLayout = new javax.swing.GroupLayout(inputPanel);
+    inputPanel.setLayout(inputPanelLayout);
+    inputPanelLayout.setHorizontalGroup(
+        inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(inputPanelLayout.createSequentialGroup()
+            .addGap(40, 40, 40)
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(inputPanelLayout.createSequentialGroup()
                     .addComponent(singleRadioButton)
-                    .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton6))
-                .addGap(18, 18, 18)
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGap(18, 18, 18)
+                    .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(inputPanelLayout.createSequentialGroup()
+                            .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 450, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addComponent(jButton6))
+                        .addGroup(inputPanelLayout.createSequentialGroup()
+                            .addComponent(output_Dir, javax.swing.GroupLayout.PREFERRED_SIZE, 956, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addComponent(outputBtn))
+                        .addComponent(jLabel90, javax.swing.GroupLayout.PREFERRED_SIZE, 624, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addContainerGap(529, Short.MAX_VALUE))
+                .addGroup(inputPanelLayout.createSequentialGroup()
                     .addComponent(pairRadioButton)
-                    .addComponent(jButton7)
-                    .addComponent(jButton8)
-                    .addComponent(jScrollPane5)
-                    .addComponent(jScrollPane6, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(23, 23, 23)
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(fastqcRadio)
-                        .addComponent(fastpRadio)
-                        .addComponent(noneRadio))
-                    .addComponent(jLabel103, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addGap(18, 18, 18)
+                    .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(inputPanelLayout.createSequentialGroup()
+                            .addComponent(fastqcRadio)
+                            .addGap(36, 36, 36)
+                            .addComponent(fastpRadio)
+                            .addGap(18, 18, 18)
+                            .addComponent(noneRadio))
+                        .addGroup(inputPanelLayout.createSequentialGroup()
+                            .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 449, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(jButton7)
+                            .addGap(18, 18, 18)
+                            .addComponent(jScrollPane6, javax.swing.GroupLayout.PREFERRED_SIZE, 458, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addComponent(jButton8)))
+                    .addGap(0, 0, Short.MAX_VALUE))))
+        .addGroup(inputPanelLayout.createSequentialGroup()
+            .addGap(34, 34, 34)
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(jLabel103)
+                .addComponent(jLabel32)
+                .addGroup(inputPanelLayout.createSequentialGroup()
                     .addComponent(jLabel104)
+                    .addGap(50, 50, 50)
                     .addComponent(deseqRadio)
+                    .addGap(18, 18, 18)
                     .addComponent(edgeRadio)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                     .addComponent(bothRadio))
-                .addContainerGap(69, Short.MAX_VALUE))
-        );
+                .addGroup(inputPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel98)
+                    .addGap(27, 27, 27)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 161, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+    );
+    inputPanelLayout.setVerticalGroup(
+        inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(inputPanelLayout.createSequentialGroup()
+            .addContainerGap()
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel98)
+                .addComponent(jLabel1))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel32)
+                .addComponent(output_Dir, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(outputBtn))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(jLabel90, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(18, 18, 18)
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(singleRadioButton)
+                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jButton6))
+            .addGap(18, 18, 18)
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addComponent(pairRadioButton)
+                .addComponent(jButton7)
+                .addComponent(jButton8)
+                .addComponent(jScrollPane5)
+                .addComponent(jScrollPane6, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(23, 23, 23)
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(fastqcRadio)
+                    .addComponent(fastpRadio)
+                    .addComponent(noneRadio))
+                .addComponent(jLabel103, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(18, 18, 18)
+            .addGroup(inputPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel104)
+                .addComponent(deseqRadio)
+                .addComponent(edgeRadio)
+                .addComponent(bothRadio))
+            .addContainerGap(69, Short.MAX_VALUE))
+    );
 
-        MainPanel.add(inputPanel);
+    MainPanel.add(inputPanel);
 
-        QualityControlPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Quality Control", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        QualityControlPanel.setOpaque(false);
+    QualityControlPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Quality Control", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    QualityControlPanel.setOpaque(false);
+    QualityControlPanel.setLayout(new javax.swing.OverlayLayout(QualityControlPanel));
 
-        back1.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        back1.setText("BACK");
-        back1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                back1ActionPerformed(evt);
-            }
-        });
-        QualityControlPanel.add(back1);
+    back1.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    back1.setText("BACK");
+    back1.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            back1ActionPerformed(evt);
+        }
+    });
+    QualityControlPanel.add(back1);
 
-        fastqcPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createTitledBorder("FASTQC"), "FASTQC", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 14), new java.awt.Color(255, 255, 255))); // NOI18N
-        fastqcPanel.setOpaque(false);
+    fastqcPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createTitledBorder("FASTQC"), "FASTQC", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 14), new java.awt.Color(255, 255, 255))); // NOI18N
+    fastqcPanel.setOpaque(false);
 
-        fastqcTable.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        fastqcTable.setModel(dm);
-        fastqcTable.setRowHeight(30);
-        jScrollPane8.setViewportView(fastqcTable);
+    fastqcTable.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+    fastqcTable.setModel(dm);
+    fastqcTable.setRowHeight(30);
+    jScrollPane8.setViewportView(fastqcTable);
 
-        jLabel5.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel5.setText("FastQC Results Summary:");
+    jLabel5.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel5.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel5.setText("FastQC Results Summary:");
 
-        jLabel4.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel4.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel4.setText("Html Results:");
+    jLabel4.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel4.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel4.setText("Html Results:");
 
-        fastqcResultCombo.setFont(new java.awt.Font("Liberation Sans", 0, 13)); // NOI18N
-        fastqcResultCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "" }));
-        fastqcResultCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fastqcResultComboActionPerformed(evt);
-            }
-        });
+    fastqcResultCombo.setFont(new java.awt.Font("Liberation Sans", 0, 13)); // NOI18N
+    fastqcResultCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "" }));
+    fastqcResultCombo.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            fastqcResultComboActionPerformed(evt);
+        }
+    });
 
-        jLabel53.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel53.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel53.setText("FastQC analysis is complete. Review the results below.");
+    jLabel53.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel53.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel53.setText("FastQC analysis is complete. Review the results below.");
 
-        jLabel54.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel54.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel54.setText("Do you want to run Trimmomatic for trimming and re-run FastQC?");
+    jLabel54.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel54.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel54.setText("Do you want to run Trimmomatic for trimming and re-run FastQC?");
 
-        fastqcTrimCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NO proceed to run the pipeline", "YES trim and re-run FastQC" }));
-        fastqcTrimCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fastqcTrimComboActionPerformed(evt);
-            }
-        });
+    fastqcTrimCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NO proceed to run the pipeline", "YES trim and re-run FastQC" }));
+    fastqcTrimCombo.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            fastqcTrimComboActionPerformed(evt);
+        }
+    });
 
-        trimPanel.setBackground(new java.awt.Color(0, 0, 0));
-        trimPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Trimmomatic", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
-        trimPanel.setOpaque(false);
+    trimPanel.setBackground(new java.awt.Color(0, 0, 0));
+    trimPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Trimmomatic", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
+    trimPanel.setOpaque(false);
 
-        jLabel97.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel97.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel97.setText("HELP?");
-        jLabel97.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel97MouseClicked(evt);
-            }
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                jLabel97MouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                jLabel97MouseExited(evt);
-            }
-        });
+    jLabel97.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel97.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel97.setText("HELP?");
+    jLabel97.addMouseListener(new java.awt.event.MouseAdapter() {
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            jLabel97MouseClicked(evt);
+        }
+        public void mouseEntered(java.awt.event.MouseEvent evt) {
+            jLabel97MouseEntered(evt);
+        }
+        public void mouseExited(java.awt.event.MouseEvent evt) {
+            jLabel97MouseExited(evt);
+        }
+    });
 
-        jLabel99.setFont(new java.awt.Font("Liberation Sans", 1, 18)); // NOI18N
-        jLabel99.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel99.setText("Trimmomatic Parameters:");
+    jLabel99.setFont(new java.awt.Font("Liberation Sans", 1, 18)); // NOI18N
+    jLabel99.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel99.setText("Trimmomatic Parameters:");
 
-        jLabel100.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel100.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel100.setText("phred Encoding:");
+    jLabel100.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel100.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel100.setText("phred Encoding:");
 
-        jLabel101.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel101.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel101.setText("Adapter Fasta File:");
+    jLabel101.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel101.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel101.setText("Adapter Fasta File:");
 
-        phredEncodingCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-phred33", "-phred64" }));
+    phredEncodingCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "-phred33", "-phred64" }));
 
-        adapterfile.setEditable(false);
+    adapterfile.setEditable(false);
 
-        sliding.setText("4:15");
+    sliding.setText("4:15");
 
-        leading.setText("3");
+    leading.setText("3");
 
-        trailing.setText("3");
+    trailing.setText("3");
 
-        minlen.setText("36");
+    minlen.setText("36");
 
-        illumniaclip.setText("2:30:10");
+    illumniaclip.setText("2:30:10");
 
-        maxinfo.setEnabled(false);
+    maxinfo.setEnabled(false);
 
-        crop.setEnabled(false);
+    crop.setEnabled(false);
 
-        headcrop.setEnabled(false);
+    headcrop.setEnabled(false);
 
-        thread.setEnabled(false);
+    thread.setEnabled(false);
 
-        slidingC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        slidingC.setForeground(new java.awt.Color(255, 255, 255));
-        slidingC.setSelected(true);
-        slidingC.setText("SLIDINGWINDOW:");
-        slidingC.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                slidingCItemStateChanged(evt);
-            }
-        });
+    slidingC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    slidingC.setForeground(new java.awt.Color(255, 255, 255));
+    slidingC.setSelected(true);
+    slidingC.setText("SLIDINGWINDOW:");
+    slidingC.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            slidingCItemStateChanged(evt);
+        }
+    });
 
-        jLabel102.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel102.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel102.setText("ILLUMNIACLIP:");
+    jLabel102.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel102.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel102.setText("ILLUMNIACLIP:");
 
-        browseGTFBtn2.setText("...");
-        browseGTFBtn2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                browseGTFBtn2ActionPerformed(evt);
-            }
-        });
+    browseGTFBtn2.setText("...");
+    browseGTFBtn2.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            browseGTFBtn2ActionPerformed(evt);
+        }
+    });
 
-        headcropC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        headcropC.setForeground(new java.awt.Color(255, 255, 255));
-        headcropC.setText("HEADCROP:");
-        headcropC.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                headcropCItemStateChanged(evt);
-            }
-        });
+    headcropC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    headcropC.setForeground(new java.awt.Color(255, 255, 255));
+    headcropC.setText("HEADCROP:");
+    headcropC.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            headcropCItemStateChanged(evt);
+        }
+    });
 
-        threadC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        threadC.setForeground(new java.awt.Color(255, 255, 255));
-        threadC.setText("THREAD(S):");
+    threadC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    threadC.setForeground(new java.awt.Color(255, 255, 255));
+    threadC.setText("THREAD(S):");
 
-        maxinfoC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        maxinfoC.setForeground(new java.awt.Color(255, 255, 255));
-        maxinfoC.setText("MAXINFO:");
-        maxinfoC.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                maxinfoCItemStateChanged(evt);
-            }
-        });
+    maxinfoC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    maxinfoC.setForeground(new java.awt.Color(255, 255, 255));
+    maxinfoC.setText("MAXINFO:");
+    maxinfoC.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            maxinfoCItemStateChanged(evt);
+        }
+    });
 
-        trailingC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        trailingC.setForeground(new java.awt.Color(255, 255, 255));
-        trailingC.setSelected(true);
-        trailingC.setText("TRAILING:");
-        trailingC.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                trailingCItemStateChanged(evt);
-            }
-        });
+    trailingC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    trailingC.setForeground(new java.awt.Color(255, 255, 255));
+    trailingC.setSelected(true);
+    trailingC.setText("TRAILING:");
+    trailingC.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            trailingCItemStateChanged(evt);
+        }
+    });
 
-        leadingC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        leadingC.setForeground(new java.awt.Color(255, 255, 255));
-        leadingC.setSelected(true);
-        leadingC.setText("LEADING:");
-        leadingC.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                leadingCItemStateChanged(evt);
-            }
-        });
+    leadingC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    leadingC.setForeground(new java.awt.Color(255, 255, 255));
+    leadingC.setSelected(true);
+    leadingC.setText("LEADING:");
+    leadingC.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            leadingCItemStateChanged(evt);
+        }
+    });
 
-        minlenC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        minlenC.setForeground(new java.awt.Color(255, 255, 255));
-        minlenC.setSelected(true);
-        minlenC.setText("MINLEN:");
-        minlenC.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                minlenCItemStateChanged(evt);
-            }
-        });
+    minlenC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    minlenC.setForeground(new java.awt.Color(255, 255, 255));
+    minlenC.setSelected(true);
+    minlenC.setText("MINLEN:");
+    minlenC.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            minlenCItemStateChanged(evt);
+        }
+    });
 
-        logC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        logC.setForeground(new java.awt.Color(255, 255, 255));
-        logC.setText("Generate Log File?");
+    logC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    logC.setForeground(new java.awt.Color(255, 255, 255));
+    logC.setText("Generate Log File?");
 
-        cropC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        cropC.setForeground(new java.awt.Color(255, 255, 255));
-        cropC.setText("CROP:");
-        cropC.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                cropCItemStateChanged(evt);
-            }
-        });
+    cropC.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    cropC.setForeground(new java.awt.Color(255, 255, 255));
+    cropC.setText("CROP:");
+    cropC.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            cropCItemStateChanged(evt);
+        }
+    });
 
-        javax.swing.GroupLayout trimPanelLayout = new javax.swing.GroupLayout(trimPanel);
-        trimPanel.setLayout(trimPanelLayout);
-        trimPanelLayout.setHorizontalGroup(
-            trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, trimPanelLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+    javax.swing.GroupLayout trimPanelLayout = new javax.swing.GroupLayout(trimPanel);
+    trimPanel.setLayout(trimPanelLayout);
+    trimPanelLayout.setHorizontalGroup(
+        trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, trimPanelLayout.createSequentialGroup()
+            .addGap(14, 14, 14)
+            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(jLabel99)
+                .addGroup(trimPanelLayout.createSequentialGroup()
+                    .addGap(8, 8, 8)
+                    .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jLabel100)
+                        .addComponent(jLabel101)
+                        .addComponent(jLabel102)
+                        .addComponent(maxinfoC)
+                        .addComponent(slidingC))
+                    .addGap(30, 30, 30)
+                    .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(trimPanelLayout.createSequentialGroup()
+                            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(sliding, javax.swing.GroupLayout.DEFAULT_SIZE, 112, Short.MAX_VALUE)
+                                .addComponent(maxinfo, javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(illumniaclip, javax.swing.GroupLayout.Alignment.LEADING))
+                            .addGap(30, 30, 30)
+                            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(trimPanelLayout.createSequentialGroup()
+                                    .addComponent(leadingC)
+                                    .addGap(30, 30, 30)
+                                    .addComponent(leading, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(trimPanelLayout.createSequentialGroup()
+                                    .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addComponent(cropC)
+                                        .addComponent(minlenC))
+                                    .addGap(38, 38, 38)
+                                    .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                        .addComponent(minlen, javax.swing.GroupLayout.DEFAULT_SIZE, 112, Short.MAX_VALUE)
+                                        .addComponent(crop))))
+                            .addGap(18, 18, 18)
+                            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(trailingC)
+                                .addGroup(trimPanelLayout.createSequentialGroup()
+                                    .addComponent(headcropC)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                    .addComponent(headcrop, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addGroup(trimPanelLayout.createSequentialGroup()
+                            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(trailing, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, trimPanelLayout.createSequentialGroup()
+                                    .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                        .addGroup(trimPanelLayout.createSequentialGroup()
+                                            .addComponent(phredEncodingCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addGap(70, 70, 70)
+                                            .addComponent(threadC)
+                                            .addGap(18, 18, 18)
+                                            .addComponent(thread))
+                                        .addGroup(trimPanelLayout.createSequentialGroup()
+                                            .addComponent(adapterfile, javax.swing.GroupLayout.PREFERRED_SIZE, 395, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                            .addComponent(browseGTFBtn2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                    .addGap(18, 18, 18)
+                                    .addComponent(logC)))
+                            .addGap(89, 89, 89)
+                            .addComponent(jLabel97, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+            .addContainerGap(303, Short.MAX_VALUE))
+    );
+    trimPanelLayout.setVerticalGroup(
+        trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(trimPanelLayout.createSequentialGroup()
+            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(trimPanelLayout.createSequentialGroup()
+                    .addContainerGap()
                     .addComponent(jLabel99)
-                    .addGroup(trimPanelLayout.createSequentialGroup()
-                        .addGap(8, 8, 8)
-                        .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jLabel100)
-                            .addComponent(jLabel101)
-                            .addComponent(jLabel102)
-                            .addComponent(maxinfoC)
-                            .addComponent(slidingC))
-                        .addGap(30, 30, 30)
-                        .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(trimPanelLayout.createSequentialGroup()
-                                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(sliding, javax.swing.GroupLayout.DEFAULT_SIZE, 112, Short.MAX_VALUE)
-                                    .addComponent(maxinfo, javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(illumniaclip, javax.swing.GroupLayout.Alignment.LEADING))
-                                .addGap(30, 30, 30)
-                                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(trimPanelLayout.createSequentialGroup()
-                                        .addComponent(leadingC)
-                                        .addGap(30, 30, 30)
-                                        .addComponent(leading, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(trimPanelLayout.createSequentialGroup()
-                                        .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(cropC)
-                                            .addComponent(minlenC))
-                                        .addGap(38, 38, 38)
-                                        .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(minlen, javax.swing.GroupLayout.DEFAULT_SIZE, 112, Short.MAX_VALUE)
-                                            .addComponent(crop))))
-                                .addGap(18, 18, 18)
-                                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(trailingC)
-                                    .addGroup(trimPanelLayout.createSequentialGroup()
-                                        .addComponent(headcropC)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(headcrop, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                            .addGroup(trimPanelLayout.createSequentialGroup()
-                                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(trailing, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, trimPanelLayout.createSequentialGroup()
-                                        .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                            .addGroup(trimPanelLayout.createSequentialGroup()
-                                                .addComponent(phredEncodingCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                .addGap(70, 70, 70)
-                                                .addComponent(threadC)
-                                                .addGap(18, 18, 18)
-                                                .addComponent(thread))
-                                            .addGroup(trimPanelLayout.createSequentialGroup()
-                                                .addComponent(adapterfile, javax.swing.GroupLayout.PREFERRED_SIZE, 395, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                .addComponent(browseGTFBtn2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                        .addGap(18, 18, 18)
-                                        .addComponent(logC)))
-                                .addGap(89, 89, 89)
-                                .addComponent(jLabel97, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(303, Short.MAX_VALUE))
-        );
-        trimPanelLayout.setVerticalGroup(
-            trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(trimPanelLayout.createSequentialGroup()
-                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(trimPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jLabel99)
-                        .addGap(11, 11, 11)
-                        .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel100)
-                            .addComponent(phredEncodingCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(threadC)
-                            .addComponent(thread, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(logC))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel101)
-                            .addComponent(adapterfile, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(browseGTFBtn2)))
-                    .addGroup(trimPanelLayout.createSequentialGroup()
-                        .addGap(24, 24, 24)
-                        .addComponent(jLabel97, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(18, 18, 18)
-                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel102)
-                    .addComponent(illumniaclip, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(leading, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(trailingC)
-                    .addComponent(trailing, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(leadingC))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(slidingC)
+                    .addGap(11, 11, 11)
                     .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(sliding, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(minlenC)
-                        .addComponent(minlen, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(18, 18, 18)
+                        .addComponent(jLabel100)
+                        .addComponent(phredEncodingCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(threadC)
+                        .addComponent(thread, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(logC))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel101)
+                        .addComponent(adapterfile, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(browseGTFBtn2)))
+                .addGroup(trimPanelLayout.createSequentialGroup()
+                    .addGap(24, 24, 24)
+                    .addComponent(jLabel97, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addGap(18, 18, 18)
+            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel102)
+                .addComponent(illumniaclip, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(leading, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(trailingC)
+                .addComponent(trailing, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(leadingC))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(slidingC)
                 .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(maxinfoC)
-                    .addComponent(maxinfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cropC)
-                    .addComponent(crop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(headcropC)
-                    .addComponent(headcrop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(34, Short.MAX_VALUE))
-        );
+                    .addComponent(sliding, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(minlenC)
+                    .addComponent(minlen, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addGap(18, 18, 18)
+            .addGroup(trimPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(maxinfoC)
+                .addComponent(maxinfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(cropC)
+                .addComponent(crop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(headcropC)
+                .addComponent(headcrop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addContainerGap(34, Short.MAX_VALUE))
+    );
 
-        javax.swing.GroupLayout fastqcPanelLayout = new javax.swing.GroupLayout(fastqcPanel);
-        fastqcPanel.setLayout(fastqcPanelLayout);
-        fastqcPanelLayout.setHorizontalGroup(
-            fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(fastqcPanelLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(trimPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(fastqcPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel54, javax.swing.GroupLayout.PREFERRED_SIZE, 503, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(fastqcTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 385, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, 1299, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(fastqcPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(fastqcResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 312, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel53, javax.swing.GroupLayout.PREFERRED_SIZE, 503, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(437, Short.MAX_VALUE))
-        );
-        fastqcPanelLayout.setVerticalGroup(
-            fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(fastqcPanelLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(jLabel53, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(fastqcResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, 309, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(27, 27, 27)
-                .addGroup(fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel54, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(fastqcTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+    javax.swing.GroupLayout fastqcPanelLayout = new javax.swing.GroupLayout(fastqcPanel);
+    fastqcPanel.setLayout(fastqcPanelLayout);
+    fastqcPanelLayout.setHorizontalGroup(
+        fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(fastqcPanelLayout.createSequentialGroup()
+            .addGap(16, 16, 16)
+            .addGroup(fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addComponent(trimPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(61, Short.MAX_VALUE))
-        );
+                .addGroup(fastqcPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel54, javax.swing.GroupLayout.PREFERRED_SIZE, 503, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(fastqcTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 385, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, 1299, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(fastqcPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(fastqcResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 312, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jLabel53, javax.swing.GroupLayout.PREFERRED_SIZE, 503, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addContainerGap(427, Short.MAX_VALUE))
+    );
+    fastqcPanelLayout.setVerticalGroup(
+        fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(fastqcPanelLayout.createSequentialGroup()
+            .addGap(16, 16, 16)
+            .addComponent(jLabel53, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(18, 18, 18)
+            .addGroup(fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(fastqcResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(18, 18, 18)
+            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(18, 18, 18)
+            .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, 309, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(27, 27, 27)
+            .addGroup(fastqcPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel54, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(fastqcTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(18, 18, 18)
+            .addComponent(trimPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addContainerGap(61, Short.MAX_VALUE))
+    );
 
-        QualityControlPanel.add(fastqcPanel);
+    QualityControlPanel.add(fastqcPanel);
 
-        fastpPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Fastp Results", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
-        fastpPanel.setOpaque(false);
+    fastpPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Fastp Results", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
+    fastpPanel.setOpaque(false);
 
-        jLabel51.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel51.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel51.setText("Html Results:");
+    jLabel51.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel51.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel51.setText("Html Results:");
 
-        fastpResultCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "" }));
-        fastpResultCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fastpResultComboActionPerformed(evt);
-            }
-        });
+    fastpResultCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "" }));
+    fastpResultCombo.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            fastpResultComboActionPerformed(evt);
+        }
+    });
 
-        jLabel77.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel77.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel77.setText("Do you want to perform additional trimming using Fastp?");
+    jLabel77.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel77.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel77.setText("Do you want to perform additional trimming using Fastp?");
 
-        fastpTrimCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NO proceed to run the pipeline", "YES show trimming options" }));
-        fastpTrimCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                fastpTrimComboActionPerformed(evt);
-            }
-        });
+    fastpTrimCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NO proceed to run the pipeline", "YES show trimming options" }));
+    fastpTrimCombo.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            fastpTrimComboActionPerformed(evt);
+        }
+    });
 
-        jLabel78.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel78.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel78.setText("FastP analysis is complete. Review the results below.");
+    jLabel78.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel78.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel78.setText("FastP analysis is complete. Review the results below.");
 
-        fastPparameter.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Additional Parameters:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 12), new java.awt.Color(255, 255, 255))); // NOI18N
-        fastPparameter.setOpaque(false);
+    fastPparameter.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Additional Parameters:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 12), new java.awt.Color(255, 255, 255))); // NOI18N
+    fastPparameter.setOpaque(false);
 
-        fastpTxtArea.setColumns(20);
-        fastpTxtArea.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        fastpTxtArea.setLineWrap(true);
-        fastpTxtArea.setRows(5);
-        jScrollPane11.setViewportView(fastpTxtArea);
+    fastpTxtArea.setColumns(20);
+    fastpTxtArea.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    fastpTxtArea.setLineWrap(true);
+    fastpTxtArea.setRows(5);
+    jScrollPane11.setViewportView(fastpTxtArea);
 
-        jLabel50.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel50.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel50.setText("Enter any additional fastp parameters below (space-separated). Ensure proper formatting.");
+    jLabel50.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel50.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel50.setText("Enter any additional fastp parameters below (space-separated). Ensure proper formatting.");
 
-        jLabel79.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel79.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel79.setText("https://github.com/OpenGene/fastp/blob/master/README.md");
-        jLabel79.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel79MouseClicked(evt);
-            }
-        });
+    jLabel79.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel79.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel79.setText("https://github.com/OpenGene/fastp/blob/master/README.md");
+    jLabel79.addMouseListener(new java.awt.event.MouseAdapter() {
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            jLabel79MouseClicked(evt);
+        }
+    });
 
-        jLabel80.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        jLabel80.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel80.setText("For a full list of parameters, refer to the fastp Documentation.");
+    jLabel80.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    jLabel80.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel80.setText("For a full list of parameters, refer to the fastp Documentation.");
 
-        javax.swing.GroupLayout fastPparameterLayout = new javax.swing.GroupLayout(fastPparameter);
-        fastPparameter.setLayout(fastPparameterLayout);
-        fastPparameterLayout.setHorizontalGroup(
-            fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(fastPparameterLayout.createSequentialGroup()
-                .addGap(33, 33, 33)
-                .addGroup(fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane11, javax.swing.GroupLayout.PREFERRED_SIZE, 1000, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel50, javax.swing.GroupLayout.PREFERRED_SIZE, 691, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(fastPparameterLayout.createSequentialGroup()
-                        .addComponent(jLabel80, javax.swing.GroupLayout.PREFERRED_SIZE, 349, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel79, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(48, Short.MAX_VALUE))
-        );
-        fastPparameterLayout.setVerticalGroup(
-            fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(fastPparameterLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel50, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel80, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel79, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane11, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(16, Short.MAX_VALUE))
-        );
+    javax.swing.GroupLayout fastPparameterLayout = new javax.swing.GroupLayout(fastPparameter);
+    fastPparameter.setLayout(fastPparameterLayout);
+    fastPparameterLayout.setHorizontalGroup(
+        fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(fastPparameterLayout.createSequentialGroup()
+            .addGap(33, 33, 33)
+            .addGroup(fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(jScrollPane11, javax.swing.GroupLayout.PREFERRED_SIZE, 1000, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel50, javax.swing.GroupLayout.PREFERRED_SIZE, 691, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(fastPparameterLayout.createSequentialGroup()
+                    .addComponent(jLabel80, javax.swing.GroupLayout.PREFERRED_SIZE, 349, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel79, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addContainerGap(48, Short.MAX_VALUE))
+    );
+    fastPparameterLayout.setVerticalGroup(
+        fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(fastPparameterLayout.createSequentialGroup()
+            .addContainerGap()
+            .addComponent(jLabel50, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addGroup(fastPparameterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel80, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel79, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(jScrollPane11, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addContainerGap(16, Short.MAX_VALUE))
+    );
 
-        javax.swing.GroupLayout fastpPanelLayout = new javax.swing.GroupLayout(fastpPanel);
-        fastpPanel.setLayout(fastpPanelLayout);
-        fastpPanelLayout.setHorizontalGroup(
-            fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(fastpPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(fastpPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel77)
-                        .addGap(18, 18, 18)
-                        .addComponent(fastpTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 385, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(fastpPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel51, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(fastpResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 312, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel78, javax.swing.GroupLayout.PREFERRED_SIZE, 446, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(965, Short.MAX_VALUE))
+    javax.swing.GroupLayout fastpPanelLayout = new javax.swing.GroupLayout(fastpPanel);
+    fastpPanel.setLayout(fastpPanelLayout);
+    fastpPanelLayout.setHorizontalGroup(
+        fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(fastpPanelLayout.createSequentialGroup()
+            .addContainerGap()
             .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(fastpPanelLayout.createSequentialGroup()
-                    .addContainerGap()
-                    .addComponent(fastPparameter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(673, Short.MAX_VALUE)))
-        );
-        fastpPanelLayout.setVerticalGroup(
-            fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel77)
+                    .addGap(18, 18, 18)
+                    .addComponent(fastpTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 385, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(fastpPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel51, javax.swing.GroupLayout.PREFERRED_SIZE, 164, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(fastpResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 312, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jLabel78, javax.swing.GroupLayout.PREFERRED_SIZE, 446, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addContainerGap(955, Short.MAX_VALUE))
+        .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(fastpPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(fastPparameter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(663, Short.MAX_VALUE)))
+    );
+    fastpPanelLayout.setVerticalGroup(
+        fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, fastpPanelLayout.createSequentialGroup()
+            .addGap(10, 10, 10)
+            .addComponent(jLabel78, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(18, 18, 18)
+            .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel51, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(fastpResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(18, 18, 18)
+            .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel77, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(fastpTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addContainerGap(754, Short.MAX_VALUE))
+        .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, fastpPanelLayout.createSequentialGroup()
-                .addGap(10, 10, 10)
-                .addComponent(jLabel78, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel51, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(fastpResultCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel77, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(fastpTrimCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(277, Short.MAX_VALUE))
-            .addGroup(fastpPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, fastpPanelLayout.createSequentialGroup()
-                    .addContainerGap(166, Short.MAX_VALUE)
-                    .addComponent(fastPparameter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-        );
+                .addContainerGap(613, Short.MAX_VALUE)
+                .addComponent(fastPparameter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+    );
 
-        QualityControlPanel.add(fastpPanel);
+    QualityControlPanel.add(fastpPanel);
 
-        MainPanel.add(QualityControlPanel);
+    MainPanel.add(QualityControlPanel);
 
-        downPanel.setBackground(new java.awt.Color(0, 0, 0));
-        downPanel.setOpaque(false);
-        downPanel.setLayout(new org.jdesktop.swingx.VerticalLayout());
+    downPanel.setBackground(new java.awt.Color(0, 0, 0));
+    downPanel.setOpaque(false);
+    downPanel.setLayout(new org.jdesktop.swingx.VerticalLayout());
 
-        back2.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
-        back2.setText("BACK");
-        back2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                back2ActionPerformed(evt);
-            }
-        });
-        downPanel.add(back2);
+    back2.setFont(new java.awt.Font("Liberation Sans", 1, 12)); // NOI18N
+    back2.setText("BACK");
+    back2.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            back2ActionPerformed(evt);
+        }
+    });
+    downPanel.add(back2);
 
-        sampleDataPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Prepare Sample Meta Data", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
-        sampleDataPanel.setOpaque(false);
+    sampleDataPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Prepare Sample Meta Data", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
+    sampleDataPanel.setOpaque(false);
 
-        addColumnButton.setText("Add Column");
-        addColumnButton.setEnabled(false);
-        addColumnButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                addColumnButtonActionPerformed(evt);
-            }
-        });
+    addColumnButton.setText("Add Column");
+    addColumnButton.setEnabled(false);
+    addColumnButton.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            addColumnButtonActionPerformed(evt);
+        }
+    });
 
-        deleteColumnButton.setText("Delete Column");
-        deleteColumnButton.setEnabled(false);
-        deleteColumnButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                deleteColumnButtonActionPerformed(evt);
-            }
-        });
+    deleteColumnButton.setText("Delete Column");
+    deleteColumnButton.setEnabled(false);
+    deleteColumnButton.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            deleteColumnButtonActionPerformed(evt);
+        }
+    });
 
-        sampleTable.setFont(new java.awt.Font("Linux Libertine Mono O", 0, 15)); // NOI18N
-        sampleTable.setModel(sampleTableModel);
-        sampleTable.setRowHeight(25);
-        sampleTable.setRowMargin(1);
-        sampleTable.addFocusListener(new java.awt.event.FocusAdapter() {
-            public void focusLost(java.awt.event.FocusEvent evt) {
-                sampleTableFocusLost(evt);
-            }
-        });
-        jScrollPane3.setViewportView(sampleTable);
+    sampleTable.setFont(new java.awt.Font("Linux Libertine Mono O", 0, 15)); // NOI18N
+    sampleTable.setModel(sampleTableModel);
+    sampleTable.setRowHeight(25);
+    sampleTable.setRowMargin(1);
+    sampleTable.addFocusListener(new java.awt.event.FocusAdapter() {
+        public void focusLost(java.awt.event.FocusEvent evt) {
+            sampleTableFocusLost(evt);
+        }
+    });
+    jScrollPane3.setViewportView(sampleTable);
 
-        jLabel2.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("Done with editing? ");
+    jLabel2.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel2.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel2.setText("Done with editing? ");
 
-        tableLockBtn.setText("Lock Table");
-        tableLockBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                tableLockBtnActionPerformed(evt);
-            }
-        });
+    tableLockBtn.setText("Lock Table");
+    tableLockBtn.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            tableLockBtnActionPerformed(evt);
+        }
+    });
 
-        sampleRadio1.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        sampleRadio1.setForeground(new java.awt.Color(255, 255, 255));
-        sampleRadio1.setSelected(true);
-        sampleRadio1.setText("Upload a Sample data CSV/TSV File:");
-        sampleRadio1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                sampleRadio1ActionPerformed(evt);
-            }
-        });
+    sampleRadio1.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    sampleRadio1.setForeground(new java.awt.Color(255, 255, 255));
+    sampleRadio1.setSelected(true);
+    sampleRadio1.setText("Upload a Sample data CSV/TSV File:");
+    sampleRadio1.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            sampleRadio1ActionPerformed(evt);
+        }
+    });
 
-        sampleRadio2.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        sampleRadio2.setForeground(new java.awt.Color(255, 255, 255));
-        sampleRadio2.setText("Manual Data Entry:");
-        sampleRadio2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                sampleRadio2ActionPerformed(evt);
-            }
-        });
+    sampleRadio2.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    sampleRadio2.setForeground(new java.awt.Color(255, 255, 255));
+    sampleRadio2.setText("Manual Data Entry:");
+    sampleRadio2.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            sampleRadio2ActionPerformed(evt);
+        }
+    });
 
-        sampleFilePathTxt.setEditable(false);
+    sampleFilePathTxt.setEditable(false);
 
-        jButton1.setText("...");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
+    jButton1.setText("...");
+    jButton1.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jButton1ActionPerformed(evt);
+        }
+    });
 
-        jLabel6.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel6.setText("Please choose one of the following options to provide your sample meta data:");
+    jLabel6.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel6.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel6.setText("Please choose one of the following options to provide your sample meta data:");
 
-        jLabel7.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel7.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel7.setText("Ensure the file has 'SampleName' as the first column (SampleName, condition1, condition2). ");
+    jLabel7.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel7.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel7.setText("Ensure the file has 'SampleName' as the first column (SampleName, condition1, condition2). ");
 
-        jLabel8.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel8.setText("Enter data directly into the table. You can add or delete columns as needed to customize your input.");
+    jLabel8.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel8.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel8.setText("Enter data directly into the table. You can add or delete columns as needed to customize your input.");
 
-        jLabel22.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel22.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel22.setText("Press the Lock Table button to proceed with further analysis.");
+    jLabel22.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel22.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel22.setText("Press the Lock Table button to proceed with further analysis.");
 
-        javax.swing.GroupLayout sampleDataPanelLayout = new javax.swing.GroupLayout(sampleDataPanel);
-        sampleDataPanel.setLayout(sampleDataPanelLayout);
-        sampleDataPanelLayout.setHorizontalGroup(
-            sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                        .addGap(31, 31, 31)
-                        .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                                .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(sampleRadio1)
-                                    .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                                        .addComponent(addColumnButton, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                        .addComponent(deleteColumnButton)))
-                                .addGap(308, 308, 308)
-                                .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                                        .addComponent(jLabel2)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                        .addComponent(tableLockBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 179, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addComponent(jLabel22, javax.swing.GroupLayout.PREFERRED_SIZE, 450, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                            .addComponent(sampleRadio2)
-                            .addComponent(jLabel6)
-                            .addComponent(jLabel7)
-                            .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                                .addComponent(sampleFilePathTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 854, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton1))
-                            .addComponent(jLabel8)))
-                    .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 1167, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(186, Short.MAX_VALUE))
-        );
-        sampleDataPanelLayout.setVerticalGroup(
-            sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(sampleDataPanelLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(jLabel6)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(sampleRadio1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel7)
-                .addGap(18, 18, 18)
-                .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(sampleFilePathTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1))
-                .addGap(18, 18, 18)
-                .addComponent(sampleRadio2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel8)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(addColumnButton, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(deleteColumnButton, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel2)
-                    .addComponent(tableLockBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel22)
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-        );
+    javax.swing.GroupLayout sampleDataPanelLayout = new javax.swing.GroupLayout(sampleDataPanel);
+    sampleDataPanel.setLayout(sampleDataPanelLayout);
+    sampleDataPanelLayout.setHorizontalGroup(
+        sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(sampleDataPanelLayout.createSequentialGroup()
+            .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(sampleDataPanelLayout.createSequentialGroup()
+                    .addGap(31, 31, 31)
+                    .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(sampleDataPanelLayout.createSequentialGroup()
+                            .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(sampleRadio1)
+                                .addGroup(sampleDataPanelLayout.createSequentialGroup()
+                                    .addComponent(addColumnButton, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                    .addComponent(deleteColumnButton)))
+                            .addGap(308, 308, 308)
+                            .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(sampleDataPanelLayout.createSequentialGroup()
+                                    .addComponent(jLabel2)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                    .addComponent(tableLockBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 179, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(jLabel22, javax.swing.GroupLayout.PREFERRED_SIZE, 450, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(sampleRadio2)
+                        .addComponent(jLabel6)
+                        .addComponent(jLabel7)
+                        .addGroup(sampleDataPanelLayout.createSequentialGroup()
+                            .addComponent(sampleFilePathTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 854, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                            .addComponent(jButton1))
+                        .addComponent(jLabel8)))
+                .addGroup(sampleDataPanelLayout.createSequentialGroup()
+                    .addContainerGap()
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 1167, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addContainerGap(618, Short.MAX_VALUE))
+    );
+    sampleDataPanelLayout.setVerticalGroup(
+        sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(sampleDataPanelLayout.createSequentialGroup()
+            .addGap(20, 20, 20)
+            .addComponent(jLabel6)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(sampleRadio1)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(jLabel7)
+            .addGap(18, 18, 18)
+            .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(sampleFilePathTxt, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jButton1))
+            .addGap(18, 18, 18)
+            .addComponent(sampleRadio2)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(jLabel8)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(sampleDataPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(addColumnButton, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(deleteColumnButton, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel2)
+                .addComponent(tableLockBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(jLabel22)
+            .addGap(18, 18, 18)
+            .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addContainerGap())
+    );
 
-        downPanel.add(sampleDataPanel);
+    downPanel.add(sampleDataPanel);
 
-        starPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Provide following information to perform two pass mapping", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
-        starPanel.setOpaque(false);
+    starPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Provide following information to perform two pass mapping", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
+    starPanel.setOpaque(false);
 
-        jLabel35.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel35.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel35.setText("No. of Threads:");
+    jLabel35.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel35.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel35.setText("No. of Threads:");
 
-        starThread.setText("1");
+    starThread.setText("1");
 
-        jLabel52.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel52.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel52.setText("Genome Directory:");
+    jLabel52.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel52.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel52.setText("Genome Directory:");
 
-        genomeDir.setEditable(false);
+    genomeDir.setEditable(false);
 
-        genomeDirBtn2.setText("...");
-        genomeDirBtn2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                genomeDirBtn2ActionPerformed(evt);
-            }
-        });
+    genomeDirBtn2.setText("...");
+    genomeDirBtn2.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            genomeDirBtn2ActionPerformed(evt);
+        }
+    });
 
-        jLabel37.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel37.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel37.setText("Run Mode:");
+    jLabel37.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel37.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel37.setText("Run Mode:");
 
-        runMode2.setEditable(false);
-        runMode2.setText("alignReads");
+    runMode2.setEditable(false);
+    runMode2.setText("alignReads");
 
-        jLabel44.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel44.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel44.setText("readFilesCommand:");
+    jLabel44.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel44.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel44.setText("readFilesCommand:");
 
-        jLabel46.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel46.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel46.setText("sjdbOverhang:");
+    jLabel46.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel46.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel46.setText("sjdbOverhang:");
 
-        sjdbOverhang2.setText("100");
+    sjdbOverhang2.setText("100");
 
-        readFilesCommand.setEditable(true);
-        readFilesCommand.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "gunzip -c", "zcat", "bunzip2 -c", "-" }));
+    readFilesCommand.setEditable(true);
+    readFilesCommand.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "gunzip -c", "zcat", "bunzip2 -c", "-" }));
 
-        jLabel47.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel47.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel47.setText("outFileNamePrefix:");
+    jLabel47.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel47.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel47.setText("outFileNamePrefix:");
 
-        outFileNamePrefix.setText("Combined_Sample");
+    outFileNamePrefix.setText("Combined_Sample");
 
-        jLabel48.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel48.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel48.setText("outSAMtype:");
+    jLabel48.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel48.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel48.setText("outSAMtype:");
 
-        outSAMtype2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "BAM SortedByCoordinate", "BAM Unsorted", "BAM Unsorted SortedByCoordinate", "SAM SortedByCoordinate", "SAM Unsorted", "SAM Unsorted SortedByCoordinate", "None" }));
+    outSAMtype2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "BAM SortedByCoordinate", "BAM Unsorted", "BAM Unsorted SortedByCoordinate", "SAM SortedByCoordinate", "SAM Unsorted", "SAM Unsorted SortedByCoordinate", "None" }));
 
-        jLabel49.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel49.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel49.setText("twopassMode:");
+    jLabel49.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel49.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel49.setText("twopassMode:");
 
-        twopassMode.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Basic", "None" }));
+    twopassMode.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Basic", "None" }));
 
-        jLabel55.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel55.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel55.setText("Reference Genome:");
+    jLabel55.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel55.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel55.setText("Reference Genome:");
 
-        refGenomeBtn.setText("...");
-        refGenomeBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                refGenomeBtnActionPerformed(evt);
-            }
-        });
+    refGenomeBtn.setText("...");
+    refGenomeBtn.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            refGenomeBtnActionPerformed(evt);
+        }
+    });
 
-        refGenomeList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        refGenomeList.setVisibleRowCount(10);
-        refGenomeList.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyPressed(java.awt.event.KeyEvent evt) {
-                refGenomeListKeyPressed(evt);
-            }
-        });
-        jScrollPane7.setViewportView(refGenomeList);
+    refGenomeList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+    refGenomeList.setVisibleRowCount(10);
+    refGenomeList.addKeyListener(new java.awt.event.KeyAdapter() {
+        public void keyPressed(java.awt.event.KeyEvent evt) {
+            refGenomeListKeyPressed(evt);
+        }
+    });
+    jScrollPane7.setViewportView(refGenomeList);
 
-        jTextField5.setText("1000000");
-        jTextField5.setToolTipText("number of threads to run STAR default: 1");
+    jTextField5.setText("1000000");
+    jTextField5.setToolTipText("number of threads to run STAR default: 1");
 
-        jLabel59.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel59.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel59.setText("limitOutSJcollapsed:");
+    jLabel59.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel59.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel59.setText("limitOutSJcollapsed:");
 
-        jTextField4.setText("0");
-        jTextField4.setToolTipText("number of threads to run STAR default: 1");
+    jTextField4.setText("0");
+    jTextField4.setToolTipText("number of threads to run STAR default: 1");
 
-        jLabel60.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel60.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel60.setText("limitBAMsortRAM:");
+    jLabel60.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel60.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel60.setText("limitBAMsortRAM:");
 
-        jLabel61.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel61.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel61.setText("quantMode:");
+    jLabel61.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel61.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel61.setText("quantMode:");
 
-        quantMode.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "GeneCounts", "TranscriptomeSAM", "TranscriptomeSAM GeneCounts", "-" }));
+    quantMode.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "GeneCounts", "TranscriptomeSAM", "TranscriptomeSAM GeneCounts", "-" }));
 
-        jLabel62.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel62.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel62.setText("sjdbGTFfile:");
+    jLabel62.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel62.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel62.setText("sjdbGTFfile:");
 
-        sjdbGTFfile.setEditable(false);
+    sjdbGTFfile.setEditable(false);
 
-        browseGTFBtn1.setText("...");
-        browseGTFBtn1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                browseGTFBtn1ActionPerformed(evt);
-            }
-        });
+    browseGTFBtn1.setText("...");
+    browseGTFBtn1.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            browseGTFBtn1ActionPerformed(evt);
+        }
+    });
 
-        multipleFeaturePanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "featureCounts Setting for Multiple Samples", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
-        multipleFeaturePanel.setOpaque(false);
+    multipleFeaturePanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "featureCounts Setting for Multiple Samples", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 18), new java.awt.Color(255, 255, 255))); // NOI18N
+    multipleFeaturePanel.setOpaque(false);
 
-        eachRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        eachRadio.setForeground(new java.awt.Color(255, 255, 255));
-        eachRadio.setText("Generate seperate featureCounts file(s) for each sample");
+    eachRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    eachRadio.setForeground(new java.awt.Color(255, 255, 255));
+    eachRadio.setText("Generate seperate featureCounts file(s) for each sample");
 
-        combinedRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        combinedRadio.setForeground(new java.awt.Color(255, 255, 255));
-        combinedRadio.setSelected(true);
-        combinedRadio.setText("Generate a combined featureCounts file for all samples");
+    combinedRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    combinedRadio.setForeground(new java.awt.Color(255, 255, 255));
+    combinedRadio.setSelected(true);
+    combinedRadio.setText("Generate a combined featureCounts file for all samples");
 
-        javax.swing.GroupLayout multipleFeaturePanelLayout = new javax.swing.GroupLayout(multipleFeaturePanel);
-        multipleFeaturePanel.setLayout(multipleFeaturePanelLayout);
-        multipleFeaturePanelLayout.setHorizontalGroup(
-            multipleFeaturePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(multipleFeaturePanelLayout.createSequentialGroup()
-                .addGap(44, 44, 44)
-                .addGroup(multipleFeaturePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(combinedRadio)
-                    .addComponent(eachRadio))
-                .addContainerGap(35, Short.MAX_VALUE))
-        );
-        multipleFeaturePanelLayout.setVerticalGroup(
-            multipleFeaturePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(multipleFeaturePanelLayout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addComponent(eachRadio)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+    javax.swing.GroupLayout multipleFeaturePanelLayout = new javax.swing.GroupLayout(multipleFeaturePanel);
+    multipleFeaturePanel.setLayout(multipleFeaturePanelLayout);
+    multipleFeaturePanelLayout.setHorizontalGroup(
+        multipleFeaturePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(multipleFeaturePanelLayout.createSequentialGroup()
+            .addGap(44, 44, 44)
+            .addGroup(multipleFeaturePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addComponent(combinedRadio)
-                .addContainerGap(16, Short.MAX_VALUE))
-        );
+                .addComponent(eachRadio))
+            .addContainerGap(35, Short.MAX_VALUE))
+    );
+    multipleFeaturePanelLayout.setVerticalGroup(
+        multipleFeaturePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(multipleFeaturePanelLayout.createSequentialGroup()
+            .addGap(18, 18, 18)
+            .addComponent(eachRadio)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(combinedRadio)
+            .addContainerGap(16, Short.MAX_VALUE))
+    );
 
-        jLabel91.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel91.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel91.setText("outBAMsortingBinsN:");
+    jLabel91.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel91.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel91.setText("outBAMsortingBinsN:");
 
-        outBAMsortingBinsN.setText("50");
-        outBAMsortingBinsN.setToolTipText("number of threads to run STAR default: 1");
+    outBAMsortingBinsN.setText("50");
+    outBAMsortingBinsN.setToolTipText("number of threads to run STAR default: 1");
 
-        jLabel92.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel92.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel92.setText("outSAMmapqUnique:");
+    jLabel92.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel92.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel92.setText("outSAMmapqUnique:");
 
-        outSAMmapqUnique.setText("255");
-        outSAMmapqUnique.setToolTipText("number of threads to run STAR default: 1");
+    outSAMmapqUnique.setText("255");
+    outSAMmapqUnique.setToolTipText("number of threads to run STAR default: 1");
 
-        runModeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Single Sample Per Run (Generate seperate bam file for each Sample) (Recommended)", "Multiple Reads as Single Sample in Single Run (Generate one bam file for all reads)" }));
-        runModeCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                runModeComboActionPerformed(evt);
-            }
-        });
+    runModeCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Single Sample Per Run (Generate seperate bam file for each Sample) (Recommended)", "Multiple Reads as Single Sample in Single Run (Generate one bam file for all reads)" }));
+    runModeCombo.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            runModeComboActionPerformed(evt);
+        }
+    });
 
-        jLabel42.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
-        jLabel42.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel42.setText("Select Sample Mapping:");
+    jLabel42.setFont(new java.awt.Font("Liberation Sans", 1, 14)); // NOI18N
+    jLabel42.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel42.setText("Select Sample Mapping:");
 
-        jLabel89.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel89.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel89.setText("outSAMunmapped:");
+    jLabel89.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel89.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel89.setText("outSAMunmapped:");
 
-        outSAMunmapped.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "None", "Within", "Separate" }));
+    outSAMunmapped.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "None", "Within", "Separate" }));
 
-        javax.swing.GroupLayout starPanelLayout = new javax.swing.GroupLayout(starPanel);
-        starPanel.setLayout(starPanelLayout);
-        starPanelLayout.setHorizontalGroup(
-            starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(starPanelLayout.createSequentialGroup()
-                .addGap(62, 62, 62)
-                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jLabel37)
-                    .addComponent(jLabel35)
-                    .addComponent(jLabel44)
-                    .addComponent(jLabel49)
-                    .addComponent(jLabel47)
-                    .addComponent(jLabel42)
-                    .addComponent(jLabel46)
-                    .addComponent(jLabel48)
-                    .addComponent(jLabel60)
-                    .addComponent(jLabel59)
-                    .addComponent(jLabel61)
-                    .addComponent(jLabel91)
-                    .addComponent(jLabel92)
-                    .addComponent(jLabel89))
-                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(starPanelLayout.createSequentialGroup()
-                        .addGap(30, 30, 30)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(twopassMode, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(outFileNamePrefix, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(outBAMsortingBinsN, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(outSAMmapqUnique, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(sjdbOverhang2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(outSAMtype2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(quantMode, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(outSAMunmapped, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(starPanelLayout.createSequentialGroup()
-                        .addGap(31, 31, 31)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(runModeCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 619, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(starPanelLayout.createSequentialGroup()
-                                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(starThread, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(runMode2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(readFilesCommand, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(55, 55, 55)
-                                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(jLabel52)
-                                    .addComponent(jLabel55)
-                                    .addComponent(jLabel62))
-                                .addGap(18, 18, 18)
-                                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(multipleFeaturePanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGroup(starPanelLayout.createSequentialGroup()
-                                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                            .addComponent(jScrollPane7)
-                                            .addComponent(genomeDir)
-                                            .addComponent(sjdbGTFfile, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 496, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGap(18, 18, 18)
-                                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(refGenomeBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(genomeDirBtn2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(browseGTFBtn1))))))))
-                .addGap(0, 153, Short.MAX_VALUE))
-        );
-        starPanelLayout.setVerticalGroup(
-            starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(starPanelLayout.createSequentialGroup()
-                .addGap(39, 39, 39)
-                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel42)
-                    .addComponent(runModeCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(68, 68, 68)
-                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(starPanelLayout.createSequentialGroup()
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel35)
-                            .addComponent(starThread, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel37)
-                            .addComponent(runMode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel44)
-                            .addComponent(readFilesCommand, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(9, 9, 9)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel49)
-                            .addComponent(twopassMode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel47)
-                            .addComponent(outFileNamePrefix, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel46)
-                            .addComponent(sjdbOverhang2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(9, 9, 9)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(outSAMtype2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel48))
-                        .addGap(9, 9, 9)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(outSAMunmapped, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel89))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel60)
-                            .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(starPanelLayout.createSequentialGroup()
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel52)
-                            .addComponent(genomeDir, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(genomeDirBtn2))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(starPanelLayout.createSequentialGroup()
-                                .addComponent(refGenomeBtn)
-                                .addGap(152, 152, 152)
-                                .addComponent(browseGTFBtn1))
-                            .addGroup(starPanelLayout.createSequentialGroup()
-                                .addComponent(jScrollPane7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(sjdbGTFfile, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel62)))
-                            .addComponent(jLabel55))))
-                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(starPanelLayout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel59))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel61)
-                            .addComponent(quantMode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(outBAMsortingBinsN, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel91)))
-                    .addGroup(starPanelLayout.createSequentialGroup()
-                        .addGap(3, 3, 3)
-                        .addComponent(multipleFeaturePanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(18, 18, 18)
-                .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(outSAMmapqUnique, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel92))
-                .addContainerGap(37, Short.MAX_VALUE))
-        );
+    javax.swing.GroupLayout starPanelLayout = new javax.swing.GroupLayout(starPanel);
+    starPanel.setLayout(starPanelLayout);
+    starPanelLayout.setHorizontalGroup(
+        starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(starPanelLayout.createSequentialGroup()
+            .addGap(62, 62, 62)
+            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addComponent(jLabel37)
+                .addComponent(jLabel35)
+                .addComponent(jLabel44)
+                .addComponent(jLabel49)
+                .addComponent(jLabel47)
+                .addComponent(jLabel42)
+                .addComponent(jLabel46)
+                .addComponent(jLabel48)
+                .addComponent(jLabel60)
+                .addComponent(jLabel59)
+                .addComponent(jLabel61)
+                .addComponent(jLabel91)
+                .addComponent(jLabel92)
+                .addComponent(jLabel89))
+            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(starPanelLayout.createSequentialGroup()
+                    .addGap(30, 30, 30)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(twopassMode, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(outFileNamePrefix, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(outBAMsortingBinsN, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(outSAMmapqUnique, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(sjdbOverhang2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(outSAMtype2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 212, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(quantMode, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(outSAMunmapped, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(starPanelLayout.createSequentialGroup()
+                    .addGap(31, 31, 31)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(runModeCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 619, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(starPanelLayout.createSequentialGroup()
+                            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(starThread, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(runMode2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(readFilesCommand, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGap(55, 55, 55)
+                            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(jLabel52)
+                                .addComponent(jLabel55)
+                                .addComponent(jLabel62))
+                            .addGap(18, 18, 18)
+                            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(multipleFeaturePanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGroup(starPanelLayout.createSequentialGroup()
+                                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                        .addComponent(jScrollPane7)
+                                        .addComponent(genomeDir)
+                                        .addComponent(sjdbGTFfile, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 496, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGap(18, 18, 18)
+                                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                        .addComponent(refGenomeBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(genomeDirBtn2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(browseGTFBtn1))))))))
+            .addGap(0, 568, Short.MAX_VALUE))
+    );
+    starPanelLayout.setVerticalGroup(
+        starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(starPanelLayout.createSequentialGroup()
+            .addGap(39, 39, 39)
+            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel42)
+                .addComponent(runModeCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(68, 68, 68)
+            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(starPanelLayout.createSequentialGroup()
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel35)
+                        .addComponent(starThread, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel37)
+                        .addComponent(runMode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel44)
+                        .addComponent(readFilesCommand, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(9, 9, 9)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel49)
+                        .addComponent(twopassMode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel47)
+                        .addComponent(outFileNamePrefix, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel46)
+                        .addComponent(sjdbOverhang2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(9, 9, 9)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(outSAMtype2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel48))
+                    .addGap(9, 9, 9)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(outSAMunmapped, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel89))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel60)
+                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(starPanelLayout.createSequentialGroup()
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel52)
+                        .addComponent(genomeDir, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(genomeDirBtn2))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(starPanelLayout.createSequentialGroup()
+                            .addComponent(refGenomeBtn)
+                            .addGap(152, 152, 152)
+                            .addComponent(browseGTFBtn1))
+                        .addGroup(starPanelLayout.createSequentialGroup()
+                            .addComponent(jScrollPane7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(sjdbGTFfile, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel62)))
+                        .addComponent(jLabel55))))
+            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(starPanelLayout.createSequentialGroup()
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel59))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel61)
+                        .addComponent(quantMode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(outBAMsortingBinsN, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel91)))
+                .addGroup(starPanelLayout.createSequentialGroup()
+                    .addGap(3, 3, 3)
+                    .addComponent(multipleFeaturePanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addGap(18, 18, 18)
+            .addGroup(starPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(outSAMmapqUnique, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel92))
+            .addContainerGap(37, Short.MAX_VALUE))
+    );
 
-        downPanel.add(starPanel);
+    downPanel.add(starPanel);
 
-        analysisModePanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Analysis Mode:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        analysisModePanel.setOpaque(false);
+    analysisModePanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Analysis Mode:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    analysisModePanel.setOpaque(false);
 
-        singleFactorRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        singleFactorRadio.setForeground(new java.awt.Color(255, 255, 255));
-        singleFactorRadio.setSelected(true);
-        singleFactorRadio.setText("Single Factor(Simple)");
-        singleFactorRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                singleFactorRadioActionPerformed(evt);
-            }
-        });
+    singleFactorRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    singleFactorRadio.setForeground(new java.awt.Color(255, 255, 255));
+    singleFactorRadio.setSelected(true);
+    singleFactorRadio.setText("Single Factor(Simple)");
+    singleFactorRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            singleFactorRadioActionPerformed(evt);
+        }
+    });
 
-        multiFactorRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        multiFactorRadio.setForeground(new java.awt.Color(255, 255, 255));
-        multiFactorRadio.setText("Multiple Factors(Complex)");
-        multiFactorRadio.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                multiFactorRadioActionPerformed(evt);
-            }
-        });
+    multiFactorRadio.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    multiFactorRadio.setForeground(new java.awt.Color(255, 255, 255));
+    multiFactorRadio.setText("Multiple Factors(Complex)");
+    multiFactorRadio.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            multiFactorRadioActionPerformed(evt);
+        }
+    });
 
-        complexDesignPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Complex Design", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        complexDesignPanel.setOpaque(false);
+    complexDesignPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Complex Design", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    complexDesignPanel.setOpaque(false);
 
-        jLabel21.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel21.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel21.setText("Create Design  formula with interaction term?");
+    jLabel21.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel21.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel21.setText("Create Design  formula with interaction term?");
 
-        interactionTermCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NO", "YES" }));
-        interactionTermCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                interactionTermComboItemStateChanged(evt);
-            }
-        });
+    interactionTermCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NO", "YES" }));
+    interactionTermCombo.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            interactionTermComboItemStateChanged(evt);
+        }
+    });
 
-        interactionTermPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Select Interaction Term(s)", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        interactionTermPanel.setOpaque(false);
+    interactionTermPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Select Interaction Term(s)", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    interactionTermPanel.setOpaque(false);
 
-        jLabel25.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel25.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel25.setText("Select Interaction terms to be used:");
+    jLabel25.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel25.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel25.setText("Select Interaction terms to be used:");
 
-        jScrollPane1.setViewportView(interactionList);
+    jScrollPane1.setViewportView(interactionList);
 
-        javax.swing.GroupLayout interactionTermPanelLayout = new javax.swing.GroupLayout(interactionTermPanel);
-        interactionTermPanel.setLayout(interactionTermPanelLayout);
-        interactionTermPanelLayout.setHorizontalGroup(
-            interactionTermPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(interactionTermPanelLayout.createSequentialGroup()
-                .addGap(26, 26, 26)
-                .addGroup(interactionTermPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(interactionTermPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel25, javax.swing.GroupLayout.PREFERRED_SIZE, 255, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 459, Short.MAX_VALUE))
-                .addContainerGap())
-        );
-        interactionTermPanelLayout.setVerticalGroup(
-            interactionTermPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(interactionTermPanelLayout.createSequentialGroup()
-                .addGap(29, 29, 29)
-                .addComponent(jLabel25)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(17, Short.MAX_VALUE))
-        );
+    javax.swing.GroupLayout interactionTermPanelLayout = new javax.swing.GroupLayout(interactionTermPanel);
+    interactionTermPanel.setLayout(interactionTermPanelLayout);
+    interactionTermPanelLayout.setHorizontalGroup(
+        interactionTermPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(interactionTermPanelLayout.createSequentialGroup()
+            .addGap(26, 26, 26)
+            .addGroup(interactionTermPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(interactionTermPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel25, javax.swing.GroupLayout.PREFERRED_SIZE, 255, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 459, Short.MAX_VALUE))
+            .addContainerGap())
+    );
+    interactionTermPanelLayout.setVerticalGroup(
+        interactionTermPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(interactionTermPanelLayout.createSequentialGroup()
+            .addGap(29, 29, 29)
+            .addComponent(jLabel25)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addContainerGap(17, Short.MAX_VALUE))
+    );
 
-        javax.swing.GroupLayout complexDesignPanelLayout = new javax.swing.GroupLayout(complexDesignPanel);
-        complexDesignPanel.setLayout(complexDesignPanelLayout);
-        complexDesignPanelLayout.setHorizontalGroup(
-            complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(complexDesignPanelLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(complexDesignPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel21)
-                        .addGap(43, 43, 43)
-                        .addComponent(interactionTermCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(interactionTermPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-        );
-        complexDesignPanelLayout.setVerticalGroup(
-            complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, complexDesignPanelLayout.createSequentialGroup()
-                .addGap(13, 13, 13)
-                .addGroup(complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+    javax.swing.GroupLayout complexDesignPanelLayout = new javax.swing.GroupLayout(complexDesignPanel);
+    complexDesignPanel.setLayout(complexDesignPanelLayout);
+    complexDesignPanelLayout.setHorizontalGroup(
+        complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(complexDesignPanelLayout.createSequentialGroup()
+            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(complexDesignPanelLayout.createSequentialGroup()
                     .addComponent(jLabel21)
+                    .addGap(43, 43, 43)
                     .addComponent(interactionTermCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(interactionTermPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+                .addComponent(interactionTermPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+    );
+    complexDesignPanelLayout.setVerticalGroup(
+        complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, complexDesignPanelLayout.createSequentialGroup()
+            .addGap(13, 13, 13)
+            .addGroup(complexDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel21)
+                .addComponent(interactionTermCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(18, 18, 18)
+            .addComponent(interactionTermPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+    );
 
-        edgeRDesignPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "edgeR Design", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        edgeRDesignPanel.setOpaque(false);
+    edgeRDesignPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "edgeR Design", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    edgeRDesignPanel.setOpaque(false);
 
-        jLabel27.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel27.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel27.setText("Create Design Formula:");
+    jLabel27.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel27.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel27.setText("Create Design Formula:");
 
-        interceptOption.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "No Intercept (with 0+)", "With Intercept (without 0+)" }));
+    interceptOption.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "No Intercept (with 0+)", "With Intercept (without 0+)" }));
 
-        javax.swing.GroupLayout edgeRDesignPanelLayout = new javax.swing.GroupLayout(edgeRDesignPanel);
-        edgeRDesignPanel.setLayout(edgeRDesignPanelLayout);
-        edgeRDesignPanelLayout.setHorizontalGroup(
-            edgeRDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(edgeRDesignPanelLayout.createSequentialGroup()
-                .addContainerGap()
+    javax.swing.GroupLayout edgeRDesignPanelLayout = new javax.swing.GroupLayout(edgeRDesignPanel);
+    edgeRDesignPanel.setLayout(edgeRDesignPanelLayout);
+    edgeRDesignPanelLayout.setHorizontalGroup(
+        edgeRDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(edgeRDesignPanelLayout.createSequentialGroup()
+            .addContainerGap()
+            .addComponent(jLabel27)
+            .addGap(33, 33, 33)
+            .addComponent(interceptOption, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+    );
+    edgeRDesignPanelLayout.setVerticalGroup(
+        edgeRDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, edgeRDesignPanelLayout.createSequentialGroup()
+            .addGap(13, 13, 13)
+            .addGroup(edgeRDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(jLabel27)
-                .addGap(33, 33, 33)
-                .addComponent(interceptOption, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        edgeRDesignPanelLayout.setVerticalGroup(
-            edgeRDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, edgeRDesignPanelLayout.createSequentialGroup()
-                .addGap(13, 13, 13)
-                .addGroup(edgeRDesignPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel27)
-                    .addComponent(interceptOption, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(41, Short.MAX_VALUE))
-        );
+                .addComponent(interceptOption, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addContainerGap(41, Short.MAX_VALUE))
+    );
 
-        jLabel16.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel16.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel16.setText("Please select the appropriate analysis type:");
+    jLabel16.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel16.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel16.setText("Please select the appropriate analysis type:");
 
-        jLabel34.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel34.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel34.setText("For DESeq2, this refers to sample metadata containing one condition column");
+    jLabel34.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel34.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel34.setText("For DESeq2, this refers to sample metadata containing one condition column");
 
-        jLabel36.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel36.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel36.setText("(excluding the SampleName column).");
+    jLabel36.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel36.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel36.setText("(excluding the SampleName column).");
 
-        jLabel38.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel38.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel38.setText("For edgeR, this refers to a pairwise comparison between two groups.");
+    jLabel38.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel38.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel38.setText("For edgeR, this refers to a pairwise comparison between two groups.");
 
-        jLabel40.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel40.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel40.setText("For DESeq2, this applies to sample metadata with more than one condition column.");
+    jLabel40.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel40.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel40.setText("For DESeq2, this applies to sample metadata with more than one condition column.");
 
-        jLabel41.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel41.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel41.setText("For edgeR, this involves comparisons with more than two groups or factors.");
+    jLabel41.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel41.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel41.setText("For edgeR, this involves comparisons with more than two groups or factors.");
 
-        jLabel81.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel81.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel81.setText("Percentage Threshold (Y):");
+    jLabel81.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel81.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel81.setText("Percentage Threshold (Y):");
 
-        jLabel11.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel11.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel11.setText("Counts Threshold (X):");
+    jLabel11.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel11.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel11.setText("Counts Threshold (X):");
 
-        countThresh1.setText("0.9");
+    countThresh1.setText("0.9");
 
-        countThresh.setText("10");
+    countThresh.setText("10");
 
-        filteringCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "None", "Total Count ≥ X", "Present in ≥ Y% Samples", "Both" }));
-        filteringCombo.setSelectedIndex(3);
-        filteringCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                filteringComboItemStateChanged(evt);
-            }
-        });
+    filteringCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "None", "Total Count ≥ X", "Present in ≥ Y% Samples", "Both" }));
+    filteringCombo.setSelectedIndex(3);
+    filteringCombo.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            filteringComboItemStateChanged(evt);
+        }
+    });
 
-        jLabel83.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel83.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel83.setText("Choose a filtering method:");
+    jLabel83.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel83.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel83.setText("Choose a filtering method:");
 
-        javax.swing.GroupLayout analysisModePanelLayout = new javax.swing.GroupLayout(analysisModePanel);
-        analysisModePanel.setLayout(analysisModePanelLayout);
-        analysisModePanelLayout.setHorizontalGroup(
-            analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(analysisModePanelLayout.createSequentialGroup()
-                .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(analysisModePanelLayout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel16))
-                    .addGroup(analysisModePanelLayout.createSequentialGroup()
-                        .addGap(43, 43, 43)
-                        .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(multiFactorRadio)
-                            .addComponent(singleFactorRadio)
-                            .addGroup(analysisModePanelLayout.createSequentialGroup()
-                                .addGap(21, 21, 21)
-                                .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel36)
-                                    .addComponent(jLabel34)
-                                    .addComponent(jLabel38)
-                                    .addComponent(jLabel40)
-                                    .addComponent(jLabel41)
-                                    .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, analysisModePanelLayout.createSequentialGroup()
-                                            .addComponent(jLabel83)
-                                            .addGap(18, 18, 18)
-                                            .addComponent(filteringCombo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                        .addGroup(analysisModePanelLayout.createSequentialGroup()
-                                            .addComponent(jLabel11)
-                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(countThresh, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGroup(analysisModePanelLayout.createSequentialGroup()
-                                            .addComponent(jLabel81)
-                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(countThresh1, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))))))
-                        .addGap(59, 59, 59)
-                        .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(complexDesignPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(edgeRDesignPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addContainerGap(186, Short.MAX_VALUE))
-        );
-        analysisModePanelLayout.setVerticalGroup(
-            analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(analysisModePanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel16)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addGroup(analysisModePanelLayout.createSequentialGroup()
-                        .addComponent(singleFactorRadio)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel34)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel36)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel38)
-                        .addGap(33, 33, 33)
+    javax.swing.GroupLayout analysisModePanelLayout = new javax.swing.GroupLayout(analysisModePanel);
+    analysisModePanel.setLayout(analysisModePanelLayout);
+    analysisModePanelLayout.setHorizontalGroup(
+        analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(analysisModePanelLayout.createSequentialGroup()
+            .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(analysisModePanelLayout.createSequentialGroup()
+                    .addGap(18, 18, 18)
+                    .addComponent(jLabel16))
+                .addGroup(analysisModePanelLayout.createSequentialGroup()
+                    .addGap(43, 43, 43)
+                    .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                         .addComponent(multiFactorRadio)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel40)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel41)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(filteringCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel83))
-                        .addGap(30, 30, 30)
-                        .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel11)
-                            .addComponent(countThresh, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel81)
-                            .addComponent(countThresh1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addComponent(complexDesignPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(edgeRDesignPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        downPanel.add(analysisModePanel);
-
-        resDEPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "DESeq2 Analysis Parameters:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        resDEPanel.setOpaque(false);
-
-        jLabel10.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel10.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel10.setText("log2FoldChange greater than:");
-
-        contrastFactorCombo.setEnabled(false);
-        contrastFactorCombo.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                contrastFactorComboActionPerformed(evt);
-            }
-        });
-
-        combination1.setEnabled(false);
-
-        jLabel17.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel17.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel17.setText("Select Factor:");
-
-        combination2.setEnabled(false);
-
-        jLabel18.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel18.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel18.setText("Select Factor Level:");
-
-        reRunResults.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        reRunResults.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/next1.png"))); // NOI18N
-        reRunResults.setText("Rerun DeSeq Results");
-        reRunResults.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                reRunResultsActionPerformed(evt);
-            }
-        });
-
-        jLabel19.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel19.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel19.setText("VS");
-
-        jRadioContrast.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jRadioContrast.setForeground(new java.awt.Color(255, 255, 255));
-        jRadioContrast.setText("By Contrast");
-        jRadioContrast.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jRadioContrastActionPerformed(evt);
-            }
-        });
-
-        mannualContrast.setToolTipText("Write your desired contrast and press Enter");
-        mannualContrast.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mannualContrastActionPerformed(evt);
-            }
-        });
-
-        jRadioList.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jRadioList.setForeground(new java.awt.Color(255, 255, 255));
-        jRadioList.setSelected(true);
-        jRadioList.setText("By List");
-        jRadioList.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jRadioListActionPerformed(evt);
-            }
-        });
-
-        jLabel3.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel3.setText("Predefined DESeq2 Contrast Combinations:");
-
-        jLabel28.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel28.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel28.setText("Select from resultNames list:");
-
-        jLabel9.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel9.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel9.setText("padj  less than:");
-
-        jScrollPane9.setViewportView(deFactorList);
-
-        jTextField2.setText("0.05");
-
-        jTextField1.setText("2");
-
-        jLabel84.setFont(new java.awt.Font("Liberation Sans", 1, 18)); // NOI18N
-        jLabel84.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel84.setText("Search By:");
-
-        jLabel85.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel85.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel85.setText("AND");
-
-        jLabel24.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel24.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel24.setText("In case of any error in padj and logfoldchain you can rerun the analysis after changing values:");
-
-        jButton2.setText("View Graphs");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
-            }
-        });
-
-        jTextField10.setText("0.1");
-
-        jLabel93.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel93.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel93.setText("alpha p value cutoff:");
-
-        jLabel95.setFont(new java.awt.Font("Liberation Sans", 3, 15)); // NOI18N
-        jLabel95.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel95.setText("If your desired contrast is not listed below, you can add it manually");
-
-        javax.swing.GroupLayout resDEPanelLayout = new javax.swing.GroupLayout(resDEPanel);
-        resDEPanel.setLayout(resDEPanelLayout);
-        resDEPanelLayout.setHorizontalGroup(
-            resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(resDEPanelLayout.createSequentialGroup()
-                .addGap(15, 15, 15)
-                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(jSeparator4, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 1060, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                            .addComponent(jSeparator3, javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(resDEPanelLayout.createSequentialGroup()
-                                .addGap(16, 16, 16)
-                                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(resDEPanelLayout.createSequentialGroup()
-                                        .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addGroup(resDEPanelLayout.createSequentialGroup()
-                                                .addGap(67, 67, 67)
-                                                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                                    .addComponent(jLabel18)
-                                                    .addComponent(jLabel17)))
-                                            .addComponent(jLabel28)
-                                            .addGroup(resDEPanelLayout.createSequentialGroup()
-                                                .addGap(51, 51, 51)
-                                                .addComponent(jRadioList)))
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                        .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addGroup(resDEPanelLayout.createSequentialGroup()
-                                                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                                    .addComponent(contrastFactorCombo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                    .addComponent(combination1, javax.swing.GroupLayout.PREFERRED_SIZE, 294, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                                .addGap(18, 18, 18)
-                                                .addComponent(jLabel19)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                                .addComponent(combination2, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                            .addComponent(jScrollPane9, javax.swing.GroupLayout.PREFERRED_SIZE, 624, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(jLabel3)
-                                            .addGroup(resDEPanelLayout.createSequentialGroup()
-                                                .addComponent(jLabel95)
-                                                .addGap(18, 18, 18)
-                                                .addComponent(mannualContrast, javax.swing.GroupLayout.PREFERRED_SIZE, 227, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                                    .addGroup(resDEPanelLayout.createSequentialGroup()
-                                        .addGap(74, 74, 74)
-                                        .addComponent(jLabel24)
+                        .addComponent(singleFactorRadio)
+                        .addGroup(analysisModePanelLayout.createSequentialGroup()
+                            .addGap(21, 21, 21)
+                            .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel36)
+                                .addComponent(jLabel34)
+                                .addComponent(jLabel38)
+                                .addComponent(jLabel40)
+                                .addComponent(jLabel41)
+                                .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, analysisModePanelLayout.createSequentialGroup()
+                                        .addComponent(jLabel83)
                                         .addGap(18, 18, 18)
-                                        .addComponent(reRunResults))
-                                    .addGroup(resDEPanelLayout.createSequentialGroup()
-                                        .addGap(50, 50, 50)
-                                        .addComponent(jRadioContrast))
-                                    .addComponent(jLabel84)
-                                    .addGroup(resDEPanelLayout.createSequentialGroup()
-                                        .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(jLabel9)
-                                            .addComponent(jLabel93))
-                                        .addGap(47, 47, 47)
-                                        .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                            .addComponent(jTextField2, javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(jTextField10, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGap(33, 33, 33)
-                                        .addComponent(jLabel85)
-                                        .addGap(43, 43, 43)
-                                        .addComponent(jLabel10)
-                                        .addGap(47, 47, 47)
-                                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                .addGap(14, 14, 14))))
-                    .addGroup(resDEPanelLayout.createSequentialGroup()
-                        .addGap(651, 651, 651)
-                        .addComponent(jButton2)))
-                .addContainerGap(118, Short.MAX_VALUE))
-        );
-        resDEPanelLayout.setVerticalGroup(
-            resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(resDEPanelLayout.createSequentialGroup()
-                .addComponent(jButton2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel84)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jRadioContrast)
-                .addGap(8, 8, 8)
-                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel17)
-                    .addComponent(contrastFactorCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel18)
-                    .addComponent(combination1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel19)
-                    .addComponent(combination2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(42, 42, 42)
-                .addComponent(jSeparator3, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(filteringCombo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addGroup(analysisModePanelLayout.createSequentialGroup()
+                                        .addComponent(jLabel11)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(countThresh, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(analysisModePanelLayout.createSequentialGroup()
+                                        .addComponent(jLabel81)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(countThresh1, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+                    .addGap(59, 59, 59)
+                    .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(complexDesignPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(edgeRDesignPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+            .addContainerGap(569, Short.MAX_VALUE))
+    );
+    analysisModePanelLayout.setVerticalGroup(
+        analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(analysisModePanelLayout.createSequentialGroup()
+            .addContainerGap()
+            .addComponent(jLabel16)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(analysisModePanelLayout.createSequentialGroup()
+                    .addComponent(singleFactorRadio)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel34)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel36)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel38)
+                    .addGap(33, 33, 33)
+                    .addComponent(multiFactorRadio)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel40)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel41)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(filteringCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel83))
+                    .addGap(30, 30, 30)
+                    .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel11)
+                        .addComponent(countThresh, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(analysisModePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel81)
+                        .addComponent(countThresh1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addComponent(complexDesignPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(edgeRDesignPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+    );
+
+    downPanel.add(analysisModePanel);
+
+    resDEPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "DESeq2 Analysis Parameters:", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    resDEPanel.setOpaque(false);
+
+    jLabel10.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel10.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel10.setText("log2FoldChange greater than:");
+
+    contrastFactorCombo.setEnabled(false);
+    contrastFactorCombo.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            contrastFactorComboActionPerformed(evt);
+        }
+    });
+
+    combination1.setEnabled(false);
+
+    jLabel17.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel17.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel17.setText("Select Factor:");
+
+    combination2.setEnabled(false);
+
+    jLabel18.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel18.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel18.setText("Select Factor Level:");
+
+    reRunResults.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    reRunResults.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/next1.png")); // NOI18N
+    reRunResults.setText("Rerun DeSeq Results");
+    reRunResults.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            reRunResultsActionPerformed(evt);
+        }
+    });
+
+    jLabel19.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel19.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel19.setText("VS");
+
+    jRadioContrast.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jRadioContrast.setForeground(new java.awt.Color(255, 255, 255));
+    jRadioContrast.setText("By Contrast");
+    jRadioContrast.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jRadioContrastActionPerformed(evt);
+        }
+    });
+
+    mannualContrast.setToolTipText("Write your desired contrast and press Enter");
+    mannualContrast.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            mannualContrastActionPerformed(evt);
+        }
+    });
+
+    jRadioList.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jRadioList.setForeground(new java.awt.Color(255, 255, 255));
+    jRadioList.setSelected(true);
+    jRadioList.setText("By List");
+    jRadioList.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jRadioListActionPerformed(evt);
+        }
+    });
+
+    jLabel3.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel3.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel3.setText("Predefined DESeq2 Contrast Combinations:");
+
+    jLabel28.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel28.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel28.setText("Select from resultNames list:");
+
+    jLabel9.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel9.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel9.setText("padj  less than:");
+
+    jScrollPane9.setViewportView(deFactorList);
+
+    jTextField2.setText("0.05");
+
+    jTextField1.setText("2");
+
+    jLabel84.setFont(new java.awt.Font("Liberation Sans", 1, 18)); // NOI18N
+    jLabel84.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel84.setText("Search By:");
+
+    jLabel85.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel85.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel85.setText("AND");
+
+    jLabel24.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel24.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel24.setText("In case of any error in padj and logfoldchain you can rerun the analysis after changing values:");
+
+    jButton2.setText("View Graphs");
+    jButton2.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jButton2ActionPerformed(evt);
+        }
+    });
+
+    jTextField10.setText("0.1");
+
+    jLabel93.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel93.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel93.setText("alpha p value cutoff:");
+
+    jLabel95.setFont(new java.awt.Font("Liberation Sans", 3, 15)); // NOI18N
+    jLabel95.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel95.setText("If your desired contrast is not listed below, you can add it manually");
+
+    javax.swing.GroupLayout resDEPanelLayout = new javax.swing.GroupLayout(resDEPanel);
+    resDEPanel.setLayout(resDEPanelLayout);
+    resDEPanelLayout.setHorizontalGroup(
+        resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(resDEPanelLayout.createSequentialGroup()
+            .addGap(15, 15, 15)
+            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(resDEPanelLayout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel3)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel95)
-                            .addComponent(mannualContrast, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jScrollPane9, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(resDEPanelLayout.createSequentialGroup()
-                        .addGap(4, 4, 4)
-                        .addComponent(jRadioList)
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel28)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jSeparator4, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel93)
-                    .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(19, 19, 19)
-                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel10)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jLabel85))
-                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel9)
-                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(29, 29, 29)
-                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel24)
-                    .addComponent(reRunResults))
-                .addGap(50, 50, 50))
-        );
-
-        downPanel.add(resDEPanel);
-
-        resEDPanel.setBackground(new java.awt.Color(0, 0, 0));
-        resEDPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "edgeR Results", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        resEDPanel.setOpaque(false);
-
-        jLabel82.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel82.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel82.setText("Select test:");
-
-        jLabel86.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel86.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel86.setText("Contrast:");
-
-        contrastValue.setText("0,-1,1");
-        contrastValue.setToolTipText("Enter comma seprated values");
-
-        jTextField21.setText("2");
-
-        jLabel87.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel87.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel87.setText("log2FoldChange Threshold:");
-
-        edgeRTestCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select", "exactTest", "glmQLFit+glmQLFTest(coef)", "glmQLFit+glmQLFTest(contrast)", "glmFit+glmLRT(coef)", "glmFit+glmLRT(contrast)", "glmTreat" }));
-        edgeRTestCombo.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                edgeRTestComboItemStateChanged(evt);
-            }
-        });
-
-        jLabel88.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel88.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel88.setText("Select 1 or 2 coefficent(s): ");
-
-        edgeRTestList.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
-            public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
-                edgeRTestListValueChanged(evt);
-            }
-        });
-        jScrollPane10.setViewportView(edgeRTestList);
-
-        jButton25.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jButton25.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/bill2.png"))); // NOI18N
-        jButton25.setText("Genrate Results");
-        jButton25.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton25ActionPerformed(evt);
-            }
-        });
-
-        testInfoLabel.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
-        testInfoLabel.setForeground(new java.awt.Color(255, 255, 255));
-        testInfoLabel.setText(".");
-
-        selectInfoLabel.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        selectInfoLabel.setForeground(new java.awt.Color(255, 255, 255));
-        selectInfoLabel.setText("Select any coefficents");
-
-        jTextField22.setText("0.05");
-
-        jLabel94.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel94.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel94.setText("PValue Threshold:");
-
-        testInfoLabel1.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
-        testInfoLabel1.setForeground(new java.awt.Color(255, 255, 255));
-
-        testInfoLabel2.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
-        testInfoLabel2.setForeground(new java.awt.Color(255, 255, 255));
-
-        javax.swing.GroupLayout resEDPanelLayout = new javax.swing.GroupLayout(resEDPanel);
-        resEDPanel.setLayout(resEDPanelLayout);
-        resEDPanelLayout.setHorizontalGroup(
-            resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(testInfoLabel, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 939, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGroup(resEDPanelLayout.createSequentialGroup()
-                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(resEDPanelLayout.createSequentialGroup()
-                        .addGap(236, 236, 236)
-                        .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(testInfoLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 947, Short.MAX_VALUE)
-                            .addComponent(testInfoLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(resEDPanelLayout.createSequentialGroup()
-                        .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(resEDPanelLayout.createSequentialGroup()
-                                .addGap(115, 115, 115)
-                                .addComponent(jLabel82))
-                            .addGroup(resEDPanelLayout.createSequentialGroup()
-                                .addGap(14, 14, 14)
-                                .addComponent(jLabel88)))
-                        .addGap(33, 33, 33)
-                        .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jScrollPane10)
-                            .addComponent(edgeRTestCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(selectInfoLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 662, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(resEDPanelLayout.createSequentialGroup()
-                                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(jLabel94)
-                                    .addComponent(jLabel87)
-                                    .addComponent(jLabel86))
-                                .addGap(41, 41, 41)
-                                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jButton25)
-                                    .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                        .addComponent(contrastValue, javax.swing.GroupLayout.DEFAULT_SIZE, 275, Short.MAX_VALUE)
-                                        .addComponent(jTextField22)
-                                        .addComponent(jTextField21)))))))
-                .addContainerGap(361, Short.MAX_VALUE))
-            .addGroup(resEDPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jSeparator2))
-        );
-        resEDPanelLayout.setVerticalGroup(
-            resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(resEDPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel82)
-                    .addComponent(edgeRTestCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(selectInfoLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(testInfoLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(testInfoLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(testInfoLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(resEDPanelLayout.createSequentialGroup()
-                        .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, resEDPanelLayout.createSequentialGroup()
-                                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(resEDPanelLayout.createSequentialGroup()
-                                        .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                            .addComponent(jLabel86)
-                                            .addComponent(contrastValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGap(18, 18, 18)
-                                        .addComponent(jLabel94))
-                                    .addGroup(resEDPanelLayout.createSequentialGroup()
-                                        .addGap(36, 36, 36)
-                                        .addComponent(jTextField22, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                .addGap(12, 12, 12)
-                                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(jTextField21, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel87))
-                                .addGap(18, 18, 18)
-                                .addComponent(jButton25))
-                            .addComponent(jScrollPane10, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(25, 25, 25)
-                        .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel88))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        downPanel.add(resEDPanel);
-
-        geneEnrichmentPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Gene Enrichment Analysis", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
-        geneEnrichmentPanel.setOpaque(false);
-
-        jLabel13.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel13.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel13.setText("pvalueCutoff:");
-
-        jTextField6.setText("0.05");
-
-        jTextField7.setText("0.2");
-
-        jLabel14.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel14.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel14.setText("qvalueCutoff:");
-
-        jLabel15.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel15.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel15.setText("Annotation DB Organism:");
-
-        jTextField8.setText("org.Hs.eg.db");
-
-        jLabel23.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel23.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel23.setText("KEGG Organism:");
-
-        jTextField9.setText("hsa");
-
-        jLabel26.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel26.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel26.setText("From Type:");
-
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ENSEMBL", "SYMBOL", "ENTREZID", "UNIPROT" }));
-
-        jLabel12.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel12.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel12.setText("GO Classification (groupGO) Parameters:");
-
-        jLabel20.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel20.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel20.setText("Sub ontologies:");
-
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "MF", "BP", "CC" }));
-
-        jLabel29.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel29.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel29.setText("GO Overrepresentation (enrichGO) Parameters:");
-
-        jLabel30.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel30.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel30.setText("Sub ontologies:");
-
-        jComboBox4.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "MF", "BP", "CC" }));
-
-        jLabel31.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel31.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel31.setText("pAdjustMethod:");
-
-        jComboBox5.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
-        jComboBox5.setSelectedIndex(4);
-
-        jLabel33.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel33.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel33.setText("pAdjustMethod:");
-
-        jComboBox6.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
-        jComboBox6.setSelectedIndex(7);
-
-        jLabel43.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel43.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel43.setText("Gene Set Enrichment Analysis GO (gseGO) Parameters:");
-
-        jLabel45.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel45.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel45.setText("Sub ontologies:");
-
-        jComboBox7.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "MF", "BP", "CC" }));
-
-        jLabel56.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel56.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel56.setText("pvalueCutoff:");
-
-        jTextField12.setText("0.05");
-
-        jLabel57.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel57.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel57.setText("by:");
-
-        jComboBox8.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "fgsea", "DOSE" }));
-
-        jButton11.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jButton11.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/graph4.png"))); // NOI18N
-        jButton11.setText("RUN GSEA");
-        jButton11.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton11ActionPerformed(evt);
-            }
-        });
-
-        jLabel39.setFont(new java.awt.Font("Liberation Sans", 3, 15)); // NOI18N
-        jLabel39.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel39.setText("Supported Organisms");
-        jLabel39.setToolTipText("https://www.genome.jp/kegg/catalog/org_list.html");
-        jLabel39.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel39MouseClicked(evt);
-            }
-        });
-
-        jLabel58.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel58.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel58.setText("eps:");
-
-        jTextField11.setText("1e-10");
-
-        jLabel64.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel64.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel64.setText("pAdjustMethod:");
-
-        jComboBox9.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
-        jComboBox9.setSelectedIndex(4);
-
-        jLabel65.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel65.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel65.setText("KEGG pathway over-representation analysis:");
-
-        jLabel67.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel67.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel67.setText("pvalueCutoff:");
-
-        jTextField13.setText("0.05");
-
-        jComboBox10.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
-        jComboBox10.setSelectedIndex(4);
-
-        jLabel66.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel66.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel66.setText("KEGG pathway gene set enrichment analysis");
-
-        jLabel68.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel68.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel68.setText("pvalueCutoff:");
-
-        jTextField14.setText("0.05");
-
-        jLabel69.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel69.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel69.setText("pAdjustMethod:");
-
-        jLabel70.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel70.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel70.setText("KEGG module over-representation analysis:");
-
-        jLabel71.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel71.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel71.setText("pValueCutoff:");
-
-        jLabel72.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel72.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel72.setText("qValueCutoff:");
-
-        jTextField15.setText("1");
-
-        jTextField16.setText("1");
-
-        jTextField17.setText("1");
-
-        jLabel73.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel73.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel73.setText("KEGG module over-representation analysis:");
-
-        jLabel74.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel74.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel74.setText("pValueCutoff:");
-
-        jLabel75.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
-        jLabel75.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel75.setText("e.g  org.Mm.eg.db,  org.Hs.eg.db");
-
-        jLabel76.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
-        jLabel76.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel76.setIcon(new javax.swing.ImageIcon(System.getProperty("user.dir").concat("/images/updateProduct1.png"))); // NOI18N
-        jLabel76.setText("Restore Defaults...");
-        jLabel76.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel76MouseClicked(evt);
-            }
-        });
-
-        javax.swing.GroupLayout geneEnrichmentPanelLayout = new javax.swing.GroupLayout(geneEnrichmentPanel);
-        geneEnrichmentPanel.setLayout(geneEnrichmentPanelLayout);
-        geneEnrichmentPanelLayout.setHorizontalGroup(
-            geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGap(55, 55, 55)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                .addComponent(jLabel23)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(jLabel15)
-                                    .addComponent(jLabel26))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(jTextField8)
-                                    .addComponent(jComboBox2, 0, 145, Short.MAX_VALUE)))
-                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                .addComponent(jLabel20)
-                                .addGap(18, 18, 18)
-                                .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createSequentialGroup()
-                                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                                .addComponent(jLabel13)
-                                                .addComponent(jLabel14))
-                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED))
-                                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                            .addComponent(jLabel31)
-                                            .addGap(12, 12, 12)))
-                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                        .addComponent(jLabel30)
-                                        .addGap(12, 12, 12)))
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(jComboBox4, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(jComboBox5, 0, 145, Short.MAX_VALUE)
-                                    .addComponent(jTextField7)
-                                    .addComponent(jTextField6)))))
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel12)
-                            .addComponent(jLabel29)
-                            .addComponent(jLabel65)
-                            .addComponent(jLabel66)
-                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                .addGap(48, 48, 48)
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel64)
-                                    .addComponent(jLabel67)
-                                    .addComponent(jLabel68)
-                                    .addComponent(jLabel69))
-                                .addGap(12, 12, 12)
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(jComboBox9, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(jTextField13, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jComboBox10, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(jTextField14, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE))))))
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                .addGap(128, 128, 128)
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel70)
-                                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createSequentialGroup()
-                                                        .addComponent(jLabel56)
-                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED))
-                                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                                        .addComponent(jLabel33)
-                                                        .addGap(12, 12, 12)))
-                                                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                                    .addComponent(jLabel45)
-                                                    .addGap(12, 12, 12)))
-                                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                                .addComponent(jComboBox6, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(jComboBox7, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(jTextField12, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                                .addComponent(jLabel58)
-                                                .addComponent(jLabel57))
+                    .addComponent(jSeparator4, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 1060, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addComponent(jSeparator3, javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(resDEPanelLayout.createSequentialGroup()
+                            .addGap(16, 16, 16)
+                            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(resDEPanelLayout.createSequentialGroup()
+                                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addGroup(resDEPanelLayout.createSequentialGroup()
+                                            .addGap(67, 67, 67)
+                                            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                                .addComponent(jLabel18)
+                                                .addComponent(jLabel17)))
+                                        .addComponent(jLabel28)
+                                        .addGroup(resDEPanelLayout.createSequentialGroup()
+                                            .addGap(51, 51, 51)
+                                            .addComponent(jRadioList)))
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addGroup(resDEPanelLayout.createSequentialGroup()
+                                            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                                .addComponent(contrastFactorCombo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                .addComponent(combination1, javax.swing.GroupLayout.PREFERRED_SIZE, 294, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                            .addGap(18, 18, 18)
+                                            .addComponent(jLabel19)
                                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                                .addComponent(jComboBox8, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(jTextField11, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                        .addComponent(jLabel43)
-                                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                            .addComponent(jLabel71)
+                                            .addComponent(combination2, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addComponent(jScrollPane9, javax.swing.GroupLayout.PREFERRED_SIZE, 624, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(jLabel3)
+                                        .addGroup(resDEPanelLayout.createSequentialGroup()
+                                            .addComponent(jLabel95)
                                             .addGap(18, 18, 18)
-                                            .addComponent(jTextField15, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                            .addComponent(jLabel72)
-                                            .addGap(18, 18, 18)
-                                            .addComponent(jTextField16, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                            .addComponent(jLabel74)
-                                            .addGap(18, 18, 18)
-                                            .addComponent(jTextField17, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                    .addComponent(jLabel73)))
-                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                                .addGap(18, 18, 18)
-                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel75)
-                                    .addComponent(jLabel39))
-                                .addGap(65, 65, 65)
-                                .addComponent(jLabel76, javax.swing.GroupLayout.DEFAULT_SIZE, 772, Short.MAX_VALUE)))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGap(344, 344, 344)
-                        .addComponent(jButton11)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-        );
-        geneEnrichmentPanelLayout.setVerticalGroup(
-            geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGap(17, 17, 17)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel26)
-                            .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jButton11)))
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel15)
-                            .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel75))
-                        .addGap(15, 15, 15)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                            .addComponent(mannualContrast, javax.swing.GroupLayout.PREFERRED_SIZE, 227, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                .addGroup(resDEPanelLayout.createSequentialGroup()
+                                    .addGap(74, 74, 74)
+                                    .addComponent(jLabel24)
+                                    .addGap(18, 18, 18)
+                                    .addComponent(reRunResults))
+                                .addGroup(resDEPanelLayout.createSequentialGroup()
+                                    .addGap(50, 50, 50)
+                                    .addComponent(jRadioContrast))
+                                .addComponent(jLabel84)
+                                .addGroup(resDEPanelLayout.createSequentialGroup()
+                                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addComponent(jLabel9)
+                                        .addComponent(jLabel93))
+                                    .addGap(47, 47, 47)
+                                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                        .addComponent(jTextField2, javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(jTextField10, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGap(33, 33, 33)
+                                    .addComponent(jLabel85)
+                                    .addGap(43, 43, 43)
+                                    .addComponent(jLabel10)
+                                    .addGap(47, 47, 47)
+                                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGap(14, 14, 14))))
+                .addGroup(resDEPanelLayout.createSequentialGroup()
+                    .addGap(651, 651, 651)
+                    .addComponent(jButton2)))
+            .addContainerGap(716, Short.MAX_VALUE))
+    );
+    resDEPanelLayout.setVerticalGroup(
+        resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(resDEPanelLayout.createSequentialGroup()
+            .addComponent(jButton2)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(jLabel84)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(jRadioContrast)
+            .addGap(8, 8, 8)
+            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel17)
+                .addComponent(contrastFactorCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel18)
+                .addComponent(combination1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel19)
+                .addComponent(combination2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(42, 42, 42)
+            .addComponent(jSeparator3, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(resDEPanelLayout.createSequentialGroup()
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(jLabel3)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel95)
+                        .addComponent(mannualContrast, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addComponent(jScrollPane9, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(resDEPanelLayout.createSequentialGroup()
+                    .addGap(4, 4, 4)
+                    .addComponent(jRadioList)
+                    .addGap(18, 18, 18)
+                    .addComponent(jLabel28)))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jSeparator4, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel93)
+                .addComponent(jTextField10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(19, 19, 19)
+            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel10)
+                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel85))
+                .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel9)
+                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addGap(29, 29, 29)
+            .addGroup(resDEPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel24)
+                .addComponent(reRunResults))
+            .addGap(50, 50, 50))
+    );
+
+    downPanel.add(resDEPanel);
+
+    resEDPanel.setBackground(new java.awt.Color(0, 0, 0));
+    resEDPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "edgeR Results", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    resEDPanel.setOpaque(false);
+
+    jLabel82.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel82.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel82.setText("Select test:");
+
+    jLabel86.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel86.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel86.setText("Contrast:");
+
+    contrastValue.setText("0,-1,1");
+    contrastValue.setToolTipText("Enter comma seprated values");
+
+    jTextField21.setText("2");
+
+    jLabel87.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel87.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel87.setText("log2FoldChange Threshold:");
+
+    edgeRTestCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select", "exactTest", "glmQLFit+glmQLFTest(coef)", "glmQLFit+glmQLFTest(contrast)", "glmFit+glmLRT(coef)", "glmFit+glmLRT(contrast)", "glmTreat" }));
+    edgeRTestCombo.addItemListener(new java.awt.event.ItemListener() {
+        public void itemStateChanged(java.awt.event.ItemEvent evt) {
+            edgeRTestComboItemStateChanged(evt);
+        }
+    });
+
+    jLabel88.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel88.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel88.setText("Select 1 or 2 coefficent(s): ");
+
+    edgeRTestList.addListSelectionListener(new javax.swing.event.ListSelectionListener() {
+        public void valueChanged(javax.swing.event.ListSelectionEvent evt) {
+            edgeRTestListValueChanged(evt);
+        }
+    });
+    jScrollPane10.setViewportView(edgeRTestList);
+
+    jButton25.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jButton25.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/bill2.png")); // NOI18N
+    jButton25.setText("Genrate Results");
+    jButton25.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jButton25ActionPerformed(evt);
+        }
+    });
+
+    testInfoLabel.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
+    testInfoLabel.setForeground(new java.awt.Color(255, 255, 255));
+    testInfoLabel.setText(".");
+
+    selectInfoLabel.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    selectInfoLabel.setForeground(new java.awt.Color(255, 255, 255));
+    selectInfoLabel.setText("Select any coefficents");
+
+    jTextField22.setText("0.05");
+
+    jLabel94.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel94.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel94.setText("PValue Threshold:");
+
+    testInfoLabel1.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
+    testInfoLabel1.setForeground(new java.awt.Color(255, 255, 255));
+
+    testInfoLabel2.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
+    testInfoLabel2.setForeground(new java.awt.Color(255, 255, 255));
+
+    javax.swing.GroupLayout resEDPanelLayout = new javax.swing.GroupLayout(resEDPanel);
+    resEDPanel.setLayout(resEDPanelLayout);
+    resEDPanelLayout.setHorizontalGroup(
+        resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addComponent(testInfoLabel, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 939, javax.swing.GroupLayout.PREFERRED_SIZE)
+        .addGroup(resEDPanelLayout.createSequentialGroup()
+            .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(resEDPanelLayout.createSequentialGroup()
+                    .addGap(236, 236, 236)
+                    .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(testInfoLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 947, Short.MAX_VALUE)
+                        .addComponent(testInfoLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGroup(resEDPanelLayout.createSequentialGroup()
+                    .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(resEDPanelLayout.createSequentialGroup()
+                            .addGap(115, 115, 115)
+                            .addComponent(jLabel82))
+                        .addGroup(resEDPanelLayout.createSequentialGroup()
+                            .addGap(14, 14, 14)
+                            .addComponent(jLabel88)))
+                    .addGap(33, 33, 33)
+                    .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(jScrollPane10)
+                        .addComponent(edgeRTestCombo, javax.swing.GroupLayout.PREFERRED_SIZE, 259, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(selectInfoLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 662, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(resEDPanelLayout.createSequentialGroup()
+                            .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(jLabel94)
+                                .addComponent(jLabel87)
+                                .addComponent(jLabel86))
+                            .addGap(41, 41, 41)
+                            .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jButton25)
+                                .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(contrastValue, javax.swing.GroupLayout.DEFAULT_SIZE, 275, Short.MAX_VALUE)
+                                    .addComponent(jTextField22)
+                                    .addComponent(jTextField21)))))))
+            .addContainerGap(608, Short.MAX_VALUE))
+        .addGroup(resEDPanelLayout.createSequentialGroup()
+            .addContainerGap()
+            .addComponent(jSeparator2))
+    );
+    resEDPanelLayout.setVerticalGroup(
+        resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(resEDPanelLayout.createSequentialGroup()
+            .addContainerGap()
+            .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel82)
+                .addComponent(edgeRTestCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(selectInfoLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(testInfoLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(testInfoLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(testInfoLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(resEDPanelLayout.createSequentialGroup()
+                    .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, resEDPanelLayout.createSequentialGroup()
+                            .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(resEDPanelLayout.createSequentialGroup()
+                                    .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(jLabel86)
+                                        .addComponent(contrastValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGap(18, 18, 18)
+                                    .addComponent(jLabel94))
+                                .addGroup(resEDPanelLayout.createSequentialGroup()
+                                    .addGap(36, 36, 36)
+                                    .addComponent(jTextField22, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGap(12, 12, 12)
+                            .addGroup(resEDPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(jTextField21, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel87))
+                            .addGap(18, 18, 18)
+                            .addComponent(jButton25))
+                        .addComponent(jScrollPane10, javax.swing.GroupLayout.PREFERRED_SIZE, 147, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(25, 25, 25)
+                    .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jLabel88))
+            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+    );
+
+    downPanel.add(resEDPanel);
+
+    geneEnrichmentPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Gene Enrichment Analysis", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    geneEnrichmentPanel.setOpaque(false);
+
+    jLabel13.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel13.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel13.setText("pvalueCutoff:");
+
+    jTextField6.setText("0.05");
+
+    jTextField7.setText("0.2");
+
+    jLabel14.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel14.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel14.setText("qvalueCutoff:");
+
+    jLabel15.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel15.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel15.setText("Annotation DB Organism:");
+
+    jTextField8.setText("org.Hs.eg.db");
+
+    jLabel23.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel23.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel23.setText("KEGG Organism:");
+
+    jTextField9.setText("hsa");
+
+    jLabel26.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel26.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel26.setText("From Type:");
+
+    jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ENSEMBL", "SYMBOL", "ENTREZID", "UNIPROT" }));
+
+    jLabel12.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel12.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel12.setText("GO Classification (groupGO) Parameters:");
+
+    jLabel20.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel20.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel20.setText("Sub ontologies:");
+
+    jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "MF", "BP", "CC" }));
+
+    jLabel29.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel29.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel29.setText("GO Overrepresentation (enrichGO) Parameters:");
+
+    jLabel30.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel30.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel30.setText("Sub ontologies:");
+
+    jComboBox4.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "MF", "BP", "CC" }));
+
+    jLabel31.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel31.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel31.setText("pAdjustMethod:");
+
+    jComboBox5.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
+    jComboBox5.setSelectedIndex(4);
+
+    jLabel33.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel33.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel33.setText("pAdjustMethod:");
+
+    jComboBox6.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
+    jComboBox6.setSelectedIndex(4);
+
+    jLabel43.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel43.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel43.setText("Gene Set Enrichment Analysis GO (gseGO) Parameters:");
+
+    jLabel45.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel45.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel45.setText("Sub ontologies:");
+
+    jComboBox7.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ALL", "MF", "BP", "CC" }));
+
+    jLabel56.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel56.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel56.setText("pvalueCutoff:");
+
+    jTextField12.setText("0.05");
+
+    jLabel57.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel57.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel57.setText("by:");
+
+    jComboBox8.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "fgsea", "DOSE" }));
+
+    jButton11.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jButton11.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/graph4.png")); // NOI18N
+    jButton11.setText("RUN GSEA");
+    jButton11.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            jButton11ActionPerformed(evt);
+        }
+    });
+
+    jLabel39.setFont(new java.awt.Font("Liberation Sans", 3, 15)); // NOI18N
+    jLabel39.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel39.setText("Supported Organisms");
+    jLabel39.setToolTipText("https://www.genome.jp/kegg/catalog/org_list.html");
+    jLabel39.addMouseListener(new java.awt.event.MouseAdapter() {
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            jLabel39MouseClicked(evt);
+        }
+    });
+
+    jLabel58.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel58.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel58.setText("eps:");
+
+    jTextField11.setText("1e-10");
+
+    jLabel64.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel64.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel64.setText("pAdjustMethod:");
+
+    jComboBox9.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
+    jComboBox9.setSelectedIndex(4);
+
+    jLabel65.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel65.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel65.setText("KEGG pathway over-representation analysis:");
+
+    jLabel67.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel67.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel67.setText("pvalueCutoff:");
+
+    jTextField13.setText("0.05");
+
+    jComboBox10.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" }));
+    jComboBox10.setSelectedIndex(4);
+
+    jLabel66.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel66.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel66.setText("KEGG pathway gene set enrichment analysis");
+
+    jLabel68.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel68.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel68.setText("pvalueCutoff:");
+
+    jTextField14.setText("0.05");
+
+    jLabel69.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel69.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel69.setText("pAdjustMethod:");
+
+    jLabel70.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel70.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel70.setText("KEGG module over-representation analysis:");
+
+    jLabel71.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel71.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel71.setText("pValueCutoff:");
+
+    jLabel72.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel72.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel72.setText("qValueCutoff:");
+
+    jTextField15.setText("0.05");
+
+    jTextField16.setText("0.2");
+
+    jTextField17.setText("0.05");
+
+    jLabel73.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel73.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel73.setText("KEGG module over-representation analysis:");
+
+    jLabel74.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel74.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel74.setText("pValueCutoff:");
+
+    jLabel75.setFont(new java.awt.Font("Liberation Sans", 2, 15)); // NOI18N
+    jLabel75.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel75.setText("e.g  org.Mm.eg.db,  org.Hs.eg.db");
+
+    jLabel76.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel76.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel76.setIcon(new javax.swing.ImageIcon("/home/iffy/NetBeansProjects/NGSGradle/app/images/updateProduct1.png")); // NOI18N
+    jLabel76.setText("Restore Defaults...");
+    jLabel76.addMouseListener(new java.awt.event.MouseAdapter() {
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            jLabel76MouseClicked(evt);
+        }
+    });
+
+    javax.swing.GroupLayout geneEnrichmentPanelLayout = new javax.swing.GroupLayout(geneEnrichmentPanel);
+    geneEnrichmentPanel.setLayout(geneEnrichmentPanelLayout);
+    geneEnrichmentPanelLayout.setHorizontalGroup(
+        geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGap(55, 55, 55)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
                             .addComponent(jLabel23)
-                            .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel39))
-                        .addGap(35, 35, 35)
-                        .addComponent(jLabel12)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addComponent(jLabel15)
+                                .addComponent(jLabel26))
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jTextField8)
+                                .addComponent(jComboBox2, 0, 145, Short.MAX_VALUE)))
+                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
                             .addComponent(jLabel20)
-                            .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGap(15, 15, 15)
-                        .addComponent(jLabel76)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                            .addGap(18, 18, 18)
+                            .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createSequentialGroup()
+                                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addComponent(jLabel13)
+                                            .addComponent(jLabel14))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED))
+                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                        .addComponent(jLabel31)
+                                        .addGap(12, 12, 12)))
+                                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                    .addComponent(jLabel30)
+                                    .addGap(12, 12, 12)))
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jComboBox4, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jComboBox5, 0, 145, Short.MAX_VALUE)
+                                .addComponent(jTextField7)
+                                .addComponent(jTextField6)))))
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addContainerGap()
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jLabel12)
                         .addComponent(jLabel29)
-                        .addGap(18, 18, 18)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel30)
-                            .addComponent(jComboBox4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel31)
-                            .addComponent(jComboBox5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel13)
-                            .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel14)
-                            .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addComponent(jLabel43)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel45)
-                            .addComponent(jComboBox7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel33)
-                            .addComponent(jComboBox6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel56)
-                            .addComponent(jTextField12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel57)
-                            .addComponent(jComboBox8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel58)
-                            .addComponent(jTextField11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addGap(12, 12, 12)
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel65)
-                    .addComponent(jLabel70))
-                .addGap(18, 18, Short.MAX_VALUE)
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel64)
-                            .addComponent(jComboBox9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel67)
-                            .addComponent(jTextField13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jTextField15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel71))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel72))))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel66)
-                    .addComponent(jLabel73))
-                .addGap(18, 18, 18)
-                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel69)
-                            .addComponent(jComboBox10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel68)
-                            .addComponent(jTextField14, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jLabel65)
+                        .addComponent(jLabel66)
+                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                            .addGap(48, 48, 48)
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel64)
+                                .addComponent(jLabel67)
+                                .addComponent(jLabel68)
+                                .addComponent(jLabel69))
+                            .addGap(12, 12, 12)
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jComboBox9, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jTextField13, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jComboBox10, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jTextField14, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                            .addGap(128, 128, 128)
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel70)
+                                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, geneEnrichmentPanelLayout.createSequentialGroup()
+                                                    .addComponent(jLabel56)
+                                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED))
+                                                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                                    .addComponent(jLabel33)
+                                                    .addGap(12, 12, 12)))
+                                            .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                                .addComponent(jLabel45)
+                                                .addGap(12, 12, 12)))
+                                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                            .addComponent(jComboBox6, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                            .addComponent(jComboBox7, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                            .addComponent(jTextField12, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addComponent(jLabel58)
+                                            .addComponent(jLabel57))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                        .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                            .addComponent(jComboBox8, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                            .addComponent(jTextField11, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                    .addComponent(jLabel43)
+                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                        .addComponent(jLabel71)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(jTextField15, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                        .addComponent(jLabel72)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(jTextField16, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                                        .addComponent(jLabel74)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(jTextField17, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(jLabel73)))
+                        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                            .addGap(18, 18, 18)
+                            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel75)
+                                .addComponent(jLabel39))
+                            .addGap(65, 65, 65)
+                            .addComponent(jLabel76, javax.swing.GroupLayout.DEFAULT_SIZE, 1090, Short.MAX_VALUE)))
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGap(344, 344, 344)
+                    .addComponent(jButton11)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+    );
+    geneEnrichmentPanelLayout.setVerticalGroup(
+        geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGap(17, 17, 17)
                     .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jTextField17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jLabel74)))
-                .addGap(33, 33, 33))
-        );
+                        .addComponent(jLabel26)
+                        .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addContainerGap()
+                    .addComponent(jButton11)))
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel15)
+                        .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel75))
+                    .addGap(15, 15, 15)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel23)
+                        .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel39))
+                    .addGap(35, 35, 35)
+                    .addComponent(jLabel12)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel20)
+                        .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGap(15, 15, 15)
+                    .addComponent(jLabel76)))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel29)
+                    .addGap(18, 18, 18)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel30)
+                        .addComponent(jComboBox4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel31)
+                        .addComponent(jComboBox5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel13)
+                        .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel14)
+                        .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel43)
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel45)
+                        .addComponent(jComboBox7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel33)
+                        .addComponent(jComboBox6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel56)
+                        .addComponent(jTextField12, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel57)
+                        .addComponent(jComboBox8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel58)
+                        .addComponent(jTextField11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+            .addGap(12, 12, 12)
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel65)
+                .addComponent(jLabel70))
+            .addGap(18, 18, Short.MAX_VALUE)
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGap(6, 6, 6)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel64)
+                        .addComponent(jComboBox9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel67)
+                        .addComponent(jTextField13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jTextField15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel71))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jTextField16, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel72))))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel66)
+                .addComponent(jLabel73))
+            .addGap(18, 18, 18)
+            .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(geneEnrichmentPanelLayout.createSequentialGroup()
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel69)
+                        .addComponent(jComboBox10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                    .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel68)
+                        .addComponent(jTextField14, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(geneEnrichmentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jTextField17, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel74)))
+            .addGap(33, 33, 33))
+    );
 
-        downPanel.add(geneEnrichmentPanel);
+    downPanel.add(geneEnrichmentPanel);
 
-        MainPanel.add(downPanel);
+    downStreamPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Downstream Predictive Analysis", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Liberation Sans", 1, 15), new java.awt.Color(255, 255, 255))); // NOI18N
+    downStreamPanel.setOpaque(false);
 
-        jScrollPane2.setViewportView(MainPanel);
+    jLabel96.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    jLabel96.setForeground(new java.awt.Color(255, 255, 255));
+    jLabel96.setText("Select analyses to execute:");
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 1610, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 1502, Short.MAX_VALUE)
-        );
+    chkA1.setForeground(new java.awt.Color(255, 255, 255));
+    chkA1.setText("Supervised Sample Classifier (SVM, RF, XGB)");
 
-        pack();
+    chkA2.setForeground(new java.awt.Color(255, 255, 255));
+    chkA2.setText("Immune & Stromal Deconvolution");
+
+    chkA3.setForeground(new java.awt.Color(255, 255, 255));
+    chkA3.setText("Per-Sample Pathway Activity (GSVA/ssGSEA)");
+
+    chkA4.setForeground(new java.awt.Color(255, 255, 255));
+    chkA4.setText("In-Silico Drug Response Prediction");
+
+    chkA5.setForeground(new java.awt.Color(255, 255, 255));
+    chkA5.setText("Foundation-Model Embeddings");
+    chkA5.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            chkA5ActionPerformed(evt);
+        }
+    });
+
+    chkA6.setForeground(new java.awt.Color(255, 255, 255));
+    chkA6.setText("Prognosis & Survival Analysis");
+
+    runDownBtn.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
+    runDownBtn.setText("Run Downstream Analysis Only");
+    runDownBtn.addActionListener(new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            runDownBtnActionPerformed(evt);
+        }
+    });
+
+    groupComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+    chkA7.setForeground(new java.awt.Color(255, 255, 255));
+    chkA7.setText("Co-Expression Module Analysis (WGCNA)");
+
+    chkA8.setForeground(new java.awt.Color(255, 255, 255));
+    chkA8.setText("Transcription-Factor Activity Inference");
+
+    chkA9.setForeground(new java.awt.Color(255, 255, 255));
+    chkA9.setText("Composition-Aware / Cell-Type-Specific DE");
+
+    javax.swing.GroupLayout downStreamPanelLayout = new javax.swing.GroupLayout(downStreamPanel);
+    downStreamPanel.setLayout(downStreamPanelLayout);
+    downStreamPanelLayout.setHorizontalGroup(
+        downStreamPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(downStreamPanelLayout.createSequentialGroup()
+            .addGap(40, 40, 40)
+            .addGroup(downStreamPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(downStreamPanelLayout.createSequentialGroup()
+                    .addComponent(chkA1)
+                    .addGap(18, 18, 18)
+                    .addComponent(groupComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 298, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(downStreamPanelLayout.createSequentialGroup()
+                    .addComponent(jLabel96)
+                    .addGap(308, 308, 308)
+                    .addComponent(runDownBtn))
+                .addComponent(chkA2)
+                .addComponent(chkA3)
+                .addComponent(chkA4)
+                .addComponent(chkA5)
+                .addComponent(chkA6)
+                .addComponent(chkA7)
+                .addComponent(chkA8)
+                .addComponent(chkA9))
+            .addContainerGap(1002, Short.MAX_VALUE))
+    );
+    downStreamPanelLayout.setVerticalGroup(
+        downStreamPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addGroup(downStreamPanelLayout.createSequentialGroup()
+            .addContainerGap()
+            .addGroup(downStreamPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(jLabel96)
+                .addComponent(runDownBtn))
+            .addGap(23, 23, 23)
+            .addGroup(downStreamPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(chkA1)
+                .addComponent(groupComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(chkA2)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(chkA3)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(chkA4)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+            .addComponent(chkA5)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(chkA6)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(chkA7)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(chkA8)
+            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+            .addComponent(chkA9)
+            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+    );
+
+    downPanel.add(downStreamPanel);
+
+    MainPanel.add(downPanel);
+
+    jScrollPane2.setViewportView(MainPanel);
+
+    javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+    getContentPane().setLayout(layout);
+    layout.setHorizontalGroup(
+        layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 1610, Short.MAX_VALUE)
+    );
+    layout.setVerticalGroup(
+        layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 1502, Short.MAX_VALUE)
+    );
+
+    pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void helpLabelMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_helpLabelMouseClicked
@@ -6962,7 +7254,6 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
                 System.out.println("Selected Key in RunPipeline: " + selectedKey);
 
                 runSTAR();
-
             } else {
                 jScrollPane2.getViewport().setViewPosition(new Point(0, 0));
 
@@ -6973,8 +7264,8 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
     private void singleFactorRadioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_singleFactorRadioActionPerformed
         complexDesignPanel.setVisible(false);
-        
-         // 1. Reset combo box back to default option (Index 0)
+
+        // 1. Reset combo box back to default option (Index 0)
         edgeRTestCombo.setSelectedIndex(0);
 
         // 2. Clear edgeRTestList and update it based on newly selected radio button
@@ -6984,8 +7275,8 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
     private void multiFactorRadioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_multiFactorRadioActionPerformed
         complexDesignPanel.setVisible(true);
-        
-         // 1. Reset combo box back to default option (Index 0)
+
+        // 1. Reset combo box back to default option (Index 0)
         edgeRTestCombo.setSelectedIndex(0);
 
         // 2. Clear edgeRTestList and update it based on newly selected radio button
@@ -7118,12 +7409,22 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
         } else if (edgeRTestCombo.getSelectedIndex() == 3) {
             // Regular expression for a comma-separated list of number
-            String pattern = "^[-]?\\\\d+(\\\\.\\\\d+)?(,[-]?\\\\d+(\\\\.\\\\d+)?)*$";
-            if (contrastValue.getText().isEmpty()) {
-                warningLabel.setText("**ERROR: Fill all fields");
+            //String pattern = "^[-]?\\\\d+(\\\\.\\\\d+)?(,[-]?\\\\d+(\\\\.\\\\d+)?)*$";
+            String rawContrast = contrastValue.getText().trim();
+
+// 1. Check if it's a numeric vector: e.g., "1, -1, 0, 0"
+            String numericVectorPattern = "^[-]?\\d+(\\.\\d+)?(,\\s*[-]?\\d+(\\.\\d+)?)*$";
+
+// 2. Check if it's a symbolic R formula: e.g., "Tumor - Normal" or "(groupA + groupB)/2"
+            String formulaPattern = "^[a-zA-Z0-9_\\.\\s\\+\\-\\*/()]+$";
+            if (rawContrast.isEmpty()) {
+                warningLabel.setText("**ERROR: Please enter a contrast value.");
                 rcodeError = true;
-            } else if (!(contrastValue.getText().trim().matches(pattern))) {
-                warningLabel.setText("**ERROR: Contrast pattern isn't correct  ");
+            }
+            //if (!(contrastValue.getText().trim().matches(pattern))) {
+            //  warningLabel.setText("**ERROR: Contrast pattern isn't correct  ");
+            if (!rawContrast.matches(numericVectorPattern) && !rawContrast.matches(formulaPattern)) {
+                warningLabel.setText("**ERROR: Contrast must be a numeric vector (e.g., 1,-1,0) or a valid expression (e.g., A-B)");
                 rcodeError = true;
             }
 
@@ -7133,66 +7434,11 @@ listModelreadPair2.addElement("\"/media/nigab/sda1/Iffat/CL_fastq/SRR21164510_2.
 
         }
 
-//        runEdgeResults(System.getProperty("user.dir").concat("/bin/edgeRResults.R"), output_Dir.getText(), System.getProperty("user.dir").concat("/R_Libraries"));
+
     }//GEN-LAST:event_jButton25ActionPerformed
 
     private void edgeRTestComboItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_edgeRTestComboItemStateChanged
-//
-//        edgeRTestList.setEnabled(true);
-//        contrastValue.setEnabled(false);
-//
-//        if (edgeRTestCombo.getSelectedIndex() == 0) {
-//            testInfoLabel.setText("");
-//            testInfoLabel1.setText("");
-//            testInfoLabel2.setText("");
-//            selectInfoLabel.setText("Select any test type");
-//
-//            edgeRTestList.setEnabled(false);
-//        } else if (edgeRTestCombo.getSelectedIndex() == 1) {//exactTest
-//            selectInfoLabel.setText("Must select two coefficents & set PValue, LogFC");
-//
-//            testInfoLabel.setText("Simple Two-Group Comparison");
-//            testInfoLabel1.setText("");
-//            testInfoLabel2.setText("");
-//        } else if (edgeRTestCombo.getSelectedIndex() == 2) {//glmQLFTest (coef)
-//
-//            selectInfoLabel.setText("Select either one or two coefficents.");
-//
-//            testInfoLabel.setText("Quasi-Likelihood F-Test for Complex Design with coefficents");
-//            testInfoLabel1.setText("Tests whether 1+ coefficients are significantly different from 0.");
-//            testInfoLabel2.setText("Use this only if your design includes an intercept (e.g., ~group). Not recommended for groups comparison");
-//
-//        } else if (edgeRTestCombo.getSelectedIndex() == 3) {//glmQLFTest (contrast)
-//
-//            selectInfoLabel.setText("Set contrast vector using +1 (include), -1 (subtract), 0 (ignore) for each group column.");
-//            testInfoLabel.setText("Quasi-Likelihood F-Test for Complex Design with contrast");
-//            testInfoLabel1.setText("");
-//            testInfoLabel2.setText("");
-//            contrastValue.setEnabled(true);
-//
-//        } else if (edgeRTestCombo.getSelectedIndex() == 4) {//glmLRT(coef)
-//
-//            testInfoLabel.setText("Likelihood Ratio Test for Complex Design with coefficents");
-//            testInfoLabel1.setText("");
-//            testInfoLabel2.setText("");
-//            selectInfoLabel.setText("Select either one or two coefficents");
-//
-//            testInfoLabel1.setText("Tests whether 1+ model coefficients are significantly different from 0");
-//
-//        } else if (edgeRTestCombo.getSelectedIndex() == 5) {//glmLRT(contrast)
-//            testInfoLabel.setText("Likelihood Ratio Test for Complex Design with contrast");
-//            testInfoLabel1.setText("");
-//            testInfoLabel2.setText("");
-//            selectInfoLabel.setText("Set contrast vector using +1 (include), -1 (subtract), 0 (ignore) for each group column.");
-//            contrastValue.setEnabled(true);
-//
-//        } else if (edgeRTestCombo.getSelectedIndex() == 6) {//glmTreat
-//            testInfoLabel.setText("Minimum Fold-Change Testing");
-//            testInfoLabel1.setText("");
-//            testInfoLabel2.setText("");
-//            selectInfoLabel.setText("Must select one coefficent & set LogFC");
-//        }
-if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
+        if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
             int index = edgeRTestCombo.getSelectedIndex();
 
             if (index == 0) {
@@ -7487,58 +7733,57 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
         model1.clear();
 
         TableModel model = sampleTable.getModel();
-        
+
         int colCount = model.getColumnCount();
-    int rowCount = model.getRowCount();
-    // Preserve insertion order and eliminate duplicates
+        int rowCount = model.getRowCount();
+        // Preserve insertion order and eliminate duplicates
         Set<String> uniqueCombinations = new LinkedHashSet<>();
-        
+
         if (colCount <= 1) {
-        return; // Guard clause: Only SampleName column exists
-    }
+            return; // Guard clause: Only SampleName column exists
+        }
         // 1. Always collect individual levels for every factor column (Columns 1 to N)
-    for (int col = 1; col < colCount; col++) {
-        for (int row = 0; row < rowCount; row++) {
-            Object cellObj = model.getValueAt(row, col);
-            if (cellObj != null) {
-                String val = cellObj.toString().toLowerCase().trim();
-                if (!val.isEmpty()) {
-                    uniqueCombinations.add(val);
-                }
-            }
-        }
-    }
-    // 2. If table has 2 or more metadata columns, ALSO generate the dotted interaction tuples
-    if (colCount > 2) {
-        for (int row = 0; row < rowCount; row++) {
-            StringBuilder combinedGroup = new StringBuilder();
-            boolean validRow = true;
-
-            for (int col = 1; col < colCount; col++) {
+        for (int col = 1; col < colCount; col++) {
+            for (int row = 0; row < rowCount; row++) {
                 Object cellObj = model.getValueAt(row, col);
-                String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
-                
-                if (val.isEmpty()) {
-                    validRow = false;
-                    break;
+                if (cellObj != null) {
+                    String val = cellObj.toString().toLowerCase().trim();
+                    if (!val.isEmpty()) {
+                        uniqueCombinations.add(val);
+                    }
                 }
-
-                combinedGroup.append(val);
-                if (col < colCount - 1) {
-                    combinedGroup.append(".");
-                }
-            }
-
-            if (validRow && combinedGroup.length() > 0) {
-                uniqueCombinations.add(combinedGroup.toString());
             }
         }
-    }
-    // Populate model1 (edgeRTestList) with all possible valid group targets
-    for (String groupName : uniqueCombinations) {
-        model1.addElement(groupName);
-    }
+        // 2. If table has 2 or more metadata columns, ALSO generate the dotted interaction tuples
+        if (colCount > 2) {
+            for (int row = 0; row < rowCount; row++) {
+                StringBuilder combinedGroup = new StringBuilder();
+                boolean validRow = true;
 
+                for (int col = 1; col < colCount; col++) {
+                    Object cellObj = model.getValueAt(row, col);
+                    String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
+
+                    if (val.isEmpty()) {
+                        validRow = false;
+                        break;
+                    }
+
+                    combinedGroup.append(val);
+                    if (col < colCount - 1) {
+                        combinedGroup.append(".");
+                    }
+                }
+
+                if (validRow && combinedGroup.length() > 0) {
+                    uniqueCombinations.add(combinedGroup.toString());
+                }
+            }
+        }
+        // Populate model1 (edgeRTestList) with all possible valid group targets
+        for (String groupName : uniqueCombinations) {
+            model1.addElement(groupName);
+        }
 
     }
 
@@ -7572,16 +7817,44 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
         }
 
     }//GEN-LAST:event_edgeRTestListValueChanged
+// Helper method to sanitize strings similarly to R's make.names()
 
+    private String makeRName(String name) {
+        if (name == null || name.isEmpty()) {
+            return "";
+        }
+        // Replace non-alphanumeric characters (except underscores) with dots
+        String clean = name.replaceAll("[^a-zA-Z0-9_]", ".");
+        // If it starts with a digit or dot followed by digit, prepend 'X'
+        if (clean.matches("^[0-9.].*")) {
+            clean = "X" + clean;
+        }
+        return clean;
+    }
+
+    private void updateGroupComboBoxColumns() {
+        // Clear existing items in the ComboBox
+        groupComboBox.removeAllItems();
+        // Add a default placeholder message as the first option
+        groupComboBox.addItem("-- Select Group Column --");
+
+        // Check if model exists and has columns beyond the first column (SampleName)
+        if (sampleTableModel != null && sampleTableModel.getColumnCount() > 1) {
+            // Start loop from index 1 to skip the first column (SampleName)
+            for (int i = 1; i < sampleTableModel.getColumnCount(); i++) {
+                String colName = sampleTableModel.getColumnName(i);
+                groupComboBox.addItem(colName);
+            }
+
+        }
+    }
     private void tableLockBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tableLockBtnActionPerformed
         if (tableLockBtn.isSelected()) {
-
+            saveTableToTSV(output_Dir.getText() + "sample_groups.tsv");
             if (sampleTable.getModel().getColumnCount() >= 2 && !hasEmptyCells(sampleTable)) {
                 tableLockBtn.setText("Unlock Table");
                 addColumnButton.setEnabled(false);
                 deleteColumnButton.setEnabled(false);
-                //Saving table
-                saveTableToTSV(output_Dir.getText() + "sample_groups.tsv");
 
                 tableFlag = false;//Make table uneditable
                 sampleTable.repaint();
@@ -7590,7 +7863,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
                 // Retrieve column names from the JTable
                 TableColumnModel columnModel = sampleTable.getColumnModel();
                 List<String> columnNames = new ArrayList<>();
-                // Start from 1 to skip SampleName
+                // Start from 1 to skip SampleName       
                 for (int i = 1; i < columnModel.getColumnCount(); i++) {
                     columnNames.add(columnModel.getColumn(i).getHeaderValue().toString());
                 }
@@ -7601,10 +7874,12 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
                     generateCombinations(columnNames, new ArrayList<>(), 0, r, interactionListModel);
                 }
 
+//---------------------------------------------------------------
 //Update Factor ComboBox   accordingly
                 contrastFactorCombo.removeAllItems();
                 for (int i = 1; i < sampleTable.getColumnCount(); i++) { // Skip first column
                     contrastFactorCombo.addItem(sampleTable.getColumnName(i));
+
                 }
 
 //Check if table has two columns or more: If two use Single Factor else use Multiple
@@ -7612,16 +7887,19 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
                 int columnCount = sampleTable.getColumnCount();
                 // Retrieve column names in 'factors'
                 List<String> factors = new ArrayList<>();
+
                 for (int i = 1; i < columnCount; i++) {  // Skip the first column
                     String columnName = sampleTable.getColumnName(i);
                     factors.add(columnName);
                 }
+
                 deFactorListModel.clear();
 
-                // Retrieve unique values (levels) for each factor
+                // Retrieve unique values (levels) for each 'factor'
                 Map<String, Set<String>> factorLevels = new HashMap<>();
                 for (String columnName : factors) {
-                    Set<String> levels = new HashSet<>();
+                    //Set<String> levels = new HashSet<>();
+                    Set<String> levels = new LinkedHashSet<>();
                     int columnIndex = sampleTable.getColumnModel().getColumnIndex(columnName);
                     for (int row = 0; row < sampleTable.getRowCount(); row++) {
                         levels.add(sampleTable.getValueAt(row, columnIndex).toString().toLowerCase());
@@ -7631,20 +7909,30 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
 
                 //Start adding intercepts
                 deFactorListModel.addElement("Intercept");
-
-                // 2. Generate main effect combinations
+                // 2. Generate main effect combinations (Updated with makeRName and full pairwise support)
                 for (Map.Entry<String, Set<String>> entry : factorLevels.entrySet()) {
-                    List<String> levels = new ArrayList<>(entry.getValue());
+                    String factorName = makeRName(entry.getKey());
+                    List<String> rawLevels = new ArrayList<>(entry.getValue());
+
+                    // Sanitize levels
+                    List<String> levels = new ArrayList<>();
+                    for (String l : rawLevels) {
+                        levels.add(makeRName(l));
+                    }
+
                     if (levels.size() > 1) {
-                        String base = levels.get(0);
-                        for (int i = 1; i < levels.size(); i++) {
-
-                            deFactorListModel.addElement(entry.getKey() + "_" + levels.get(i) + "_vs_" + base);
+                        // Generate all pairwise non-self comparisons (Level_i vs Level_j)
+                        for (int i = 0; i < levels.size(); i++) {
+                            for (int j = 0; j < levels.size(); j++) {
+                                if (i != j) {
+                                    deFactorListModel.addElement(factorName + "_" + levels.get(i) + "_vs_" + levels.get(j));
+                                }
+                            }
                         }
-
                     }
                 }
 
+//End new
                 // 3. Generate interaction terms
                 List<String> factorsT = new ArrayList<>(factorLevels.keySet());
                 if (factorsT.size() > 1) {
@@ -7655,7 +7943,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
                 predictColumnNames();
 
                 ////
-                DefaultListModel<String> model1 = (DefaultListModel<String>) edgeRTestList.getModel();
+            DefaultListModel<String> model1 = (DefaultListModel<String>) edgeRTestList.getModel();
                 StringBuilder defaultContrast = new StringBuilder();
 
                 for (int i = 0; i < model1.size(); i++) {
@@ -7668,7 +7956,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
 
 // Set the generated string into your contrast text field
                 contrastValue.setText(defaultContrast.toString());
-
+                updateGroupComboBoxColumns();
 //2.3- ALIGNMENT
                 starPanel.setVisible(true);
 //2.4- EXPRESSION ANALYSIS
@@ -7720,73 +8008,72 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
     }//GEN-LAST:event_tableLockBtnActionPerformed
 
     public void updateTestListForSelection() {
-    model1.clear();
+        model1.clear();
 
-    TableModel model = sampleTable.getModel();
-    int colCount = model.getColumnCount();
-    int rowCount = model.getRowCount();
+        TableModel model = sampleTable.getModel();
+        int colCount = model.getColumnCount();
+        int rowCount = model.getRowCount();
 
-    if (colCount <= 1) {
-        return; // Guard clause
-    }
+        if (colCount <= 1) {
+            return; // Guard clause
+        }
 
-    Set<String> targetGroups = new LinkedHashSet<>();
+        Set<String> targetGroups = new LinkedHashSet<>();
 
-    if (singleFactorRadio.isSelected()) {
-        // Mode 1: Single Factor — Collect individual levels from Column 1 only
-        for (int row = 0; row < rowCount; row++) {
-            Object cellObj = model.getValueAt(row, 1);
-            if (cellObj != null) {
-                String val = cellObj.toString().toLowerCase().trim();
-                if (!val.isEmpty()) {
-                    targetGroups.add(val);
+        if (singleFactorRadio.isSelected()) {
+            // Mode 1: Single Factor — Collect individual levels from Column 1 only
+            for (int row = 0; row < rowCount; row++) {
+                Object cellObj = model.getValueAt(row, 1);
+                if (cellObj != null) {
+                    String val = cellObj.toString().toLowerCase().trim();
+                    if (!val.isEmpty()) {
+                        targetGroups.add(val);
+                    }
+                }
+            }
+        } else {
+            // Mode 2: Multi Factor — Generate concatenated dotted tuples across all factor columns
+            for (int row = 0; row < rowCount; row++) {
+                StringBuilder groupKey = new StringBuilder();
+                boolean validRow = true;
+
+                for (int col = 1; col < colCount; col++) {
+                    Object cellObj = model.getValueAt(row, col);
+                    String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
+
+                    if (val.isEmpty()) {
+                        validRow = false;
+                        break;
+                    }
+
+                    groupKey.append(val);
+                    if (col < colCount - 1) {
+                        groupKey.append(".");
+                    }
+                }
+
+                if (validRow && groupKey.length() > 0) {
+                    targetGroups.add(groupKey.toString());
                 }
             }
         }
-    } else {
-        // Mode 2: Multi Factor — Generate concatenated dotted tuples across all factor columns
-        for (int row = 0; row < rowCount; row++) {
-            StringBuilder groupKey = new StringBuilder();
-            boolean validRow = true;
 
-            for (int col = 1; col < colCount; col++) {
-                Object cellObj = model.getValueAt(row, col);
-                String val = (cellObj != null) ? cellObj.toString().toLowerCase().trim() : "";
+        // Populate edgeRTestList model
+        for (String group : targetGroups) {
+            model1.addElement(group);
+        }
 
-                if (val.isEmpty()) {
-                    validRow = false;
-                    break;
-                }
-
-                groupKey.append(val);
-                if (col < colCount - 1) {
-                    groupKey.append(".");
-                }
-            }
-
-            if (validRow && groupKey.length() > 0) {
-                targetGroups.add(groupKey.toString());
+        // Refresh contrastValue default string if applicable
+        StringBuilder defaultContrast = new StringBuilder();
+        for (int i = 0; i < model1.size(); i++) {
+            defaultContrast.append(model1.getElementAt(i)).append(":0");
+            if (i < model1.size() - 1) {
+                defaultContrast.append(",");
             }
         }
+        contrastValue.setText(defaultContrast.toString());
     }
 
-    // Populate edgeRTestList model
-    for (String group : targetGroups) {
-        model1.addElement(group);
-    }
-
-    // Refresh contrastValue default string if applicable
-    StringBuilder defaultContrast = new StringBuilder();
-    for (int i = 0; i < model1.size(); i++) {
-        defaultContrast.append(model1.getElementAt(i)).append(":0");
-        if (i < model1.size() - 1) {
-            defaultContrast.append(",");
-        }
-    }
-    contrastValue.setText(defaultContrast.toString());
-}
-    
-    
     public void generateCombinations(List<String> columnNames, List<String> current, int index, int size, DefaultListModel<String> listModel) {
         if (current.size() == size) {
             // Join selected column names with ":" to create an interaction term
@@ -7834,15 +8121,16 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
                     String delimiter = isCSV ? "," : "\t";
                     br = new BufferedReader(new FileReader(file));
 
+                    //Reset Table
                     // Reset sampleTableModel: keep only the first column (SampleName)
                     while (sampleTableModel.getColumnCount() > 1) {
                         sampleTableModel.setColumnCount(sampleTableModel.getColumnCount() - 1);
                     }
                     // Read and validate header
-                    String[] headers = br.readLine().split(delimiter);
+                    String[] headers = br.readLine().toUpperCase().split(delimiter);
 
                     // Validate "SampleName" as the first column
-                    if (!headers[0].trim().equalsIgnoreCase("SampleName")) {
+                    if (!headers[0].equalsIgnoreCase("SAMPLENAME")) {
                         JOptionPane.showMessageDialog(null, "The file must have 'SampleName' as the first column.", "Invalid File", JOptionPane.ERROR_MESSAGE);
                         return;
                     }
@@ -7856,7 +8144,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
                         String tableSampleName = cleanName(sampleTableModel.getValueAt(i, 0).toString());
                         sampleNameToRowIndex.put(tableSampleName, i);
                     }
-
+//Reading data from file
                     String line;
                     while ((line = br.readLine()) != null) {
                         String[] values = line.split(delimiter, -1); // -1 to preserve empty trailing columns
@@ -7867,7 +8155,15 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
 
                             // Update the table row with the corresponding file data
                             for (int col = 1; col < values.length; col++) {
-                                sampleTableModel.setValueAt(values[col], rowIndex, col);
+                                // 1. Get value, handle nulls, and trim
+                                String cellValue = (values[col] != null ? values[col].trim() : "");
+
+                                // 2. Replace spaces with dots (matching your requirement)
+                                cellValue = cellValue.replaceAll("\\s+", ".");
+
+                                // 3. Set into table (converted to lowercase as you originally had)
+                                sampleTableModel.setValueAt(cellValue.toLowerCase(), rowIndex, col);
+                                //     sampleTableModel.setValueAt(values[col].toLowerCase(), rowIndex, col);
                             }
                         }
                     }
@@ -7875,19 +8171,20 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
 
                 } //if
                 catch (FileNotFoundException ex) {
-                    Logger.getLogger(RNASeqPipeLineInternalFrame.class.getName()).log(Level.SEVERE, null, ex);
+                    Logger.getLogger(DEGenesAnalysis_Changed.class.getName()).log(Level.SEVERE, null, ex);
                 } catch (IOException ex) {
-                    Logger.getLogger(RNASeqPipeLineInternalFrame.class.getName()).log(Level.SEVERE, null, ex);
+                    Logger.getLogger(DEGenesAnalysis_Changed.class.getName()).log(Level.SEVERE, null, ex);
                 } finally {
                     try {
                         br.close();
                     } catch (IOException ex) {
-                        Logger.getLogger(RNASeqPipeLineInternalFrame.class.getName()).log(Level.SEVERE, null, ex);
+                        Logger.getLogger(DEGenesAnalysis_Changed.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
 
             }
         }//end-if
+
 
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -7981,7 +8278,14 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
 
     private void back2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_back2ActionPerformed
         downPanel.setVisible(false);
-        QualityControlPanel.setVisible(true);
+        if (noneRadio.isSelected()) {
+            inputPanel.setVisible(true);
+            nextBtn.setText("Next");
+        } else {
+            QualityControlPanel.setVisible(true);
+        }
+
+
     }//GEN-LAST:event_back2ActionPerformed
 
     private void filteringComboItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_filteringComboItemStateChanged
@@ -8016,6 +8320,74 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
         mannualContrast.setText("");
         warningLabel.setText("");
     }//GEN-LAST:event_mannualContrastActionPerformed
+
+    private void chkA5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkA5ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_chkA5ActionPerformed
+
+    private void runDownBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_runDownBtnActionPerformed
+// Inside your button action listener:
+        String workDir = output_Dir.getText(); // Or your project root directory path
+        String rLibPath = System.getProperty("user.dir").concat("/R_Libraries");
+        String binPath = System.getProperty("user.dir").concat("/bin/");
+        // Determine which results subfolder to use based on the selected radio button
+        String resultsSubDir = "";
+        if (deseqRadio.isSelected()) {
+            resultsSubDir = "DeSeqResults";
+        } else if (edgeRadio.isSelected()) {
+            resultsSubDir = "EdgeRResults";
+        } else if (bothRadio.isSelected()) {
+            // If "both" is selected, decide whether you want to default to one 
+            // or iterate through both. For a single run queue, DeSeqResults is a safe default:
+            resultsSubDir = "DeSeqResults";
+        }
+
+        // Build the queue of R scripts based on selected checkboxes
+        List<String> scriptQueue = new ArrayList<>();
+        if (chkA1.isSelected()) {
+            if (groupComboBox.getSelectedIndex() <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Please select a valid grouping column for the A1 Supervised Classifier.",
+                        "Selection Required",
+                        javax.swing.JOptionPane.WARNING_MESSAGE);
+                groupComboBox.requestFocus();
+                return; // Stops execution if no valid column is chosen
+            }
+            scriptQueue.add(binPath + "A1_supervised_classifier.R");
+        }
+        if (chkA2.isSelected()) {
+            scriptQueue.add(binPath + "A2_immune_deconvolution.R");
+        }
+        if (chkA3.isSelected()) {
+            scriptQueue.add(binPath + "A3_pathway_activity.R");
+        }
+        if (chkA4.isSelected()) {
+            scriptQueue.add(binPath + "A4_drug_response.R");
+        }
+        if (chkA5.isSelected()) {
+            scriptQueue.add(binPath + "A5_embeddings.R");
+        }
+        if (chkA6.isSelected()) {
+            scriptQueue.add(binPath + "A6_survival.R");
+        }
+        if (chkA7.isSelected()) {
+            scriptQueue.add(binPath + "A7-Coexpression.R");
+        }
+        if (chkA8.isSelected()) {
+            scriptQueue.add(binPath + "A8-Transcription-factor.R");
+        }
+        if (chkA9.isSelected()) {
+            scriptQueue.add(binPath + "A9-Composition-aware.R");
+        }
+        if (scriptQueue.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select at least one analysis checkbox.");
+            return;
+        }
+
+        // Pass the queue to run sequential analysis
+        runDownstreamAnalysisQueue(scriptQueue, workDir, rLibPath, binPath, resultsSubDir);
+
+    }//GEN-LAST:event_runDownBtnActionPerformed
     // Add new columns from file headers if they don't already exist
 
     private void addNewColumns(String[] headers) {
@@ -8068,6 +8440,15 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
     private javax.swing.ButtonGroup buttonGroup3;
     private javax.swing.ButtonGroup buttonGroup4;
     private javax.swing.ButtonGroup buttonGroup5;
+    private javax.swing.JCheckBox chkA1;
+    private javax.swing.JCheckBox chkA2;
+    private javax.swing.JCheckBox chkA3;
+    private javax.swing.JCheckBox chkA4;
+    private javax.swing.JCheckBox chkA5;
+    private javax.swing.JCheckBox chkA6;
+    private javax.swing.JCheckBox chkA7;
+    private javax.swing.JCheckBox chkA8;
+    private javax.swing.JCheckBox chkA9;
     private javax.swing.JComboBox<String> combination1;
     private javax.swing.JComboBox<String> combination2;
     private javax.swing.JRadioButton combinedRadio;
@@ -8082,6 +8463,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
     private javax.swing.JButton deleteColumnButton;
     private javax.swing.JRadioButton deseqRadio;
     private javax.swing.JPanel downPanel;
+    private javax.swing.JPanel downStreamPanel;
     private javax.swing.JRadioButton eachRadio;
     private javax.swing.JPanel edgeRDesignPanel;
     private javax.swing.JComboBox<String> edgeRTestCombo;
@@ -8104,6 +8486,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
     private javax.swing.JPanel geneEnrichmentPanel;
     private javax.swing.JTextField genomeDir;
     private javax.swing.JButton genomeDirBtn2;
+    private javax.swing.JComboBox<String> groupComboBox;
     private javax.swing.JTextField headcrop;
     private javax.swing.JCheckBox headcropC;
     private javax.swing.JLabel helpLabel;
@@ -8230,6 +8613,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
     private javax.swing.JLabel jLabel93;
     private javax.swing.JLabel jLabel94;
     private javax.swing.JLabel jLabel95;
+    private javax.swing.JLabel jLabel96;
     private javax.swing.JLabel jLabel97;
     private javax.swing.JLabel jLabel98;
     private javax.swing.JLabel jLabel99;
@@ -8298,6 +8682,7 @@ if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
     private javax.swing.JList<String> refGenomeList;
     private javax.swing.JPanel resDEPanel;
     private javax.swing.JPanel resEDPanel;
+    private javax.swing.JButton runDownBtn;
     private javax.swing.JTextField runMode2;
     private javax.swing.JComboBox<String> runModeCombo;
     private javax.swing.JPanel sampleDataPanel;

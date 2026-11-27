@@ -1,3 +1,4 @@
+
 myargs = commandArgs(trailingOnly=TRUE)
 # myargs[1] -> Base Working Directory Path
 # myargs[2] -> R Custom Library Path
@@ -15,9 +16,9 @@ myargs = commandArgs(trailingOnly=TRUE)
 # myargs[4]="1.5"       #logfc
 # myargs[5]="exactTest"  #type
 # myargs[6]="NO"    #DesignMode
-# myargs[7]="male"     #Value1
+# myargs[7]="male"     #Value1 In case of glmQL contrast
 # myargs[8]="female"    #value2
-# myargs[9]="0,-1,1"   #contrast
+
 
 setwd(myargs[1])#set current working directory
 dir.create(file.path(myargs[1], "EdgeRResults"))
@@ -44,7 +45,7 @@ logFC =as.numeric(myargs[4])
 type = myargs[5]#"exactTest", "QLTest", "likelihoodTest"
 designMode = myargs[6]
 value1= myargs[7]#
-value2= myargs[8]#
+value2= if (length(myargs) >= 8) myargs[8] else ""   # CHANGED: robust if the 8th argument is missing
 
 ################################################################################
 coef_names <- colnames(design)
@@ -66,314 +67,246 @@ print(sprintf("Starting to run %s analysis",type))
 setwd(file.path(myargs[1], "EdgeRResults"))
 
 
+# -----------------------------------------------------------------------------
+# CHANGED (1)(2): helper functions
+# -----------------------------------------------------------------------------
+get_coef_idx <- function(nm) {
+  idx <- which(colnames(design) == nm)
+  if (length(idx) != 1) {
+    stop(sprintf("Coefficient '%s' was not found in the design matrix.\nAvailable coefficients: %s",
+                 nm, paste(colnames(design), collapse = ", ")), call. = FALSE)
+  }
+  idx
+}
+
+parse_contrast <- function(input_str, design) {
+  input_str  <- trimws(input_str)
+  design_cols <- colnames(design)
+  if (!nzchar(input_str)) stop("The contrast is empty.", call. = FALSE)
+
+  if (grepl("^[-]?[0-9]+(\\.[0-9]+)?(\\s*,\\s*[-]?[0-9]+(\\.[0-9]+)?)*$", input_str)) {
+    # (c) numeric vector in design-column order
+    cat("\nDetected numeric vector contrast format.\n")
+    contrast <- as.numeric(trimws(unlist(strsplit(input_str, ","))))
+    if (length(contrast) != length(design_cols)) {
+      stop(sprintf("Contrast vector length (%d) does not match the number of model coefficients (%d).\nDesign columns: %s",
+                   length(contrast), length(design_cols), paste(design_cols, collapse = ", ")), call. = FALSE)
+    }
+    names(contrast) <- design_cols
+
+  } else if (grepl(":", input_str, fixed = TRUE)) {
+    # (b) name:weight pairs
+    cat("\nDetected named key-value contrast format.\n")
+    kv  <- strsplit(trimws(unlist(strsplit(input_str, ","))), ":", fixed = TRUE)
+    nm  <- trimws(vapply(kv, function(x) x[1], character(1)))
+    val <- suppressWarnings(as.numeric(trimws(vapply(kv, function(x) if (length(x) > 1) x[2] else NA_character_, character(1)))))
+    if (any(is.na(val))) stop("Every entry of a name:weight contrast needs a numeric weight.", call. = FALSE)
+    bad <- setdiff(nm, design_cols)
+    if (length(bad) > 0) {
+      stop(sprintf("Unknown name(s) in contrast: %s\nDesign columns: %s",
+                   paste(bad, collapse = ", "), paste(design_cols, collapse = ", ")), call. = FALSE)
+    }
+    contrast <- numeric(length(design_cols)); names(contrast) <- design_cols
+    contrast[nm] <- val
+
+  } else {
+    # (a) symbolic formula for limma::makeContrasts
+    cat(sprintf("\nDetected symbolic contrast formula: '%s'\n", input_str))
+    contr_matrix <- tryCatch(
+      makeContrasts(contrasts = input_str, levels = design),
+      error = function(e) stop(sprintf("Could not parse contrast formula '%s': %s\nDesign columns: %s",
+                                       input_str, conditionMessage(e), paste(design_cols, collapse = ", ")), call. = FALSE))
+    contrast <- as.vector(contr_matrix[, 1]); names(contrast) <- design_cols
+  }
+
+  if (all(contrast == 0)) stop("The contrast contains only zeros - nothing would be tested.", call. = FALSE)
+  if (abs(sum(contrast)) > 1e-8) {
+    warning("Contrast weights do not sum to 0: this tests a weighted mean, not a difference between groups.")
+  }
+  cat("\nContrast vector used by edgeR (weights are used exactly as typed):\n")
+  print(contrast)
+  contrast
+}
+
+# -----------------------------------------------------------------------------
 if(type == "exactTest"){
- 
+
   # 1. Check available group levels in DGEList object 'y'
   actual_levels <- levels(y$samples$group)
   print(actual_levels)
-  # 3. Validate that both levels exist before calling exactTest
+  # Validate that both levels exist before calling exactTest
   if(!all(c(value1, value2) %in% actual_levels)) {
     stop(sprintf(
       "\n[ERROR in exactTest]: Provided pair levels ('%s', '%s') do not match 'y$samples$group' levels.\nAvailable levels in 'y$samples$group': %s\n",
       value1, value2, paste(actual_levels, collapse = ", ")
     ), call. = FALSE)
   }
- 
+
   #Classical approach to make pairwise comparison between groups
-  #Will find DE gene expressed in value2 vs value1
+  #Will find DE gene expressed in value2 vs value1  (value1 = reference/baseline, logFC = value2 - value1)
   cat("\nRunning exactTest(",value1,value2,") to find genes DE in ",value2," vs ",value1," ...")
   dgeTest <- exactTest(y,pair = c(value1,value2)) #Names
-  
-fileName <- paste0("exactTest_", value2, "_vs_", value1, ".csv")
-plotFile <- paste0("MAPlot_exactTest_", value2, "_vs_", value1, ".png")
-gseaFile <- paste0("gsea_geneList_exactTest_", value2, "_vs_", value1, ".RDS")
+
+  fileName <- paste0("exactTest_", value2, "_vs_", value1, ".csv")
+  plotFile <- paste0("MAPlot_exactTest_", value2, "_vs_", value1, ".png")
+  gseaFile <- paste0("gsea_geneList_exactTest_", value2, "_vs_", value1, ".RDS")
+
 }else if(type =="glmQLFit+glmQLFTest(coef)"){
-  #coef
-cat("\n Running glmQLFit+glmQLFTest(coef)...\n ")
+  cat("\n Running glmQLFit+glmQLFTest(coef)...\n ")
   cat("\nRunning glmQLFit with robust=TRUE...\n")
   fit <- glmQLFit(y, design, robust=TRUE)
   print("Displaying fit coefficients after running glmQLFit:")
   print(head(fit$coefficients))
   cat("Generating QL Dispersion Plot: PlotQLDisp(edgeR)1.png\n")
-  
+
   CairoPNG(file ="PlotQLDisp(edgeR)1.png", width = 9000, height = 6000, res = 600)
-  par(mar = c(5, 5, 4, 2)) 
+  par(mar = c(5, 5, 4, 2))
   plotQLDisp(fit)
   invisible(dev.off())
-  
+
   cat("\nDesign: ",coef_names)
-      if(value2 == ""){
-  
-        value1=which(colnames(design) == paste0( myargs[7]))
-      cat("\nRunning glmQLFTest on coef", value1, "(", coef_names[value1], ") ...\n")
-      
-    dgeTest <- glmQLFTest(fit, coef=value1)
-    comp_name <- coef_names[value1]
-    cat("This will test the null hypothesis that the **coefficient for this group is equal to 0**.\n")
-    cat("In other words, it checks whether the group '", colnames(design)[value1], "' shows significantly non-zero expression relative to a baseline.\n")
-    cat("Use this only if your design includes an intercept (e.g., ~group), and this coefficient represents a log-fold change.\n")
-    
-    
-    }else{
-    
-      value1=which(colnames(design) == paste0( myargs[7]))
-      value2=which(colnames(design) == paste0(myargs[8]))
-      
-      cat("\nRunning glmQLFTest on coefs", value1, "to", value2, "(", paste(coef_names[value1:value2], collapse = ", "), ") ...\n")
-    
-    dgeTest <- glmQLFTest(fit, coef=value1:value2)
-    comp_name <- paste0(coef_names[value2], "_vs_", coef_names[value1])
-    
-    cat("This will perform a **joint test** to determine whether **any** of these coefficients are significantly different from 0.\n")
-    cat("This is known as an **omnibus test** (or global test).\n")
-    cat("In simple terms, it answers: 'Is there a significant effect in at least one of these groups?'\n")
-    cat("NOTE: This does *not* tell you which specific group is significant or the direction of the effect.\n")
-    cat("        It does *not* compare these groups to each other.\n")
-    cat("        If you want to compare two specific groups (e.g., tb vs control), use a contrast vector instead.\n")
-    
+  # CHANGED (3): test exactly the selected coefficient(s)
+  coef_idx <- get_coef_idx(value1)
+  if (value2 != "") coef_idx <- c(coef_idx, get_coef_idx(value2))
+  if ("Intercept" %in% coef_names[coef_idx]) stop("The 'Intercept' coefficient is not a group comparison - choose another coefficient.", call. = FALSE)
+
+  cat("\nRunning glmQLFTest on coef", coef_idx, "(", paste(coef_names[coef_idx], collapse = ", "), ") ...\n")
+  dgeTest <- glmQLFTest(fit, coef = coef_idx)
+  if (length(coef_idx) == 1) {
+    comp_name <- coef_names[coef_idx]
+    cat("This tests the null hypothesis that the coefficient is equal to 0\n")
+    cat("(with a '~group' design: this group vs. the reference group = first level).\n")
+  } else {
+    comp_name <- paste0(coef_names[coef_idx[2]], "_vs_", coef_names[coef_idx[1]])   # (file name kept as before)
+    cat("This performs a JOINT (omnibus) test: is at least one of these coefficients different from 0?\n")
+    cat("It does not compare the two groups with each other and gives no single direction;\n")
+    cat("for ranking/filtering the logFC with the largest absolute value is used.\n")
   }
-  
+
   fileName <- paste0("glmQLFTest_", comp_name, ".csv")
   plotFile <- paste0("glmQLFTest_", comp_name,  ".png")
   gseaFile <- paste0("gsea_geneList_QLFcoef_", comp_name, ".RDS")
-    #fileName<-"glmQLFTest_coef.csv"
-  #  write.table(res_df,"glmQLFTest_coef.csv", row.names = FALSE,col.names = TRUE, sep = "\t")
-}else if(type =="glmQLFit+glmQLFTest(contrast)"){ 
-  #with contrast
+
+}else if(type =="glmQLFit+glmQLFTest(contrast)"){
+
   cat("\n Running glmQLFit+glmQLFTest(contrast)...\n ")
-    cat("\nRunning glmQLFit with robust=TRUE...\n")
+  cat("\nRunning glmQLFit with robust=TRUE...\n")
   fit <- glmQLFit(y, design, robust=TRUE)
   cat("Model coefficients:\n")
   print(head(fit$coefficients))
-  
+
   cat("Generating QL Dispersion Plot: PlotQLDisp(edgeR)2.png\n")
   CairoPNG(file ="PlotQLDisp(edgeR)2.png", width=9000, height=6000, res=600)
-  par(mar = c(5, 5, 4, 2)) 
+  par(mar = c(5, 5, 4, 2))
   plotQLDisp(fit)
   invisible(dev.off())
-  
-#################
-  # Step 1: Split into key:value pairs
-  split_parts <- strsplit(unlist(strsplit(value1, ",")), ":")
-  
-  # Step 2: Create named vector
-  contrast_named <- sapply(split_parts, function(x) as.numeric(trimws(x[2])))
-  names(contrast_named) <- sapply(split_parts, function(x) trimws(x[1]))
-  
-  # Step 3: Match order to design matrix columns
-  design_cols <- colnames(design)
-  contrast <- numeric(length(design_cols))
-  names(contrast) <- design_cols
-  
-  for (k in seq_along(contrast_named)) {
-    in_name <- names(contrast_named)[k]
-    val <- contrast_named[k]
-    
-    # Exact match or match with group prefix
-    idx <- which(design_cols == in_name | design_cols == paste0("group", in_name))
-    if (length(idx) > 0) {
-      contrast[idx[1]] <- val
-    }
-  }
-  
-  # Fill in values from user input
-  #matching <- intersect(names(contrast_named), names(contrast))
-  #contrast[matching] <- contrast_named[matching]
-  # Step 4: Normalize weights so positive sum = 1 and negative sum = -1 (e.g., -0.5, -0.5, 0.5, 0.5)
-  pos_idx <- contrast > 0
-  neg_idx <- contrast < 0
-  if (sum(pos_idx) > 0) contrast[pos_idx] <- contrast[pos_idx] / sum(contrast[pos_idx])
-  if (sum(neg_idx) > 0) contrast[neg_idx] <- contrast[neg_idx] / abs(sum(contrast[neg_idx]))
-  
-  # Validate contrast mathematical validity
-  if (all(contrast == 0)) {
-    stop("[CRITICAL ERROR]: Contrast vector contains all zeros. None of the provided group names matched the design matrix columns!")
-  }
-  if (abs(sum(contrast)) > 1e-5) {
-    warning("[WARNING]: Contrast weights do not sum to 0. Make sure you are testing a group comparison rather than absolute expression.")
-  }
-  
-  # Print and test
-  cat("\nFinal Normalized Contrast Vector used for edgeR:\n")
-  print(contrast)
-  
-  
-  #########
-   
-  # Validate contrast length
-  if (length(contrast) != ncol(design)) {
-    stop(sprintf(
-      "Contrast vector length (%d) does not match number of model coefficients (%d).\nDesign matrix columns: %s",
-      length(contrast), ncol(design), paste(colnames(design), collapse = ", ")
-    ))
-  }
+
+  # CHANGED (1)(2): single parser, no hidden re-scaling, unknown names are an error
+  contrast <- parse_contrast(value1, design)
+
   cat("Running glmQLFTest with contrast...\n")
-    dgeTest <- glmQLFTest(fit, contrast = contrast)
-    
-    cat("This method tests a **user-defined linear combination** of the model coefficients.\n")
-    cat("The contrast vector defines the exact comparison to make between groups in the design matrix.\n")
-    cat("Each value in the contrast vector corresponds to one coefficient (column) in the design matrix:\n")
-    cat(" - A value of +1 or -1 means the group is included in the comparison.\n")
-    cat(" - A value of 0 means the group is ignored.\n")
-    cat(" - The test compares the weighted difference between groups defined by this vector.\n")
-    cat(sprintf("Design matrix columns (%d): %s\n", ncol(design), paste(colnames(design), collapse = ", ")))
-    cat(sprintf("Contrast vector used (%d):   %s\n", length(contrast), paste(contrast, collapse = ", ")))
-    cat("   Contrast testing is most commonly used with designs like `~0 + group` (no intercept).\n")
-    cat("   In that case, each group has its own column in the design matrix, making group-to-group comparisons straightforward.\n")
-    cat("   If your design is `~group` (with intercept), be cautious — you may need to adjust contrast interpretation accordingly.\n")
+  dgeTest <- glmQLFTest(fit, contrast = contrast)
+
+  cat("This tests a user-defined linear combination of the model coefficients.\n")
+  cat(sprintf("Design matrix columns (%d): %s\n", ncol(design), paste(colnames(design), collapse = ", ")))
+  cat(sprintf("Contrast vector used (%d):   %s\n", length(contrast), paste(contrast, collapse = ", ")))
+  cat("Contrast testing is most natural with '~0 + group' designs (each group has its own column).\n")
+  cat("With '~group' (intercept) designs the reference group is the column called 'Intercept'.\n")
 
   fileName<-"glmQLFTest_contrast.csv"
   plotFile <- "glmQLFTest_contrast.png"
   gseaFile <- "gsea_geneList_QLFcontrast.RDS"
 
 }else if(type =="glmFit+glmLRT(coef)"){
-  cat("\n Running glmQLFit+glmFit+glmLRT(coef)...\n ")
-  cat("\nRunning glmQLFit with robust=TRUE...\n")
-  
-  fit <- glmFit(y, design, robust=TRUE)
+  cat("\n Running glmFit+glmLRT(coef)...\n ")
+
+  fit <- glmFit(y, design)    # CHANGED (5): glmFit has no 'robust' argument (that belongs to glmQLFit)
   cat("Model coefficients:\n")
   print(head(fit$coefficients))
   cat("\nDesign: ",coef_names)
-  if(value2 == ""){
-    value1=which(colnames(design) == paste0(myargs[7]))
-    cat("\nRunning glmLRT with coef =", value1, "(", coef_names[value1], ")\n")
-    dgeTest <- glmLRT(fit, coef = value1)
-    comp_name <- coef_names[value1]
-    cat(sprintf("This will test whether the expression in group '%s' is significantly different from 0 (baseline).\n", coef_names[value1]))
-    cat("Note: This is not a group-to-group comparison. It simply checks whether this coefficient (group mean) is statistically non-zero.\n")
-    
-  
-}else{
-  value1=which(colnames(design) == paste0(myargs[7]))
-  value2=which(colnames(design) == paste0(myargs[8]))
-  cat("\nRunning glmLRT with coef range =", value1, "to", value2, "\n")
-  dgeTest <- glmLRT(fit, coef = value1:value2)
-  comp_name <- paste0(coef_names[value2], "_vs_", coef_names[value1])
-  
-  cat(sprintf("This will jointly test whether any of the coefficients from group '%s' to '%s' are significantly different from 0.\n", coef_names[value1], coef_names[value2]))
-  cat("This is a combined (omnibus) test: it checks if any of the selected groups have non-zero expression, not comparing them directly to each other.\n")
-  cat("If you want to compare two specific groups (e.g., groupA vs groupB), consider using a contrast vector instead.\n")
-}
-  
+
+  # CHANGED (3): test exactly the selected coefficient(s)
+  coef_idx <- get_coef_idx(value1)
+  if (value2 != "") coef_idx <- c(coef_idx, get_coef_idx(value2))
+  if ("Intercept" %in% coef_names[coef_idx]) stop("The 'Intercept' coefficient is not a group comparison - choose another coefficient.", call. = FALSE)
+
+  cat("\nRunning glmLRT with coef =", coef_idx, "(", paste(coef_names[coef_idx], collapse = ", "), ")\n")
+  dgeTest <- glmLRT(fit, coef = coef_idx)
+  if (length(coef_idx) == 1) {
+    comp_name <- coef_names[coef_idx]
+    cat("Tests whether this coefficient is different from 0 (with '~group': this group vs. the reference group).\n")
+  } else {
+    comp_name <- paste0(coef_names[coef_idx[2]], "_vs_", coef_names[coef_idx[1]])   # (file name kept as before)
+    cat("Joint (omnibus) test: is at least one of the selected coefficients different from 0?\n")
+    cat("It does not compare the groups with each other; use a contrast for that.\n")
+  }
+
   fileName <- paste0("glmLRT_", comp_name, ".csv")
   plotFile <- paste0("glmLRT_", comp_name, ".png")
   gseaFile <- paste0("gsea_geneList_LRTcoef_", comp_name, ".RDS")
-  
+
 }else if(type =="glmFit+glmLRT(contrast)"){
   cat("\nRunning glmFit for design matrix...\n")
   fit <- glmFit(y, design)
   cat("Model coefficients:\n")
   print(head(fit$coefficients))
-  coef_names <- colnames(design)
 
-  # Convert the comma-separated string into a numeric vector
-  # Step 1: Split into key:value pairs
-  split_parts <- strsplit(unlist(strsplit(value1, ",")), ":")
-  
-  # Step 2: Create named vector
-  contrast_named <- sapply(split_parts, function(x) as.numeric(trimws(x[2])))
-  names(contrast_named) <- sapply(split_parts, function(x) trimws(x[1]))
-  
-  # Step 3: Match order to design matrix columns
-  design_cols <- colnames(design)
-  contrast <- numeric(length(design_cols))
-  names(contrast) <- design_cols
-  
-  for (k in seq_along(contrast_named)) {
-    in_name <- names(contrast_named)[k]
-    val <- contrast_named[k]
-    
-    idx <- which(design_cols == in_name | design_cols == paste0("group", in_name))
-    if (length(idx) > 0) {
-      contrast[idx[1]] <- val
-    }
-  }
-  
-  pos_idx <- contrast > 0
-  neg_idx <- contrast < 0
-  if (sum(pos_idx) > 0) contrast[pos_idx] <- contrast[pos_idx] / sum(contrast[pos_idx])
-  if (sum(neg_idx) > 0) contrast[neg_idx] <- contrast[neg_idx] / abs(sum(contrast[neg_idx]))
-  
-  if (all(contrast == 0)) {
-    stop("[CRITICAL ERROR]: Contrast vector contains all zeros. None of the provided group names matched the design matrix columns!")
-  }
-  
-  # Fill in values from user input
-  #matching <- intersect(names(contrast_named), names(contrast))
-  #contrast[matching] <- contrast_named[matching]
-  
-  # Print and test
-  cat("\nFinal Normalized Contrast Vector used for edgeR:\n")
-  print(contrast)
-  
-  
-  # Validate contrast length
-  if (length(contrast) != ncol(design)) {
-    stop(sprintf(
-      "Contrast vector length (%d) does not match number of model coefficients (%d).\nDesign matrix columns: %s",
-      length(contrast), ncol(design), paste(colnames(design), collapse = ", ")
-    ))
-  }
+  # CHANGED (1): same parser as the QL contrast (the old LRT branch only understood name:weight pairs)
+  contrast <- parse_contrast(value1, design)
+
   cat("Running glmLRT with contrast...\n")
-  dgeTest <- glmLRT(fit, contrast = contrast)  
-  cat("This method uses a likelihood ratio test (LRT) to compare nested models.\n")
-  cat("The contrast vector defines a linear combination of coefficients (groups) to test.\n")
-  cat(" - Each number in the contrast corresponds to a column in the design matrix.\n")
-  cat(" - A +1 or -1 indicates inclusion in the contrast; 0 means ignore that group.\n")
-  cat(" - The contrast tests whether the **weighted difference** in log-expression between these groups is significantly different from 0.\n")
+  dgeTest <- glmLRT(fit, contrast = contrast)
+  cat("Likelihood ratio test of a user-defined linear combination of the coefficients.\n")
   cat(sprintf("Design matrix columns (%d): %s\n", ncol(design), paste(colnames(design), collapse = ", ")))
   cat(sprintf("Contrast vector (%d):       %s\n", length(contrast), paste(contrast, collapse = ", ")))
-  
 
   fileName <- "glmLRT_contrast.csv"
   plotFile <- "glmLRT_contrast.png"
   gseaFile <- "gsea_geneList_LRTcontrast.RDS"
-  
+
 }else if(type =="glmTreat"){
   cat("\n Running glmTreat...\n ")
-  
+
   cat("\nRunning glmQLFit with robust=TRUE...\n")
   fit <- glmQLFit(y, design, robust=TRUE)
   cat("Model coefficients:\n")
-  print(fit$coefficients)
-  
+  print(head(fit$coefficients))
+
   if (designMode == "NO") {
-  #  value1=myargs[7]  #values must be string
-   # value2=myargs[8]
-    
-    # Design without intercept, use contrast
+    # CHANGED (4): a no-intercept design needs two groups: value1 = reference, value2 = compared group
+    if (value1 == "" || value2 == "") {
+      stop("glmTreat with a no-intercept design needs TWO groups (reference and compared group).", call. = FALSE)
+    }
+    if (!all(c(value1, value2) %in% colnames(design))) {
+      stop(sprintf("Group(s) not found in design. Available: %s", paste(colnames(design), collapse = ", ")), call. = FALSE)
+    }
     cat(sprintf("\nUsing contrast mode with design '~0 + group': Testing %s vs %s (lfc > %.2f)", value2, value1, logFC))
     contrast_str <- paste0(value2, " - ", value1)
     contrast <- makeContrasts(contrasts = contrast_str, levels = design)
     dgeTest <- glmTreat(fit, contrast = contrast, lfc = logFC)
     comp_name    <- paste0(value2, "_vs_", value1)
   }else{
-   
+
     # Design with intercept (~group), use coef
     cat(sprintf("\nUsing coefficient mode with design '~group': Testing coef for %s vs baseline (lfc > %.2f)", value1, logFC))
-    # Determine coefficient index
-    coef_idx <- which(colnames(design) == value1)
-    if (length(coef_idx) == 0) {
-      stop(sprintf("ERROR: Coefficient for group %s not found in design matrix.", value1))
-    }
-    
+    coef_idx <- get_coef_idx(value1)
+    if (colnames(design)[coef_idx] == "Intercept") stop("The 'Intercept' coefficient is not a group comparison.", call. = FALSE)
+
     dgeTest <- glmTreat(fit, coef = coef_idx, lfc = logFC)
     comp_name <- colnames(design)[coef_idx]
-    
   }
-  
+
   print(sprintf("glmQLFit produced coefficient matrix of dimensions: %d genes x %d conditions",
                 nrow(fit$coefficients), ncol(fit$coefficients)))
-  
+
   write.csv(fit$coefficients, file = "glmQLFit_coefficients.csv", row.names = TRUE)
 
- #   fileName <- paste0("glmTreat_", colnames(design)[value1], "_lfc", logFC, ".csv")
-#  plotFile<-paste0("glmTreat_", colnames(design)[value1], "_lfc", logFC, ".png")
-  
   fileName <- paste0("glmTreat_", comp_name, "_lfc", logFC, ".csv")
   plotFile <- paste0("glmTreat_", comp_name, "_lfc", logFC, ".png")
   gseaFile <- paste0("gsea_geneList_glmTreat_", comp_name, ".RDS")
- 
+
+}else{
+  stop(sprintf("Unknown edgeR test type: '%s'", type), call. = FALSE)   # CHANGED: clear error (e.g. 'Select' was passed)
 }
 
 ################################################################################
@@ -381,6 +314,13 @@ cat("\n Running glmQLFit+glmQLFTest(coef)...\n ")
 ################################################################################
 res <- topTags(dgeTest, n=nrow(dgeTest$table))
 res_df = as.data.frame(res)
+# CHANGED (3): multi-coefficient tests return logFC.<coef> columns and no 'logFC' column.
+if (!"logFC" %in% colnames(res_df)) {
+  lfc_cols <- grep("^logFC", colnames(res_df))
+  if (length(lfc_cols) == 0) stop("No logFC column found in the edgeR result table.", call. = FALSE)
+  cat("Multi-coefficient test: using the logFC with the largest absolute value for ranking/filtering.\n")
+  res_df$logFC <- apply(res_df[, lfc_cols, drop = FALSE], 1, function(x) x[which.max(abs(x))])
+}
 res_df<-res_df[order(res_df$FDR),]
 cat("Preview of DE results ( Check ",fileName," to explore full list):\n")
 head(res_df)
@@ -401,7 +341,7 @@ par(mar = c(6, 6, 5, 2) + 0.1)
 plot(res_df$logCPM, res_df$logFC,
      xlab = "Average Log CPM (A)", ylab = "Log Fold Change (M)",
      main = "MA Plot of Differential Gene Expression: Log Fold Change vs Mean Expression", 
-     pch = 16, col = ifelse(res_df$FDR < 0.05, "red", "black"),
+     pch = 16, col = ifelse(res_df$FDR < pvalue, "red", "black"),   # CHANGED (7): use the FDR threshold typed by the user,
      cex.main = 2.0,   # Makes the main title 200% larger
      cex.lab = 1.6,    # Makes X and Y axis labels 160% larger
      cex.axis = 1.3
@@ -430,35 +370,12 @@ res_df$significant <- ifelse(res_df$FDR < pvalue & abs(res_df$logFC) > logFC, "S
 # Count significant genes
 num_sig <- sum(res_df$significant == "Significant", na.rm = TRUE)
 
-if (num_sig == 0) {
-  
-  stop(sprintf("No significant genes found based on the given padj and log2FoldChange thresholds. Check padj or log2FoldChange range again."))
-  
-} else {
-  
-  print(sprintf("Significant genes found: %d",num_sig))
-  # Extract significant genes
-  deGenes <- res_df[which(res_df$significant == "Significant"), ]
-  cat("\nTop significant genes:\n")
-  print(head(deGenes))
-  # Create individual unique output filenames based on comparison method to prevent accidental overwrites
-  de_output_name <- paste0(tools::file_path_sans_ext(fileName), "_Significant_DE_Genes.csv")
-  write.table(deGenes, file = de_output_name, row.names = FALSE, col.names = TRUE, sep = "\t", quote = FALSE)
-  cat(sprintf("\nIdentified %d differential targets. Saved subset data frame to: %s\n", nrow(deGenes), de_output_name))
-  
-}
-
+# CHANGED (6): save the FULL table, the DE subset and the GSEA ranking FIRST,
+# so nothing is lost when no gene passes the thresholds.
 write.table(res_df,fileName, row.names = FALSE,col.names = TRUE, sep = "\t")
 cat(sprintf("Full results saved to: %s\n", fileName))
 
-print("Results Table ordered by FDR:")
-print(head(res_df[order(res_df$FDR), ]))
-
 deGenes <- res_df[which(res_df$significant == "Significant"),]
-print(sprintf("Total number of DE Genes Identified: %d",nrow(deGenes)))
-
-print("Top 10 DE Genes:")
-print(head(deGenes,10))
 
 setwd(file.path(myargs[1]))
 saveRDS(deGenes, file = "degenesE.RDS")
@@ -466,12 +383,34 @@ saveRDS(deGenes, file = "degenesE.RDS")
 # Export the GSEA list to the execution folder path cleanly
 saveRDS(gsea_vector, file = gseaFile)
 cat(sprintf("--> Success! GSEA list compiled cleanly with %d features saved to: %s\n", length(gsea_vector), gseaFile))
+setwd(file.path(myargs[1], "EdgeRResults"))
+
+if (num_sig == 0) {
+  stop("No significant genes found based on the given FDR and logFC thresholds (full results were saved to ", fileName, "). Check the FDR / logFC range and run again.", call. = FALSE)
+}
+
+print(sprintf("Significant genes found: %d",num_sig))
+cat("\nTop significant genes:\n")
+print(head(deGenes))
+# Create individual unique output filenames based on comparison method to prevent accidental overwrites
+de_output_name <- paste0(tools::file_path_sans_ext(fileName), "_Significant_DE_Genes.csv")
+write.table(deGenes, file = de_output_name, row.names = FALSE, col.names = TRUE, sep = "\t", quote = FALSE)
+cat(sprintf("\nIdentified %d differential targets. Saved subset data frame to: %s\n", nrow(deGenes), de_output_name))
+
+print("Results Table ordered by FDR:")
+print(head(res_df[order(res_df$FDR), ]))
+
+print(sprintf("Total number of DE Genes Identified: %d",nrow(deGenes)))
+
+print("Top 10 DE Genes:")
+print(head(deGenes,10))
 
 print("TOP Tags:")
 print(topTags(dgeTest))
 print("Result Summary:")
-print(summary(decideTests(dgeTest)))
-setwd(file.path(myargs[1], "EdgeRResults"))
+# CHANGED (8): decideTests() fails for multi-coefficient tests -> do not let it stop the script
+tryCatch(print(summary(decideTests(dgeTest))),
+         error = function(e) cat("decideTests summary not available for this test type.\n"))
 # ------------------------------------------------------------------------------
 # PLOT 1: VOLCANO PLOT (LogFC vs -Log10 FDR)
 # ------------------------------------------------------------------------------

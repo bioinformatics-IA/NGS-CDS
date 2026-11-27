@@ -5,22 +5,17 @@ myargs = commandArgs(trailingOnly=TRUE)
 #myargs[2]="/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries"
 ###########################
 
-
+cat("\n========== Preparing Read Counts ==========\n")
 setwd(file.path(myargs[1]))
-
-cat("\nLoading Libraries...\n")
+cat("Loading Libraries...\n")
 
 suppressPackageStartupMessages(library(tidyverse,lib.loc=myargs[2]))
 suppressPackageStartupMessages(library(jsonlite,lib.loc=myargs[2]))
-
-cat("\n========== Preparing Read Counts ==========\n")
 
 ###########     STEP 1: READING ALL FEATURE COUNTS FILES
 f_files<- list.files(myargs[1], pattern = "*\\.featureCounts$", full.names = T)
 print(sprintf("Reading all featureCounts files from %s",myargs[1]))
 print(f_files) #Read all files
-
-#suppressPackageStartupMessages(library(vroom, lib.loc = myargs[2]))
 
 ####
 read_in_feature_counts<- function(file){
@@ -37,11 +32,11 @@ read_in_feature_counts<- function(file){
 # A list of data frames
 raw_counts<- map(f_files, read_in_feature_counts)
 print("Initial Read counts")
-print(raw_counts)
+print(head(raw_counts))
 #Combined raw counts file (creates tibble)
 readcounts<- purrr::reduce(raw_counts, inner_join) 
 print("Combined rawcounts:")
-print(readcounts)
+print(head(readcounts))
 readcounts <- as.data.frame(readcounts) #Converting tibble into data.frame
 
 #===========================================================
@@ -82,7 +77,7 @@ readcounts <- readcounts[!rowSums(readcounts == 0) == ncol(readcounts), , drop =
 
 #names(readcounts)  <- gsub(paste0(".*",p,sep=""), "", names(readcounts) ) #removing path from sample name
 print("Initial Counts Dataframe:")
-print(readcounts)
+print(head(readcounts))
 
 print("Dataframe details:")
 
@@ -128,7 +123,7 @@ if (all(colnames(readcounts) %in% rownames(df)) && all(colnames(readcounts) == r
   
 } else {
   # If both conditions are false, change rownames in df to match colnames of readcounts
-  mesagge("Mismatch detected between column names of 'readcounts' and row names of 'df'.")
+  message("Mismatch detected between column names of 'readcounts' and row names of 'df'.")
   message("\nColumn names in 'readcounts':")
   print(colnames(readcounts))
   

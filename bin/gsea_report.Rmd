@@ -1,0 +1,721 @@
+---
+title: "NGS-CDS: Gene Set Enrichment Analysis Report"
+subtitle: "`r ifelse(tolower(params$analysis) == 'edger', 'edgeR', 'DESeq2')`: Over-Representation Analysis (ORA) and Gene Set Enrichment Analysis (GSEA)"
+author: "`r params$author`"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    highlight: tango
+    keep_tex: false
+    fig_caption: true
+classoption: [a4paper, oneside]    
+papersize: a4
+fontsize: 10pt
+geometry: a4paper, left=2cm, right=2cm, top=2cm, bottom=2cm 
+header-includes:
+  - \usepackage{float}
+  - \usepackage{array}
+  - \floatplacement{figure}{H}
+  - \usepackage{booktabs}
+  - \usepackage{longtable}
+  - \usepackage{fancyhdr}
+  - \pagestyle{fancy}
+  - \fancyhf{}
+  - \fancyhead[L]{\small Gene Set Enrichment Analysis Report}
+  - \fancyhead[R]{\small\leftmark}
+  - \fancyfoot[C]{\small\thepage}
+  - \renewcommand{\headrulewidth}{0.3pt}
+  - \setlength{\headheight}{13pt}
+  - \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+  - \renewcommand{\arraystretch}{1.1}
+params:
+  out_dir: ""
+  analysis: "deSeq2"
+  lib_path: ""
+  author: "Ms. Iffat Anjum"
+  top_n_table: 10
+---
+
+```{r setup, include=FALSE}
+if (!is.null(params$lib_path) && !is.na(params$lib_path) && params$lib_path != "" && dir.exists(params$lib_path)) {
+  .libPaths(c(params$lib_path, .libPaths()))
+}
+
+knitr::opts_chunk$set(
+  echo    = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.pos = "H",
+  fig.align = "center"
+)
+options(knitr.kable.NA = "")
+
+suppressPackageStartupMessages({
+  library(knitr)
+  library(kableExtra)
+  library(ggplot2)
+})
+
+# ---- which analysis is this report about? -----------------------------------
+is_edger       <- tolower(params$analysis) == "edger"
+analysis_label <- if (is_edger) "edgeR" else "DESeq2"
+folderN        <- if (is_edger) "EdgeRResults" else "DeSeqResults"
+lfc_label      <- if (is_edger) "logFC" else "log2FoldChange"
+res_root       <- file.path(params$out_dir, folderN, "GeneEnrich_Results")
+
+if (is.null(params$out_dir) || params$out_dir == "" || !dir.exists(res_root)) {
+  stop(paste("Critical Error: enrichment results folder not found ->", res_root))
+}
+
+dirs <- list(Up   = file.path(res_root, "Upregulated"),
+             Down = file.path(res_root, "Downregulated"),
+             GSEA = file.path(res_root, "GSEA"))
+# runs made with the original script stored the (identical) GSEA files inside the Up/Down folders
+gsea_dir <- if (dir.exists(dirs$GSEA)) dirs$GSEA else dirs$Up
+```
+
+```{r helpers}
+# ------------------------------------------------------------------------------
+# text / number helpers
+# ------------------------------------------------------------------------------
+.greek <- c("\u03b1" = "alpha", "\u03b2" = "beta", "\u03b3" = "gamma", "\u03b4" = "delta",
+            "\u03b5" = "epsilon", "\u03b6" = "zeta", "\u03b7" = "eta", "\u03b8" = "theta",
+            "\u03b9" = "iota", "\u03ba" = "kappa", "\u03bb" = "lambda", "\u03bc" = "mu",
+            "\u03bd" = "nu", "\u03be" = "xi", "\u03c0" = "pi", "\u03c1" = "rho",
+            "\u03c3" = "sigma", "\u03c4" = "tau", "\u03c5" = "upsilon", "\u03c6" = "phi",
+            "\u03c7" = "chi", "\u03c8" = "psi", "\u03c9" = "omega",
+            "\u0394" = "Delta", "\u03a9" = "Omega")
+
+# GO / KEGG / Reactome names contain Greek letters and typographic symbols that pdfLaTeX cannot print
+clean_txt <- function(x) {
+  x <- as.character(x)
+  x[is.na(x)] <- ""
+  for (g in names(.greek)) x <- gsub(g, .greek[[g]], x, fixed = TRUE)
+  x <- gsub("\u2013|\u2014|\u2212", "-", x)
+  x <- gsub("\u2018|\u2019", "'", x)
+  x <- gsub("\u201c|\u201d", "\"", x)
+  x <- iconv(x, "UTF-8", "ASCII//TRANSLIT", sub = "")
+  x[is.na(x)] <- ""
+  gsub("[^ -~]", "", x)
+}
+# remove characters that would be interpreted as markdown
+md_safe   <- function(x) gsub("[*_`<>#|$^~\\\\]|\\[|\\]", "", clean_txt(x))
+# make a string safe for the raw-LaTeX table captions
+tex_cap   <- function(x) gsub("([_%&#$])", "\\\\\\1", clean_txt(x))
+fmt_p     <- function(x) { x <- suppressWarnings(as.numeric(x)); ifelse(is.na(x), "NA", formatC(x, format = "e", digits = 2)) }
+plural    <- function(n, one, many) if (!is.na(n) && n == 1) one else many
+fmt_int   <- function(x) { x <- suppressWarnings(as.numeric(x)); ifelse(is.na(x), "n/a", format(x, big.mark = ",", scientific = FALSE, trim = TRUE)) }
+
+read_csv_safe <- function(f) {
+  if (!file.exists(f)) return(NULL)
+  d <- tryCatch(read.csv(f, check.names = FALSE, stringsAsFactors = FALSE, fileEncoding = "UTF-8"),
+                error = function(e) tryCatch(read.csv(f, check.names = FALSE, stringsAsFactors = FALSE),
+                                             error = function(e2) NULL))
+  if (is.null(d) || nrow(d) == 0) NULL else d
+}
+read_res <- function(dir, pattern) {
+  f <- list.files(dir, pattern = pattern, full.names = TRUE)
+  if (!length(f)) return(NULL)
+  read_csv_safe(f[1])
+}
+
+# run parameters and statistics written by gene_enrichment.R
+param_df <- read_csv_safe(file.path(res_root, "GeneEnrich_Parameters.csv"))
+getp <- function(key, default = "n/a") {
+  if (is.null(param_df)) return(default)
+  v <- param_df$Value[param_df$Parameter == key]
+  if (!length(v) || is.na(v[1])) default else as.character(v[1])
+}
+read_stats <- function(dir) {
+  d <- read_csv_safe(file.path(dir, "Run_Statistics.csv"))
+  if (is.null(d)) return(list())
+  setNames(as.list(as.character(d$Value)), d$Metric)
+}
+stat_num <- function(st, key) {
+  v <- st[[key]]
+  if (is.null(v)) NA_real_ else suppressWarnings(as.numeric(v))
+}
+stats_up   <- read_stats(dirs$Up)
+stats_down <- read_stats(dirs$Down)
+stats_gsea <- read_stats(gsea_dir)
+is_human   <- getp("kegg_organism") %in% c("hsa", "n/a")
+
+# ------------------------------------------------------------------------------
+# figures and tables
+# ------------------------------------------------------------------------------
+img_cache <- file.path(tempdir(), "gsea_report_img")
+dir.create(img_cache, showWarnings = FALSE, recursive = TRUE)
+
+# copy (and, if the 'magick' package exists, down-scale) every figure to a safe file name
+
+prep_img <- function(path) {
+  out <- file.path(img_cache, gsub("[^A-Za-z0-9._-]", "_",
+                                   paste(analysis_label, basename(dirname(path)), basename(path), sep = "__")))
+  file.copy(path, out, overwrite = TRUE)
+  out
+}
+
+fig <- function(path, caption, width = "100%") {
+  if (!file.exists(path)) return(invisible(FALSE))
+  cat(sprintf("\n![%s](%s){width=%s}\n\n", md_safe(caption), prep_img(path), width))
+  invisible(TRUE)
+}
+
+save_gg <- function(p, name, w = 7.5, h = 4.5) {
+  f <- file.path(img_cache, paste0(analysis_label, "__", name, ".png"))
+  ok <- tryCatch({ ggplot2::ggsave(f, p, width = w, height = h, dpi = 200); TRUE }, error = function(e) FALSE)
+  if (ok) f else NA_character_
+}
+
+tbl_counter <- 0   # gives every table its own LaTeX label (avoids 'Label multiply defined')
+show_table <- function(df, caption, col_names = NULL, desc_col = NULL, desc_width = "6cm", font_size = 7.5) {
+  if (is.null(df) || nrow(df) == 0) return(invisible(FALSE))
+  rownames(df) <- NULL
+  if (is.null(col_names)) col_names <- colnames(df)
+  tbl_counter <<- tbl_counter + 1
+  k <- knitr::kable(df, format = "latex", booktabs = TRUE, escape = TRUE, caption = tex_cap(caption),
+                    col.names = col_names, row.names = FALSE, linesep = "", label = paste0("t", tbl_counter))
+  k <- kableExtra::kable_styling(k, latex_options = "HOLD_position", font_size = font_size)
+  if (!is.null(desc_col)) k <- kableExtra::column_spec(k, desc_col, width = desc_width)
+  cat("\n", k, "\n\n", sep = "")
+  invisible(TRUE)
+}
+
+fig_desc <- c(
+  dotplot    = "dot plot of the most significant terms (dot size = number of genes, colour = adjusted p-value; for GSEA the terms are split into activated and suppressed).",
+  barplot    = "bar plot of the top terms ranked by gene count.",
+  goplot     = "directed acyclic graph of the enriched GO terms and their parent terms.",
+  emaplot    = "enrichment map. Terms that share genes are connected, so related terms form clusters.",
+  emapplot   = "enrichment map. Terms that share genes are connected, so related terms form clusters.",
+  cnetplot   = "gene-concept network linking the top terms to their member genes (gene colour = fold change).",
+  upsetplot  = "UpSet plot showing how the genes of the top terms overlap.",
+  heatplot   = "heat plot of the fold change of the genes in the top terms.",
+  treeplot   = "hierarchical clustering of the enriched terms based on shared genes.",
+  ridgeplot  = "ridge plot of the fold-change distribution of the core genes of each term.",
+  gseaplot   = "classic GSEA running-score plots of the leading terms (enrichment score, position of the term genes in the ranked list, ranking metric).",
+  nesbarplot = "normalized enrichment score (NES) of the most significant activated (red) and suppressed (blue) terms."
+)
+fig_order <- c("dotplot", "barplot", "nesbarplot", "goplot", "emaplot", "emapplot", "cnetplot", "upsetplot",
+               "heatplot", "treeplot", "ridgeplot", "gseaplot")
+
+# every png of a module, in a fixed order, each with a descriptive caption
+show_figs <- function(dir, pattern, what, desc = NULL) {
+  f <- list.files(dir, pattern = pattern, full.names = TRUE)
+  if (!length(f)) {
+    cat("*No figures were generated for this module.*\n\n")
+    return(invisible(FALSE))
+  }
+  type <- tolower(sub("\\.png$", "", sub("^.*_", "", basename(f))))
+  o <- order(match(type, fig_order, nomatch = 99), f)
+  f <- f[o]; type <- type[o]
+  for (i in seq_along(f)) {
+    d <- if (!is.null(desc)) desc else if (!is.na(fig_desc[type[i]])) fig_desc[[type[i]]] else "additional figure produced by the pipeline."
+    fig(f[i], paste0(what, ": ", d))
+  }
+  invisible(TRUE)
+}
+
+# ------------------------------------------------------------------------------
+# result collections
+# ------------------------------------------------------------------------------
+collections <- list(
+  GO = list(
+    title = "Gene Ontology (GO)", short = "GO",
+    ora_csv = "^enrichGO_results_.*\\.csv$", gsea_csv = "^gseGO_Results.*\\.csv$",
+    ora_png = "^enrichGO_[A-Za-z]+\\.png$", gsea_png = "^gseGO_[A-Za-z]+\\.png$",
+    context = "The Gene Ontology describes gene function in three domains: Biological Process (BP), Molecular Function (MF) and Cellular Component (CC). Terms are arranged in a hierarchy, so closely related parent and child terms often appear together.",
+    ora_q = "Which biological processes, molecular functions or cellular compartments are over-represented among these genes?",
+    gsea_q = "Which GO terms are shifted towards the top (activated) or the bottom (suppressed) of the ranked gene list?"),
+  KEGG = list(
+    title = "KEGG Pathways", short = "KEGG",
+    ora_csv = "^enrichKEGG_Results\\.csv$", gsea_csv = "^gseKEGG_Results\\.csv$",
+    ora_png = "^enrichKEGG_[A-Za-z]+\\.png$", gsea_png = "^gseKEGG_[A-Za-z]+\\.png$",
+    context = "KEGG pathways are manually curated maps of molecular interaction and reaction networks, for example signalling, metabolism and cellular processes.",
+    ora_q = "Which curated signalling and metabolic pathways are over-represented among these genes?",
+    gsea_q = "Which KEGG pathways are coordinately up- or down-regulated across the whole expression profile?"),
+  MKEGG = list(
+    title = "KEGG Modules", short = "KEGG modules",
+    ora_csv = "^enrichMKEGG_Results\\.csv$", gsea_csv = "^gseMKEGG_Results\\.csv$",
+    ora_png = "^enrichMKEGG_[A-Za-z]+\\.png$", gsea_png = "^gseMKEGG_[A-Za-z]+\\.png$",
+    context = "KEGG modules are smaller, functionally defined units than pathways, such as reaction modules, structural complexes or phenotypic signatures. They give a finer-grained view than whole pathways.",
+    ora_q = "Which functional units (modules and complexes) are over-represented among these genes?",
+    gsea_q = "Which KEGG modules are activated or suppressed across the ranked gene list?"),
+  Reactome = list(
+    title = "Reactome Pathways", short = "Reactome",
+    ora_csv = "^Reactome_ORA_Results\\.csv$", gsea_csv = "^Reactome_GSEA_Results\\.csv$",
+    ora_png = "^Reactome_[A-Za-z]+\\.png$", gsea_png = "^Reactome_GSEA_[A-Za-z]+\\.png$",
+    context = "Reactome is a peer-reviewed database of human biological pathways and reactions. Its hierarchical organisation allows both broad and very specific processes to be identified.",
+    ora_q = "Which Reactome pathways are over-represented among these genes?",
+    gsea_q = "Which Reactome pathways are activated or suppressed across the ranked gene list?"),
+  DO = list(
+    title = "Disease Ontology (DO)", short = "Disease Ontology",
+    ora_csv = "^DiseaseOntology_ORA_Results\\.csv$", gsea_csv = "^DiseaseOntology_GSEA_Results\\.csv$",
+    ora_png = "^DiseaseOntology_ORA_[A-Za-z]+\\.png$", gsea_png = "^DiseaseOntology_GSEA_[A-Za-z]+\\.png$",
+    context = "The Disease Ontology links genes to human diseases. It is available for human data only and indicates which disease phenotypes are associated with the observed expression changes.",
+    ora_q = "Which human diseases are associated with these genes?",
+    gsea_q = "Which disease gene sets are shifted towards one end of the ranked gene list?")
+)
+
+# ------------------------------------------------------------------------------
+# table builders
+# ------------------------------------------------------------------------------
+ora_table <- function(d, n = params$top_n_table) {
+  if (is.null(d) || !"p.adjust" %in% names(d)) return(NULL)
+  d <- head(d[order(d$p.adjust), , drop = FALSE], n)
+  keep <- intersect(c("ONTOLOGY", "ID", "Description", "GeneRatio", "BgRatio", "Count", "p.adjust"), names(d))
+  d <- d[, keep, drop = FALSE]
+  if ("Description" %in% names(d)) d$Description <- clean_txt(d$Description)
+  d$p.adjust <- fmt_p(d$p.adjust)
+  d
+}
+gsea_table <- function(d, sign, n = params$top_n_table) {
+  if (is.null(d) || !all(c("NES", "p.adjust") %in% names(d))) return(NULL)
+  d <- if (sign == "pos") d[!is.na(d$NES) & d$NES > 0, , drop = FALSE] else d[!is.na(d$NES) & d$NES < 0, , drop = FALSE]
+  if (nrow(d) == 0) return(NULL)
+  d <- head(d[order(d$p.adjust), , drop = FALSE], n)
+  keep <- intersect(c("ID", "Description", "setSize", "NES", "p.adjust"), names(d))
+  d <- d[, keep, drop = FALSE]
+  if ("Description" %in% names(d)) d$Description <- clean_txt(d$Description)
+  d$NES <- sprintf("%.2f", d$NES)
+  d$p.adjust <- fmt_p(d$p.adjust)
+  d
+}
+desc_pos <- function(d) match("Description", names(d))
+
+notice <- function(what) {
+  cat(sprintf("*Notice: no %s result table was found. The analysis either returned no term below the significance cut-off or the module was skipped (see the module execution status at the end of this report).*\n\n", what))
+}
+```
+
+\newpage
+
+# Executive Summary
+
+```{r exec-summary, results='asis'}
+n_up   <- stat_num(stats_up,   "de_input")
+n_down <- stat_num(stats_down, "de_input")
+n_rank <- stat_num(stats_gsea, "ranked_genes")
+n_uni  <- stat_num(stats_up,   "universe_size")
+if (is.na(n_uni)) n_uni <- n_rank
+
+cat(sprintf("This report summarises the functional interpretation of the **%s** differential expression results. Two complementary strategies were applied:\n\n", analysis_label))
+cat(sprintf("* **Over-representation analysis (ORA)** was performed separately for the **%s upregulated** and the **%s downregulated** genes, using all **%s tested genes** as the background.\n",
+            fmt_int(n_up), fmt_int(n_down), fmt_int(n_uni)))
+cat(sprintf("* **Gene set enrichment analysis (GSEA)** was performed once on the complete ranked list of **%s genes** (ranked by `%s`), which makes use of the whole expression profile and needs no significance cut-off on individual genes.\n\n",
+            fmt_int(n_rank), lfc_label))
+cat("Gene sets were taken from the Gene Ontology, KEGG pathways, KEGG modules, Reactome and, for human data, the Disease Ontology. The report contains the following sections: *methods and parameters*, *input and identifier mapping*, *GO functional classification*, *over-representation results for upregulated and downregulated genes*, *a side-by-side comparison of both directions*, *GSEA results on the full ranked list*, *KEGG pathway maps* and *module execution status*.\n\n")
+
+# ---- number of significant terms per collection -----------------------------------
+n_rows <- function(dir, pattern) { d <- read_res(dir, pattern); if (is.null(d)) 0L else nrow(d) }
+gsea_counts <- function(dir, pattern) {
+  d <- read_res(dir, pattern)
+  if (is.null(d) || !"NES" %in% names(d)) return(c(0L, 0L))
+  c(sum(d$NES > 0, na.rm = TRUE), sum(d$NES < 0, na.rm = TRUE))
+}
+term_counts <- do.call(rbind, lapply(names(collections), function(k) {
+  cc <- collections[[k]]
+  g  <- gsea_counts(gsea_dir, cc$gsea_csv)
+  data.frame(Collection = cc$title,
+             Up_ORA = n_rows(dirs$Up, cc$ora_csv), Down_ORA = n_rows(dirs$Down, cc$ora_csv),
+             GSEA_Activated = g[1], GSEA_Suppressed = g[2], stringsAsFactors = FALSE)
+}))
+if (!is_human) term_counts[term_counts$Collection == collections$DO$title, -1] <- NA
+
+tot <- colSums(term_counts[, -1, drop = FALSE], na.rm = TRUE)
+cat(sprintf("In total, **%s** terms were over-represented among the upregulated genes and **%s** among the downregulated genes. GSEA identified **%s activated** and **%s suppressed** gene sets across all collections.\n\n",
+            fmt_int(tot[["Up_ORA"]]), fmt_int(tot[["Down_ORA"]]), fmt_int(tot[["GSEA_Activated"]]), fmt_int(tot[["GSEA_Suppressed"]])))
+cat("**Number of significant terms per collection**\n\n")
+show_table(term_counts, "Number of significant terms (adjusted p-value below the cut-off) per collection and analysis type",
+           col_names = c("Collection", "ORA upregulated", "ORA downregulated", "GSEA activated", "GSEA suppressed"),
+           font_size = 8.5)
+
+tc_long <- do.call(rbind, lapply(c("Up_ORA", "Down_ORA", "GSEA_Activated", "GSEA_Suppressed"), function(s)
+  data.frame(Collection = term_counts$Collection, Series = s, n = term_counts[[s]], stringsAsFactors = FALSE)))
+tc_long$Series <- factor(tc_long$Series, levels = c("Up_ORA", "Down_ORA", "GSEA_Activated", "GSEA_Suppressed"),
+                         labels = c("ORA: upregulated", "ORA: downregulated", "GSEA: activated", "GSEA: suppressed"))
+tc_long$Collection <- factor(tc_long$Collection, levels = unique(term_counts$Collection))
+p_counts <- ggplot(tc_long, aes(x = Collection, y = n, fill = Series)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  scale_fill_manual(values = c("#B2182B", "#2166AC", "#EF8A62", "#67A9CF")) +
+  scale_x_discrete(labels = function(x) vapply(x, function(s) paste(strwrap(s, 14), collapse = "\n"), character(1))) +
+  labs(x = NULL, y = "Number of significant terms", fill = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+f_counts <- save_gg(p_counts, "term_counts", 7.5, 4)
+if (!is.na(f_counts)) fig(f_counts, "Number of significant terms per collection for the over-representation (upregulated and downregulated genes) and GSEA (activated and suppressed) analyses.")
+
+# ---- most significant term per collection -----------------------------------------
+key_rows <- list()
+add_key <- function(coll, method, d, kind) {
+  if (is.null(d) || nrow(d) == 0 || !"p.adjust" %in% names(d)) return(invisible())
+  if (kind != "ora") {
+    if (!"NES" %in% names(d)) return(invisible())
+    d <- if (kind == "pos") d[!is.na(d$NES) & d$NES > 0, , drop = FALSE] else d[!is.na(d$NES) & d$NES < 0, , drop = FALSE]
+  }
+  if (nrow(d) == 0) return(invisible())
+  d <- d[order(d$p.adjust), , drop = FALSE][1, ]
+  support <- if (kind == "ora") { if ("Count" %in% names(d)) paste(d$Count, "genes") else "" } else sprintf("NES = %.2f", d$NES)
+  key_rows[[length(key_rows) + 1]] <<- data.frame(Collection = collections[[coll]]$short, Analysis = method,
+                                                  Term = clean_txt(d$Description), adj.p = fmt_p(d$p.adjust),
+                                                  Support = support, stringsAsFactors = FALSE)
+}
+for (k in names(collections)) {
+  cc <- collections[[k]]
+  add_key(k, "ORA up",         read_res(dirs$Up,   cc$ora_csv),  "ora")
+  add_key(k, "ORA down",       read_res(dirs$Down, cc$ora_csv),  "ora")
+  add_key(k, "GSEA activated", read_res(gsea_dir,  cc$gsea_csv), "pos")
+  add_key(k, "GSEA suppressed", read_res(gsea_dir, cc$gsea_csv), "neg")
+}
+if (length(key_rows)) {
+  cat("**Most significant term per collection**\n\n")
+  show_table(do.call(rbind, key_rows), "Most significant term of each collection and analysis type",
+             col_names = c("Collection", "Analysis", "Term", "Adjusted p", "Support"), desc_col = 3, desc_width = "6.5cm")
+} else {
+  cat("*Notice: no enrichment result tables were found in the results folder.*\n\n")
+}
+```
+
+\newpage
+
+# Analysis Overview and Methods
+
+## Workflow
+
+The enrichment workflow starts from the output of the differential expression analysis (**`r analysis_label`**). Genes with a positive `r lfc_label` form the *upregulated* set and genes with a negative `r lfc_label` the *downregulated* set. Gene identifiers are converted to Entrez IDs, because Entrez IDs are the common key of GO, KEGG, Reactome and Disease Ontology annotations.
+
+* **Over-representation analysis (ORA).** A one-sided hypergeometric test asks whether a gene set contains more of the selected genes than expected by chance, given the background of all tested genes. P-values are adjusted for multiple testing; terms below the adjusted cut-off are reported. ORA is run separately for upregulated and downregulated genes, so that the biology of each direction is not diluted by the other.
+* **Gene set enrichment analysis (GSEA).** All tested genes are ranked by `r lfc_label`. For every gene set the running enrichment score is calculated along the ranked list (permutation-based, using the fast `fgsea` implementation) and normalised to the *normalized enrichment score (NES)*. A **positive NES** means that the genes of the set are concentrated at the top of the list (activated: higher expression in the group on the positive side of the comparison, i.e. the first group of the contrast); a **negative NES** means they are concentrated at the bottom (suppressed). GSEA depends only on the full ranked list, therefore it is calculated once and not separately for the upregulated and downregulated genes.
+* **GO functional classification (groupGO).** A purely descriptive classification of the genes into GO categories at a fixed level of the GO hierarchy. It does not involve a statistical test.
+* **Identifier mapping.** One input gene can map to several Entrez IDs and several input genes can map to the same Entrez ID. For the ORA gene sets the first mapping is kept; for the ranked list one entry per Entrez ID is kept (largest absolute fold change). Tied ranking values are separated by a minimal deterministic jitter.
+
+```{r methods-text, results='asis'}
+if (!is_human) cat(sprintf("\n*The Disease Ontology analysis is only available for human data and was therefore skipped (KEGG organism code: %s).*\n\n", getp("kegg_organism")))
+```
+
+## Analysis Parameters
+
+```{r params-table, results='asis'}
+param_map <- c(
+  organism_db = "Organism annotation package", input_id_type = "Input gene identifier type",
+  kegg_organism = "KEGG organism code", groupGO_ontology = "groupGO ontology",
+  enrichGO_ontology = "enrichGO ontology", enrichGO_padjust = "enrichGO p-value adjustment",
+  enrichGO_pvalue = "enrichGO adjusted p-value cut-off", enrichGO_qvalue = "enrichGO q-value cut-off",
+  gseGO_ontology = "gseGO ontology", gseGO_padjust = "gseGO p-value adjustment",
+  gseGO_pvalue = "gseGO adjusted p-value cut-off", gsea_method = "GSEA algorithm", gsea_eps = "GSEA eps (p-value boundary)",
+  enrichKEGG_padjust = "enrichKEGG p-value adjustment", enrichKEGG_pvalue = "enrichKEGG adjusted p-value cut-off",
+  gseKEGG_padjust = "gseKEGG p-value adjustment", gseKEGG_pvalue = "gseKEGG adjusted p-value cut-off",
+  enrichMKEGG_pvalue = "enrichMKEGG p-value cut-off", enrichMKEGG_qvalue = "enrichMKEGG q-value cut-off",
+  gseMKEGG_pvalue = "gseMKEGG adjusted p-value cut-off", run_date = "Analysis date")
+if (!is.null(param_df)) {
+  pt <- data.frame(Setting = unname(param_map), Value = vapply(names(param_map), function(k) clean_txt(getp(k)), character(1)),
+                   stringsAsFactors = FALSE)
+  pt <- pt[pt$Value != "n/a" & pt$Value != "", , drop = FALSE]
+  show_table(pt, "Parameters used for the enrichment analysis", font_size = 8.5)
+
+  pk <- param_df[grepl("^pkg_", param_df$Parameter) & !is.na(param_df$Value), , drop = FALSE]
+  if (nrow(pk)) show_table(data.frame(Package = sub("^pkg_", "", pk$Parameter), Version = clean_txt(pk$Value)),
+                           "Versions of the key software packages", font_size = 8.5)
+} else {
+  cat("*Notice: the parameter file (`GeneEnrich_Parameters.csv`) was not found; this run predates parameter logging.*\n\n")
+}
+```
+
+
+## Reading Guide
+
+| Term | Meaning |
+|:--------------|:----------------------------------------------------------------------|
+| GeneRatio | Genes of the input list that belong to the term, divided by all input genes that have any annotation. |
+| BgRatio | Genes of the term in the background, divided by all annotated background genes. |
+| Count | Number of input genes that belong to the term. |
+| Adjusted p | P-value corrected for multiple testing (method given in the parameter table). Smaller means stronger evidence. |
+| setSize | Number of genes of the gene set that are present in the ranked list (GSEA). |
+| NES | Normalized enrichment score (GSEA). Positive: set concentrated among the highest-ranked genes. Negative: set concentrated among the lowest-ranked genes. |
+
+## Interpretation Notes and Limitations
+
+* **ORA depends on the cut-offs.** The upregulated and downregulated sets are defined by the thresholds used in the differential expression step, so changing them changes the ORA result. GSEA does not need such a cut-off.
+* **Ranking metric.** GSEA here ranks genes by `r lfc_label` only. This ignores how precisely each fold change was measured, so noisy low-count genes can reach the extremes of the list. Ranking by a signed test statistic or by shrunken fold changes is a common alternative.
+* **Redundant terms.** GO and Reactome are hierarchical, so many significant terms describe the same biology. Look for themes across related terms rather than for a single term.
+* **Very small p-values.** The `fgsea` algorithm has a precision limit (about 1e-10 by default). Gene sets that reach it are all very strongly enriched, but their relative order is not meaningful.
+* **Association, not proof.** Enrichment shows that a biological process is associated with the expression changes. It does not show that the process is active or causal, so key findings should be validated experimentally.
+* **Annotation versions.** Results depend on the annotation databases at the time of the run (see the package versions above). The Disease Ontology is available for human data only.
+
+\newpage
+
+# Input Data and Identifier Mapping
+
+**Biological and pipeline context**: Enrichment results are only as reliable as the gene identifier mapping behind them. This section reports how many genes entered each analysis and how many could be linked to an Entrez ID.
+
+*How many genes were analysed, and how many were lost during identifier mapping?*
+
+```{r mapping-table, results='asis'}
+stat_labels <- c(
+  de_input = "DE genes supplied", de_mapped = "DE genes found in the annotation database",
+  de_unmapped = "DE genes without annotation", de_with_entrez = "DE genes with Entrez ID (used for ORA)",
+  background_input = "Genes in the ranked background list", background_mapped = "Background genes mapped to Entrez ID",
+  background_unmapped = "Background genes dropped (not mapped)", background_ranked = "Unique Entrez IDs in the final ranked list",
+  universe_size = "Size of the ORA background (universe)", rank_ties_pct = "Tied ranking values (percent)")
+sv <- function(st, k) { v <- st[[k]]; if (is.null(v)) "" else v }
+mt <- data.frame(Metric = unname(stat_labels),
+                 Upregulated = vapply(names(stat_labels), function(k) sv(stats_up, k), character(1)),
+                 Downregulated = vapply(names(stat_labels), function(k) sv(stats_down, k), character(1)),
+                 `Ranked list (GSEA)` = vapply(names(stat_labels), function(k) sv(stats_gsea, k), character(1)),
+                 check.names = FALSE, stringsAsFactors = FALSE)
+mt <- mt[!(mt[[2]] == "" & mt[[3]] == "" & mt[[4]] == ""), , drop = FALSE]
+if (nrow(mt)) {
+  show_table(mt, "Gene counts and identifier mapping for each analysis", desc_col = 1, desc_width = "6.5cm", font_size = 8.5)
+} else {
+  cat("*Notice: run statistics (`Run_Statistics.csv`) were not found for this run.*\n\n")
+}
+```
+
+## Ranked Gene List
+
+**Biological context**: GSEA uses every tested gene. The shape of the ranking metric shows whether the expression changes are balanced or dominated by one direction.
+
+```{r ranked-list, results='asis'}
+rk <- read_csv_safe(file.path(gsea_dir, "GSEA_RankedGeneList.csv"))
+if (!is.null(rk) && "Rank" %in% names(rk)) {
+  n_pos <- sum(rk$Rank > 0, na.rm = TRUE); n_neg <- sum(rk$Rank < 0, na.rm = TRUE)
+  cat(sprintf("The ranked list contains **%s genes**: **%s** with a positive and **%s** with a negative `%s`. The values range from %.2f to %.2f.\n\n",
+              fmt_int(nrow(rk)), fmt_int(n_pos), fmt_int(n_neg), lfc_label, min(rk$Rank, na.rm = TRUE), max(rk$Rank, na.rm = TRUE)))
+  p_rank <- ggplot(rk, aes(x = Rank)) +
+    geom_histogram(bins = 60, fill = "steelblue", colour = "white") +
+    geom_vline(xintercept = 0, linetype = "dashed") +
+    labs(x = lfc_label, y = "Number of genes") + theme_bw()
+  f_rank <- save_gg(p_rank, "rank_hist", 7, 3.6)
+  if (!is.na(f_rank)) fig(f_rank, paste("Distribution of the ranking metric", lfc_label, "across all genes of the ranked list."))
+
+  sym <- if ("SYMBOL" %in% names(rk)) rk$SYMBOL else rep("", nrow(rk))
+  top <- rbind(data.frame(Direction = "Highest", Symbol = head(sym, 10), Entrez = head(rk$ENTREZID, 10), Rank = head(rk$Rank, 10)),
+               data.frame(Direction = "Lowest",  Symbol = tail(sym, 10), Entrez = tail(rk$ENTREZID, 10), Rank = tail(rk$Rank, 10)))
+  top$Symbol <- clean_txt(top$Symbol); top$Rank <- sprintf("%.2f", top$Rank)
+  show_table(top, paste("The ten genes at each end of the ranked list (", lfc_label, ")", sep = ""),
+             col_names = c("End of list", "Gene symbol", "Entrez ID", lfc_label), font_size = 8.5)
+} else {
+  cat("*Notice: the ranked gene list table (`GSEA_RankedGeneList.csv`) was not found.*\n\n")
+}
+```
+
+\newpage
+
+# GO Functional Classification (groupGO)
+
+**Biological context**: Describes which broad GO categories the selected genes fall into at a fixed level of the GO hierarchy. It is a descriptive overview, not a statistical test, and it is useful as a first impression of the functional composition of each gene set.
+
+*Which broad functional categories are represented among the upregulated and downregulated genes?*
+
+```{r groupgo, results='asis'}
+groupgo_block <- function(dir, dlab) {
+  cat(sprintf("\n\n## %s genes\n\n", tools::toTitleCase(dlab)))
+  files <- list.files(dir, pattern = "^groupGO_results_.*\\.csv$", full.names = TRUE)
+  if (!length(files)) { cat("*Notice: no groupGO result was found for this gene set.*\n\n"); return(invisible()) }
+  for (f in files) {
+    ont <- sub("^groupGO_results_(.*)\\.csv$", "\\1", basename(f))
+    d <- read_csv_safe(f)
+    if (is.null(d) || !"Count" %in% names(d)) next
+    d <- d[d$Count > 0, , drop = FALSE]
+    d <- head(d[order(-d$Count), , drop = FALSE], 10)
+    if (!nrow(d)) next
+    out <- data.frame(ID = d$ID, Description = clean_txt(d$Description), Genes = d$Count, stringsAsFactors = FALSE)
+    if ("GeneRatio" %in% names(d)) out$GeneRatio <- d$GeneRatio
+    show_table(out, sprintf("Top GO %s categories (groupGO) for %s genes", ont, dlab), desc_col = 2, desc_width = "7cm")
+  }
+  show_figs(dir, "^GroupGO_BarPlots?\\.png$", paste("GO classification of the", dlab, "genes"),
+            desc = "number of genes in the most populated GO categories.")
+}
+groupgo_block(dirs$Up, "upregulated")
+groupgo_block(dirs$Down, "downregulated")
+```
+
+\newpage
+
+# Over-Representation Analysis of Upregulated Genes
+
+```{r ora-up, results='asis'}
+ora_block <- function(dir, direction) {
+  dlab <- if (direction == "up") "upregulated" else "downregulated"
+  st   <- read_stats(dir)
+  n_in <- stat_num(st, "de_input"); n_en <- stat_num(st, "de_with_entrez"); n_un <- stat_num(st, "universe_size")
+  if (!dir.exists(dir)) { cat(sprintf("*Notice: the results folder for the %s genes was not found.*\n\n", dlab)); return(invisible()) }
+  if (is.na(n_in)) {
+    cat(sprintf("Over-representation analysis of the %s genes.\n\n", dlab))
+  } else {
+    cat(sprintf("Over-representation analysis was performed on **%s %s genes** (%s carried an Entrez ID and entered the test) against a background of **%s tested genes**. Terms with an adjusted p-value below the cut-off are reported.\n\n",
+                fmt_int(n_in), dlab, fmt_int(n_en), fmt_int(n_un)))
+  }
+  for (k in names(collections)) {
+    cc <- collections[[k]]
+    if (k == "DO" && !is_human) next
+    cat(sprintf("\n\n## %s\n\n", cc$title))
+    cat("**Biological context**:", cc$context, "\n\n")
+    cat(sprintf("*%s*\n\n", cc$ora_q))
+    d <- read_res(dir, cc$ora_csv)
+    if (is.null(d) || !"p.adjust" %in% names(d)) { notice(paste(cc$short, "over-representation")); next }
+    best <- d[which.min(d$p.adjust), ]
+    cat(sprintf("**%s** significant %s %s found. The most significant term is **%s** (adjusted p = %s%s).\n\n",
+                fmt_int(nrow(d)), plural(nrow(d), "term", "terms"), plural(nrow(d), "was", "were"), md_safe(best$Description), fmt_p(best$p.adjust),
+                if ("Count" %in% names(best)) sprintf(", %s genes", best$Count) else ""))
+    tb <- ora_table(d)
+    show_table(tb, sprintf("Top %d %s terms over-represented among %s genes", nrow(tb), cc$short, dlab),
+               desc_col = desc_pos(tb), desc_width = if ("ONTOLOGY" %in% names(tb)) "5cm" else "6cm")
+    show_figs(dir, cc$ora_png, sprintf("%s over-representation (%s genes)", cc$short, dlab))
+  }
+  invisible()
+}
+ora_block(dirs$Up, "up")
+```
+
+\newpage
+
+# Over-Representation Analysis of Downregulated Genes
+
+```{r ora-down, results='asis'}
+ora_block(dirs$Down, "down")
+```
+
+\newpage
+
+# Comparison of Upregulated and Downregulated Genes
+
+**Biological context**: Placing the leading terms of both directions side by side shows whether the two gene sets point to distinct biological programmes. Bars to the right belong to the upregulated genes, bars to the left to the downregulated genes; the length is the significance, -log10(adjusted p-value).
+
+```{r compare, results='asis'}
+compare_df <- function(key) {
+  cc <- collections[[key]]
+  prep <- function(d, sgn, lab) {
+    if (is.null(d) || !all(c("p.adjust", "Description") %in% names(d))) return(NULL)
+    d <- head(d[order(d$p.adjust), , drop = FALSE], 8)
+    data.frame(Term = vapply(clean_txt(d$Description), function(s) paste(strwrap(s, 45), collapse = "\n"), character(1)),
+               score = sgn * -log10(pmax(d$p.adjust, 1e-300)), Direction = lab, stringsAsFactors = FALSE)
+  }
+  rbind(prep(read_res(dirs$Up, cc$ora_csv), 1, "Upregulated genes"),
+        prep(read_res(dirs$Down, cc$ora_csv), -1, "Downregulated genes"))
+}
+shown <- FALSE
+for (k in c("GO", "KEGG", "Reactome")) {
+  cd <- compare_df(k)
+  if (is.null(cd) || nrow(cd) == 0) next
+  cd <- cd[order(cd$score), , drop = FALSE]
+  cd$Term <- make.unique(cd$Term)
+  cd$Term <- factor(cd$Term, levels = cd$Term)
+  p <- ggplot(cd, aes(x = score, y = Term, fill = Direction)) +
+    geom_col() +
+    scale_fill_manual(values = c("Upregulated genes" = "#B2182B", "Downregulated genes" = "#2166AC")) +
+    geom_vline(xintercept = 0) +
+    labs(x = "-log10(adjusted p-value), signed by direction", y = NULL, title = collections[[k]]$title) +
+    theme_bw() + theme(legend.position = "bottom", axis.text.y = element_text(size = 7))
+  f <- save_gg(p, paste0("compare_", k), 7.5, 5.5)
+  if (!is.na(f)) { fig(f, sprintf("Leading %s terms of the upregulated (right) and downregulated (left) gene sets.", collections[[k]]$short)); shown <- TRUE }
+}
+if (!shown) cat("*Notice: not enough over-representation results were available for a comparison.*\n\n")
+```
+
+\newpage
+
+# Gene Set Enrichment Analysis (GSEA)
+
+**Biological and pipeline context**: GSEA evaluates whether the members of a gene set are concentrated at the top or the bottom of the ranked list of **all** genes. It can therefore detect coordinated, modest expression changes that are not visible when only genes passing a significance threshold are considered. Gene sets with a **positive NES are activated** (members tend to be upregulated) and gene sets with a **negative NES are suppressed** (members tend to be downregulated).
+
+```{r gsea, results='asis'}
+gsea_block <- function(dir) {
+  if (!dir.exists(dir)) { cat("*Notice: the GSEA results folder was not found.*\n\n"); return(invisible()) }
+  for (k in names(collections)) {
+    cc <- collections[[k]]
+    if (k == "DO" && !is_human) next
+    cat(sprintf("\n\n## %s\n\n", cc$title))
+    cat("**Biological context**:", cc$context, "\n\n")
+    cat(sprintf("*%s*\n\n", cc$gsea_q))
+    d <- read_res(dir, cc$gsea_csv)
+    if (is.null(d) || !all(c("NES", "p.adjust") %in% names(d))) { notice(paste(cc$short, "GSEA")); next }
+    n_pos <- sum(d$NES > 0, na.rm = TRUE); n_neg <- sum(d$NES < 0, na.rm = TRUE)
+    best  <- d[which.min(d$p.adjust), ]
+    cat(sprintf("**%s** gene %s significantly enriched (**%s activated**, NES > 0; **%s suppressed**, NES < 0). The most significant gene set is **%s** (NES = %.2f, adjusted p = %s).\n\n",
+                fmt_int(nrow(d)), plural(nrow(d), "set was", "sets were"), fmt_int(n_pos), fmt_int(n_neg), md_safe(best$Description), best$NES, fmt_p(best$p.adjust)))
+    tp <- gsea_table(d, "pos"); tn <- gsea_table(d, "neg")
+    if (!is.null(tp)) show_table(tp, sprintf("Top %d activated %s gene sets (positive NES)", nrow(tp), cc$short),
+                                 desc_col = desc_pos(tp), desc_width = "6.5cm")
+    if (!is.null(tn)) show_table(tn, sprintf("Top %d suppressed %s gene sets (negative NES)", nrow(tn), cc$short),
+                                 desc_col = desc_pos(tn), desc_width = "6.5cm")
+    show_figs(dir, cc$gsea_png, sprintf("%s GSEA", cc$short))
+  }
+  invisible()
+}
+gsea_block(gsea_dir)
+```
+
+\newpage
+
+# KEGG Pathway Maps
+
+**Biological context**: The leading KEGG pathways are drawn with the fold change of every gene mapped onto the pathway diagram (red = higher, green = lower expression). This shows which components of a pathway change and in which direction.
+
+```{r pathview, results='asis'}
+pathview_block <- function(dir, title, csv_pattern) {
+  f <- list.files(dir, pattern = "\\.pathview\\.png$", full.names = TRUE)
+  if (!length(f)) return(invisible(FALSE))
+  cat(sprintf("\n\n## %s\n\n", title))
+  tab <- read_res(dir, csv_pattern)
+  for (x in f) {
+    id <- sub("\\.pathview\\.png$", "", basename(x))
+    nm <- ""
+    if (!is.null(tab) && all(c("ID", "Description") %in% names(tab)) && id %in% tab$ID)
+      nm <- paste0(" - ", clean_txt(tab$Description[match(id, tab$ID)]))
+    fig(x, paste0("KEGG pathway map ", id, nm, " coloured by the ", lfc_label, " of the mapped genes."))
+  }
+  invisible(TRUE)
+}
+a <- pathview_block(dirs$Up,   "Pathways enriched among upregulated genes (ORA)",   "^enrichKEGG_Results\\.csv$")
+b <- pathview_block(dirs$Down, "Pathways enriched among downregulated genes (ORA)", "^enrichKEGG_Results\\.csv$")
+c2 <- pathview_block(gsea_dir, "Pathways identified by GSEA", "^gseKEGG_Results\\.csv$")
+if (!any(a, b, c2)) cat("*Notice: no pathway maps were generated. Pathview needs internet access to the KEGG server and at least one significant KEGG pathway.*\n\n")
+```
+
+\newpage
+
+# Module Execution Status
+
+**Pipeline context**: Every enrichment module runs independently, so a module that fails (for example because the KEGG server is unreachable) does not stop the others. The table lists the status of each module.
+
+```{r status, results='asis'}
+scopes <- c(Up = "ORA upregulated", Down = "ORA downregulated", GSEA = "GSEA")
+st_all <- do.call(rbind, lapply(names(scopes), function(n) {
+  d <- read_csv_safe(file.path(if (n == "GSEA") gsea_dir else dirs[[n]], "Step_Status.csv"))
+  if (is.null(d)) NULL else cbind(Scope = scopes[[n]], d, stringsAsFactors = FALSE)
+}))
+if (!is.null(st_all) && nrow(st_all)) {
+  st_all$Detail <- substr(clean_txt(st_all$Detail), 1, 90)
+  st_all$Step <- clean_txt(st_all$Step)
+  k <- knitr::kable(st_all, format = "latex", booktabs = TRUE, escape = TRUE, caption = "Execution status of each enrichment module",
+                    col.names = c("Analysis", "Module", "Status", "Seconds", "Detail"), row.names = FALSE, linesep = "",
+                    label = "status")
+  k <- kableExtra::kable_styling(k, latex_options = "HOLD_position", font_size = 7.5)
+  k <- kableExtra::column_spec(k, 5, width = "5.5cm")
+  bad <- which(st_all$Status == "FAILED")
+  if (length(bad)) k <- kableExtra::row_spec(k, bad, color = "red")
+  cat("\n", k, "\n\n", sep = "")
+  nb <- length(bad)
+  cat(if (nb == 0) "All modules that were started completed without error.\n\n" else
+        sprintf("**%d module(s) failed**; their results are missing from this report. Details are given in the last column and in the console log of the run.\n\n", nb))
+} else {
+  cat("*Notice: module status files (`Step_Status.csv`) were not found; this run predates status logging.*\n\n")
+}
+```
+
+## Result Files
+
+The complete result tables and all figures are stored in `r file.path(folderN, "GeneEnrich_Results")` below the output directory:
+
+* `Upregulated/` and `Downregulated/`: over-representation results (`enrichGO_results_*.csv`, `enrichKEGG_Results.csv`, `enrichMKEGG_Results.csv`, `Reactome_ORA_Results.csv`, `DiseaseOntology_ORA_Results.csv`), the groupGO tables, the mapped gene tables (`DEGenes_Details.csv`) and all ORA figures.
+* `GSEA/`: GSEA results (`gseGO_Results(*).csv`, `gseKEGG_Results.csv`, `gseMKEGG_Results.csv`, `Reactome_GSEA_Results.csv`, `DiseaseOntology_GSEA_Results.csv`), the ranked gene list and all GSEA figures.
+* `GeneEnrich_Parameters.csv`, `Run_Statistics.csv` and `Step_Status.csv`: parameters, gene counts and module status used in this report.
+
+# Reproducibility
+
+```{r repro}
+options(width = 90)
+sessionInfo()
+```

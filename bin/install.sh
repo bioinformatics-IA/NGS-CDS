@@ -211,6 +211,7 @@ echo "Installing required system libraries..."
 # Install required packages
 install_package libisal-dev   # Required for FastP
 install_package libdeflate-dev
+install_package libhwy-dev
 install_package libz-dev    # Required for Bowtie2
 install_package zlib1g-dev
 install_package libc6-dev
@@ -221,6 +222,9 @@ install_package libproj-dev   # For R Package
 install_package libudunits2-dev
 install_package libgit2-dev  #For gert
 install_package libpq-dev  #For RPostgreSQL
+install_package libfontconfig1-dev  #Fixes gdtools, ragg, textshaping & ggplot extensions
+install_package libsqlite3-dev     #RSQLite and AnnotationHub/AnnotationDbi
+install_package libgeos-dev        # Required for spatial packages like sf
 #install_package gdal-bin	# Required for sf 
 #install_package libgdal-dev	# Includes gdal-config needed by R packages
 
@@ -250,6 +254,8 @@ install_package libeigen3-dev   # `tatami` uses Eigen
 install_package libboost-dev    # Often required for advanced C++ packages
 install_package libv8-dev      # Required for V8 Package 
 #install_package libfswatch-dev # For watcher
+# For ML Packages
+install_package libmagick++-dev
 # Document & Report Generation Dependencies (Required by R Markdown)
 install_package pandoc /usr/bin/pandoc
 
@@ -581,7 +587,12 @@ install_software() {
 }
 # Example installation commands for each software
 
-install_software "fastp" "$FASTP_PATH" "cd $FASTP_PATH && make clean && make"
+#install_software "fastp" "$FASTP_PATH" "cd $FASTP_PATH  && make clean && make"
+install_software "fastp" "$FASTP_PATH" "rm -rf $FASTP_PATH && git clone https://github.com/OpenGene/fastp.git $FASTP_PATH && cd $FASTP_PATH && \
+    git clone https://github.com/google/highway.git hwy_src && \
+    cd hwy_src && mkdir build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j$(nproc) && sudo make install && cd ../.. && \
+    rm -rf hwy_src && \
+    make clean && make"
 install_software "STAR" "$STAR_PATH" "cd $STAR_PATH && make STAR"
 install_software "bwa" "$BWA_PATH" "cd $BWA_PATH && CPATH=/usr/include LIBRARY_PATH=/lib/x86_64-linux-gnu LD_LIBRARY_PATH=/lib/x86_64-linux-gnu make"
 install_software "samtools" "$SAMTOOLS_PATH" "cd $SAMTOOLS_PATH && make"

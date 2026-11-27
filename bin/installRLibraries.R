@@ -132,12 +132,19 @@ installPkgs<- function(my_Pkgs,installIN,installFROM){
 
 # FUNCTION 2: To create PACKAGE file for Binaries
 checkBinaries<-function(folder_name){
-   # Flag to track if any file is corrupted
-  all_files_valid <- TRUE
   # Get the list of package files in the directory
   pkg_files <- list.files(folder_name, pattern = "\\.tar\\.gz$", full.names = TRUE)
   
-  cat("Total packages found:", length(pkg_files), "\n\n")
+  cat("Total packages found:", length(pkg_files), "\n")
+  
+  if (length(pkg_files) == 0) {
+    cat("WARNING: No .tar.gz packages found in folder!\n")
+    pkg_path <- file.path(folder_name, "PACKAGES")
+    if (!file.exists(pkg_path)) file.create(pkg_path)
+    return(invisible(FALSE))
+  }
+  # Flag to track if any file is corrupted
+  all_files_valid <- TRUE
   
   for (file in pkg_files) {
     cat("Checking file:", file, "\n")
@@ -146,11 +153,13 @@ checkBinaries<-function(folder_name){
       all_files_valid <- FALSE
     }
   }
+  cat("Debug: ",folder_name)
   # If all files are valid, create the PACKAGES file
   if (all_files_valid) {
     library(tools)
     cat("\nAll", length(pkg_files), "files are valid. Creating PACKAGES file.\n")
-    write_PACKAGES(pkg_files, dir = folder_name)
+    tools::write_PACKAGES(dir = folder_name, type = "source")
+      #write_PACKAGES(pkg_files, dir = folder_name)
   } else {
     cat("Some files are corrupted. Please re-download the corrupted files and rerun the script.\n")
   }
@@ -354,30 +363,58 @@ if(code_mode == "INSTALL")
   if(functionValue == "ALL") #ALL Packages 
   {
     
-      if(mode == "offline"){
-        #STEP 2: CHECK R VERSION
-        if (getRversion() == required_version) {
-          print("============================================")
-          print("----------INSTALLING CRAN PACKAGES----------")
-          print("============================================")
-          
-          #Install CRAN Packages (1st time) from local folder
-          installPkgs(my_cranPkgs,installIN,binaries_folder)
-          # Get compatible Bioconductor version for current R
+      # if(mode == "offline"){
+      #   #STEP 2: CHECK R VERSION
+      #   if (getRversion() == required_version) {
+      #     print("============================================")
+      #     print("----------INSTALLING CRAN PACKAGES----------")
+      #     print("============================================")
+      #     
+      #     #Install CRAN Packages (1st time) from local folder
+      #     installPkgs(my_cranPkgs,installIN,binaries_folder)
+      #     # Get compatible Bioconductor version for current R
+      #   
+      #       BiocManager::install(version = "3.22",lib=installIN, ask = FALSE, update=FALSE)
+      #     print("============================================")
+      #     print("----------INSTALLING BIOC PACKAGES----------")
+      #     print("============================================")
+      #     
+      #     installPkgs(my_biocPkgs,installIN,binaries_folder)
+      #     
+      #   } else {
+      #     stop(paste("R version", required_version, " is required."))
+      #   }
+      #   
+      #   
+      # }
+    if(mode == "offline"){
+      #STEP 2: CHECK R VERSION
+      if (getRversion() == required_version) {
+        print("============================================")
+        print("----------INSTALLING ALL PACKAGES (OFFLINE)---")
+        print("============================================")
         
-            BiocManager::install(version = "3.22",lib=installIN, ask = FALSE, update=FALSE)
-          print("============================================")
-          print("----------INSTALLING BIOC PACKAGES----------")
-          print("============================================")
-          
-          installPkgs(my_biocPkgs,installIN,binaries_folder)
-          
-        } else {
-          stop(paste("R version", required_version, " is required."))
-        }
+        # Combine CRAN and Bioc vectors and install together so R resolves dependencies
+        all_offline_pkgs <- unique(c(my_cranPkgs, my_biocPkgs))
         
+        install.packages(
+          all_offline_pkgs,
+          lib = installIN,
+          contriburl = paste("file://", binaries_folder, sep = ""),
+          type = "source",
+          dependencies = TRUE,
+          configure.vars = paste0("INCLUDE_DIR=", Sys.getenv("INCLUDE_DIR"), 
+                                  " LIB_DIR=", Sys.getenv("LIB_DIR"),
+                                  " CXXFLAGS=-Wno-error=format-security"),
+          ask = FALSE
+        )
         
+        print("Offline installation batch completed.")
+        
+      } else {
+        stop(paste("R version", required_version, " is required."))
       }
+    }
       else if(mode == "online"){
         
         print ("Online Installation: ")
@@ -431,7 +468,7 @@ if(code_mode == "INSTALL")
         pkg_list <- trimws(pkg_list)  # Remove leading/trailing whitespace
         for (pkg in pkg_list) { 
           if(pkg %in% pkg_names){
-            
+            options(timeout = 600)
             install.packages(pkg,lib = installIN , 
                              contriburl = paste("file://",binaries_folder,sep = ""),
                              dependencies = TRUE) 
@@ -452,7 +489,7 @@ if(code_mode == "INSTALL")
         for (pkg in pkg_list) { 
           
           if(pkg %in% pkg_names){
-            
+            options(timeout = 600)
             install.packages(pkg,lib = installIN , 
                              contriburl = paste("file://",binaries_folder,sep = ""),
                              dependencies = TRUE) 
@@ -469,9 +506,11 @@ if(code_mode == "INSTALL")
       pkg_list <- trimws(pkg_list)  # Remove leading/trailing whitespace
       
       if(cranPkgs == "YES"){
+        options(timeout = 600)
         install.packages(pkg_list, lib = installIN , repos = "http://cran.us.r-project.org",dependencies = TRUE)
         
       }else if(biocPkgs =="YES"){
+        options(timeout = 600)
         BiocManager::install(pkg_list, lib = installIN ,dependencies =TRUE, ask= FALSE , force = TRUE , verbose= TRUE )
         
         

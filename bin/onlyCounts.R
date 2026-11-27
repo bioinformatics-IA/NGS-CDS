@@ -34,11 +34,11 @@ if(runMode == "FOLDER"){
   # A list of data frames
   raw_counts<- map(f_files, read_in_feature_counts)
   print("Initial Read counts:")
-  print(raw_counts)
+  print(head(raw_counts))
   #Combined raw counts file (creates tibble)
   readcounts<- purrr::reduce(raw_counts, inner_join) 
   print("Combined rawcounts:")
-  print(readcounts)
+  print(head(readcounts))
   readcounts <- as.data.frame(readcounts) #Converting tibble into data.frame
   names(readcounts)  <- gsub(".star.Aligned.sortedByCoord.out.bam.*", "", names(readcounts) ) #removing bam extension
   names(readcounts)  <-basename( names(readcounts))

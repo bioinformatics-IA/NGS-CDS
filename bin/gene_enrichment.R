@@ -58,6 +58,11 @@ for (pkg in required_libs) {
   })
 }
 
+# [MOD] plotting helpers used below (via :: or directly). Attached when available; a missing one never aborts the run.
+for (pkg in c("enrichplot", "patchwork", "ggplotify", "stringr")) {
+  ok <- suppressWarnings(suppressPackageStartupMessages(require(pkg, character.only = TRUE, quietly = TRUE)))
+  cat(if (ok) "Loaded" else "WARNING: could not load", pkg, "\n")
+}
 ################################################################################
 #STEP1: INSTALLING/LOADING ORGANISM 
 organism<-myargs[4] #"org.Mm.eg.db"#
@@ -110,6 +115,19 @@ gmkeggPcutoff <- as.numeric(myargs[23])
 frmType <-myargs[3]
 analysis <- myargs[24]
 #filepath <- myargs[25]
+# [MOD] ------------------------------------------------------------------------
+# Optional extras (the 24 original arguments are unchanged):
+#   * any extra argument ending in ".Rmd" -> report template (default: gsea_report.Rmd next to this script)
+#   * extra argument "noreport"           -> do not create the PDF report
+topPathview      <- 3      # number of top KEGG pathways drawn with pathview (ORA and GSEA each)
+copyGSEAtoUpDown <- FALSE  # TRUE = also copy the GSEA results into Upregulated/ and Downregulated/
+if (is.na(eps)) eps <- 1e-10
+.scriptArg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+scriptDir  <- if (length(.scriptArg)) dirname(normalizePath(sub("^--file=", "", .scriptArg[1]), mustWork = FALSE)) else getwd()
+extraArgs  <- if (length(myargs) > 24) myargs[25:length(myargs)] else character(0)
+rmdArg     <- extraArgs[grepl("\\.Rmd$", extraArgs, ignore.case = TRUE)]
+reportRmd  <- if (length(rmdArg)) rmdArg[1] else file.path(scriptDir, "gsea_report.Rmd")
+makeReport <- !("noreport" %in% tolower(extraArgs))
 
 
 sink.reset <- function(){
@@ -119,18 +137,221 @@ sink.reset <- function(){
 }
 
 ################################################################################
+# [MOD] HELPER FUNCTIONS (new). The analysis code below keeps the original variable names;
+#       every change to it is marked with "[MOD]".
+################################################################################
+# Close every graphics device that is still open (a failed plot used to leave devices open)
+closeDevices <- function(){
+  for (d in rev(grDevices::dev.list())) try(grDevices::dev.off(d), silent = TRUE)
+  invisible(NULL)
+}
+
+# Draw one ggplot-like object into a PNG. A failing plot is reported and skipped; it never aborts the run.
+safePlot <- function(file, plotExpr, width = 11, height = 7){
+  tryCatch({
+    CairoPNG(file = file, width = width, height = height, units = "in", res = 300)
+    print(plotExpr)
+    invisible(dev.off())
+    cat(sprintf("Generated %s\n", file))
+  }, error = function(e){
+    closeDevices()
+    if (file.exists(file)) unlink(file)
+    cat(sprintf("[PLOT SKIPPED] %s : %s\n", file, substr(conditionMessage(e), 1, 200)))
+  })
+  invisible(NULL)
+}
+
+# Step runner: each analysis module runs inside runStep(). One failing module (e.g. the KEGG server being
+# offline) is logged and skipped instead of aborting everything after it. Status goes to Step_Status.csv.
+.stepEnv <- new.env()
+.stepEnv$log <- list()
+resetSteps <- function() .stepEnv$log <- list()
+runStep <- function(stepName, expr){
+  t0 <- Sys.time(); status <- "OK"; detail <- ""
+  cat(sprintf("\n>>> STEP: %s\n", stepName))
+  tryCatch(expr, error = function(e){
+    status <<- "FAILED"; detail <<- conditionMessage(e)
+    cat(sprintf("[STEP FAILED] %s : %s\n", stepName, conditionMessage(e)))
+    closeDevices()
+  })
+  .stepEnv$log[[length(.stepEnv$log) + 1]] <- data.frame(
+    Step = stepName, Status = status,
+    Seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1),
+    Detail = substr(gsub("[\r\n]+", " ", detail), 1, 300), stringsAsFactors = FALSE)
+  invisible(status == "OK")
+}
+writeSteps <- function(file){
+  if (length(.stepEnv$log)) write.csv(do.call(rbind, .stepEnv$log), file, row.names = FALSE)
+}
+
+# Diverging NES bar plot for a GSEA result (top activated / top suppressed terms by adjusted p-value)
+nesBarPlot <- function(res, title, topN = 10){
+  d <- as.data.frame(res)
+  d <- d[!is.na(d$NES), , drop = FALSE]
+  bad <- is.na(d$Description) | d$Description == ""
+  d$Description[bad] <- d$ID[bad]
+  pos <- d[d$NES > 0, , drop = FALSE]; pos <- head(pos[order(pos$p.adjust), , drop = FALSE], topN)
+  neg <- d[d$NES < 0, , drop = FALSE]; neg <- head(neg[order(neg$p.adjust), , drop = FALSE], topN)
+  d <- rbind(pos, neg)
+  if (nrow(d) == 0) stop("no terms with a non-zero NES")
+  d$Direction <- ifelse(d$NES > 0, "Activated (NES > 0)", "Suppressed (NES < 0)")
+  d <- d[order(d$NES), , drop = FALSE]
+  d$Label <- make.unique(stringr::str_wrap(d$Description, 50))
+  d$Label <- factor(d$Label, levels = d$Label)
+  ggplot(d, aes(x = NES, y = Label, fill = Direction)) +
+    geom_col() +
+    scale_fill_manual(values = c("Activated (NES > 0)" = "#B2182B", "Suppressed (NES < 0)" = "#2166AC")) +
+    labs(x = "Normalized Enrichment Score (NES)", y = NULL, title = title) +
+    theme_bw() +
+    theme(plot.title = element_text(face = "bold", size = 13, hjust = 0.5),
+          axis.text.y = element_text(size = 9), legend.position = "bottom")
+}
+
+
+
+
+
+# Pick the top terms (by p.adjust) until the combined gene count would exceed max_genes.
+pick_terms <- function(obj, max_terms = 15, max_genes = 60, min_terms = 3){
+  d <- as.data.frame(obj)
+  d <- d[order(d$p.adjust), , drop = FALSE]
+  gcol  <- if ("core_enrichment" %in% names(d)) "core_enrichment" else "geneID"   # GSEA vs ORA
+  genes <- strsplit(as.character(d[[gcol]]), "/")
+  seen <- character(0); keep <- integer(0)
+  for (i in seq_len(min(nrow(d), max_terms))) {
+    new <- union(seen, genes[[i]])
+    if (length(new) > max_genes && length(keep) >= min_terms) break
+    seen <- new; keep <- c(keep, i)
+  }
+  list(desc = d$Description[keep], n_terms = length(keep), n_genes = length(seen))
+}
+
+# Figures the original script did not draw: gene-level heat plot, term tree plot and (GSEA only) NES bar plot.
+extraPlots <- function(obj, prefix, kind = "ORA", fc = NULL, label = prefix){
+  n <- nrow(as.data.frame(obj))
+  if (n == 0) return(invisible(NULL))
+  
+  isReadable <- tryCatch(isTRUE(obj@readable), error = function(e) FALSE)
+  objR <- if (isReadable) obj else tryCatch(DOSE::setReadable(obj, OrgDb = get(organism), keyType = "ENTREZID"),
+                                            error = function(e) obj)
+  cat(sprintf("\nGenerating extra figures for %s...\n", prefix))
+  
+  # ---------------- HEAT PLOT ----------------
+  # GSEA core-enrichment lists are large, so allow fewer terms and a lower term floor
+  sel <- if (kind == "GSEA") pick_terms(objR, max_terms = 8,  max_genes = 80, min_terms = 2)
+  else                pick_terms(objR, max_terms = 15, max_genes = 60, min_terms = 3)
+  
+  heat_w   <- max(10, min(30, 0.25 * sel$n_genes + 5))   # width grows with number of genes
+  heat_h   <- max(4, 0.35 * sel$n_terms + 2.5)          # height grows with number of terms
+  gene_cex <- max(6, min(11, 14 - 0.1 * sel$n_genes))   # more genes -> slightly smaller, but never tiny
+  
+  heat_title <- paste(strwrap(
+    sprintf("%s: Gene-Level Heat Plot of the Top %d Terms (%d genes)", label, sel$n_terms, sel$n_genes),
+    width = floor(heat_w * 7)), collapse = "\n")
+  
+  safePlot(paste0(prefix, "_HeatPlot.png"),
+           enrichplot::heatplot(objR, showCategory = sel$desc, foldChange = fc) +
+             ggtitle(heat_title) +
+             ggplot2::scale_y_discrete(labels = function(x) vapply(x, function(s) paste(strwrap(s, 45), collapse = "\n"), character(1))) +
+             ggplot2::theme(
+               plot.title.position = "plot",            
+               plot.title = ggplot2::element_text(size = 12),
+               axis.text.x = ggplot2::element_text(angle = 90, hjust = 1, vjust = 0.5, size = gene_cex),
+               axis.text.y = ggplot2::element_text(size = 10)),
+           width = heat_w, height = heat_h)
+  
+  # ---------------- TREE PLOT ----------------
+  if (n >= 6) {
+    n_tree <- min(n, 20)
+    tree_h <- max(7, 0.4 * n_tree + 3)
+    safePlot(paste0(prefix, "_TreePlot.png"),
+             {
+               obj_t <- obj
+               # shorten long term names (keeping them unique) so the labels cannot run into each other
+               d_short <- ifelse(nchar(obj_t@result$Description) > 55,
+                                 paste0(substr(obj_t@result$Description, 1, 52), "..."), obj_t@result$Description)
+               obj_t@result$Description <- make.unique(d_short)
+               
+               x_tree <- enrichplot::pairwise_termsim(obj_t)
+               enrichplot::treeplot(x_tree, showCategory = n_tree,
+                                    nCluster = min(5, max(2, floor(n_tree / 4))),   # fewer clusters = fewer cluster labels
+                                    nWords = 3) +                                   # shorter cluster labels
+                 ggtitle(sprintf("%s: Hierarchical Clustering of Enriched Terms", label))
+             },
+             width = 15, height = tree_h)
+  }
+  
+  if (kind == "GSEA") {
+    safePlot(paste0(prefix, "_NESBarPlot.png"),
+             nesBarPlot(obj, sprintf("%s: Top Activated and Suppressed Terms", label)),
+             width = 11, height = 8)
+  }
+  invisible(NULL)
+}
+# # Figures the original script did not draw: gene-level heat plot, term tree plot and (GSEA only) NES bar plot.
+# extraPlots <- function(obj, prefix, kind = "ORA", fc = NULL, label = prefix){
+#   n <- nrow(as.data.frame(obj))
+#   if (n == 0) return(invisible(NULL))
+#   
+#   isReadable <- tryCatch(isTRUE(obj@readable), error = function(e) FALSE)
+#   
+#   objR <- if (isReadable) obj else tryCatch(DOSE::setReadable(obj, OrgDb = get(organism), keyType = "ENTREZID"),
+#                                             error = function(e) obj)
+#   cat(sprintf("\nGenerating extra figures for %s...\n", prefix))
+#   
+#   cat_limit <- if (kind == "GSEA") 5 else 15
+# 
+#     safePlot(paste0(prefix, "_HeatPlot.png"),
+#            enrichplot::heatplot(objR, showCategory = min(n, cat_limit), foldChange = fc) +
+#              ggtitle(sprintf("%s: Gene-Level Heat Plot of the Top Terms", label)),
+#            width = 20, height = 7.5)
+#   if (n >= 6) {
+#     safePlot(paste0(prefix, "_TreePlot.png"),
+#              {
+#                x_tree <- enrichplot::pairwise_termsim(obj)
+#                enrichplot::treeplot(x_tree, showCategory = min(n, 15)) +
+#                  ggtitle(sprintf("%s: Hierarchical Clustering of Enriched Terms", label))+
+#                  ggplot2::theme(
+#                    text = ggplot2::element_text(size = 8),          # Shrink overall text size
+#                    axis.text = ggplot2::element_text(size = 7)      # Shrink axis/node text
+#                  )
+#              },
+#              width = 16, height = 11)
+#   }
+#   if (kind == "GSEA") {
+#     safePlot(paste0(prefix, "_NESBarPlot.png"),
+#              nesBarPlot(obj, sprintf("%s: Top Activated and Suppressed Terms", label)),
+#              width = 11, height = 8)
+#   }
+#   invisible(NULL)
+# }
+################################################################################
 #GENE SET ENRICHMENT FUNCTION
 
-geneSetAnalysis<-function(deGenes,folderN,analysis_type){ 
+geneSetAnalysis<-function(deGenes,folderN,analysis_type,mode="ORA"){ 
+
+  # [MOD] mode = "ORA"  : over-representation of the supplied DE genes (called once for Upregulated, once for Downregulated)
+  #       mode = "GSEA" : ranking-based enrichment on the FULL ranked list. It does not depend on the Up/Down split,
+  #                       so it is run once per analysis (folder GSEA) instead of twice with identical results.
+  #       mode = "BOTH" : the original behaviour (ORA + GSEA in the same folder)
+  doORA  <- mode %in% c("ORA", "BOTH")
+  doGSEA <- mode %in% c("GSEA", "BOTH")
+  resetSteps()
+  runStats <- list()
 
   cat("\n====================================================================\n")
   cat(sprintf("[PROCESS STARTED] INITIALIZING GSEA WORKFLOW FOR: %s\n", analysis_type))
   cat("====================================================================\n")
   cat(sprintf("Input Gene Identifier Type: %s\n", frmType))
    
+  # [MOD] species-aware BioMart settings (the original code was hard-coded to the human dataset, so
+  #       mouse / rat identifiers were looked up in the wrong species)
+  martDataset <- switch(org, hsa = "hsapiens_gene_ensembl", mmu = "mmusculus_gene_ensembl",
+                        rno = "rnorvegicus_gene_ensembl", NA_character_)
+  symAttr     <- if (org == "hsa") "hgnc_symbol" else "external_gene_name"
     frmType_map <- list(
     "ENSEMBL"  = list(biomart = "ensembl_gene_id", dbi = "ENSEMBL"),
-    "SYMBOL"   = list(biomart = "hgnc_symbol",      dbi = "SYMBOL"),
+    "SYMBOL"   = list(biomart = symAttr,          dbi = "SYMBOL"),  # [MOD] was "hgnc_symbol"
     "ENTREZID" = list(biomart = "entrezgene_id",    dbi = "ENTREZID"),
     "UNIPROT"  = list(biomart = "uniprotswissprot",  dbi = "UNIPROT")
   )
@@ -152,6 +373,12 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   # Track the initial number of raw input features:
   initial_bg_count <- length(unique(names(global_raw_list)))
   cat(sprintf("Total raw background genes loaded from dataset: %d\n", initial_bg_count))
+  # [MOD] the DE genes get their Ensembl version suffix removed further below; do the same for the
+  #       background list, otherwise versioned IDs (ENSG00000000003.14) cannot be found in the OrgDb
+  if (dbi_keytype == "ENSEMBL") {
+    names(global_raw_list) <- sub("\\..*", "", names(global_raw_list))
+    global_raw_list <- global_raw_list[!duplicated(names(global_raw_list))]
+  }
   cat(" Querying AnnotationDbi for local background database mapping....\n")
   global_mapping <- suppressMessages(AnnotationDbi::select(
     get(organism), 
@@ -182,6 +409,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     AbsLogFC = abs(as.numeric(global_raw_list))
   )
   prep_df <- merge(prep_df, global_mapping, by.x = "Key", by.y = dbi_keytype)
+  # [MOD] merge() drops the key column when the input IDs already are Entrez IDs
+  if (dbi_keytype == "ENTREZID") prep_df$ENTREZID <- prep_df$Key
   prep_df <- prep_df[order(prep_df$AbsLogFC, decreasing = TRUE), ]
   
   dedup_gsea_df <- prep_df[!duplicated(prep_df$ENTREZID), ]
@@ -189,6 +418,10 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   cat(sprintf("Combined data frame rows after merge processing           : %d\n", nrow(prep_df)))
   cat(sprintf("Redundant shared-destination Entrez rows removed          : %d\n", nrow(prep_df) - nrow(dedup_gsea_df)))
   cat(sprintf("Final un-duplicated background genes saved into rank list : %d\n", nrow(dedup_gsea_df)))
+  runStats$background_input    <- initial_bg_count
+  runStats$background_mapped   <- final_mapped_count
+  runStats$background_unmapped <- removed_count
+  runStats$background_ranked   <- nrow(dedup_gsea_df)
   cat("============================================================\n\n")
    # Create the final ordered vector clusterProfiler's GSEA functions demand
   geneList <- dedup_gsea_df$LogFC
@@ -199,18 +432,19 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   #                     Global Gene List Completed
   #-----------------------------------------------------------------------------
   
+  if (doORA) {   # [MOD] DE-gene identifier mapping is only needed for over-representation (ORA)
   cat("-----------------------------------------------------------------------------\n")
   cat("                        PREPARING DE GENES LIST FOR GSEA                     \n")
   cat("-----------------------------------------------------------------------------\n")
   
   
   # CALCULATING UNIPROT, ENTERZID, SYMBOL, ENSEMBL ACCORDING TO frmType  
-  toTypeOptions <- list(
-    ensembl_gene_id = c("uniprotswissprot", "hgnc_symbol", "entrezgene_id"),
-    hgnc_symbol = c("ensembl_gene_id", "uniprotswissprot", "entrezgene_id"),
-    entrezgene_id = c("uniprotswissprot", "hgnc_symbol", "ensembl_gene_id"),
-    uniprotswissprot = c("ensembl_gene_id", "hgnc_symbol", "entrezgene_id")
-  )
+  toTypeOptions <- setNames(list(                      # [MOD] symbol attribute depends on the species
+    c("uniprotswissprot", symAttr, "entrezgene_id"),
+    c("ensembl_gene_id", "uniprotswissprot", "entrezgene_id"),
+    c("uniprotswissprot", symAttr, "ensembl_gene_id"),
+    c("ensembl_gene_id", symAttr, "entrezgene_id")
+  ), c("ensembl_gene_id", symAttr, "entrezgene_id", "uniprotswissprot"))
 
   # Remove version suffix from Ensembl IDs
   if (frmType == "ensembl_gene_id") {
@@ -232,13 +466,13 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     mirrors <- c("www", "useast", "asia")
     mart <- NULL
     
-    for (m in mirrors) {
+    for (m in if (is.na(martDataset)) character(0) else mirrors) {   # [MOD] no web query for unsupported species
       cat(sprintf("Attempting connection via mirror: '%s'...\n", m))
       tryCatch({
         if (m == "www") {
-          mart <- useMart("ensembl", dataset = "hsapiens_gene_ensembl")
+          mart <- useMart("ensembl", dataset = martDataset)   # [MOD] was hard-coded to human
         } else {
-          mart <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl", mirror = m)
+          mart <- useEnsembl(biomart = "genes", dataset = martDataset, mirror = m)   # [MOD] was hard-coded to human
         }
         if (!is.null(mart)) {
           cat(sprintf("Success! Connected using the '%s' server.\n", m))
@@ -271,7 +505,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
       cat("\n[NOTICE] Ensembl web services failed! Swapping immediately to local database mapping via AnnotationDbi...\n")
       
       # Mirror the exact biomaRt system naming convention to match your code downstream
-      dbi_map <- c(ensembl_gene_id = "ENSEMBL", hgnc_symbol = "SYMBOL", entrezgene_id = "ENTREZID", uniprotswissprot = "UNIPROT")
+      dbi_map <- c("ENSEMBL", "SYMBOL", "ENTREZID", "UNIPROT")                      # [MOD] species-aware symbol attribute
+      names(dbi_map) <- c("ensembl_gene_id", symAttr, "entrezgene_id", "uniprotswissprot")
       
       # Check valid keys in local database to avoid fatal .testForValidKeys error
       db_obj <- get(organism)
@@ -349,6 +584,9 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     cat(sprintf("-> Total database structural query rows returned : %d\n", nrow(bm_res)))
     cat(sprintf("-> DE genes successfully localized in database  : %d\n", length(mapped_genes)))
     cat(sprintf("-> DE genes totally absent from database record   : %d\n", length(unmapped_genes)))
+    runStats$de_input    <- length(deGenes$genes)
+    runStats$de_mapped   <- length(mapped_genes)
+    runStats$de_unmapped <- length(unmapped_genes)
     cat("=======================================================\n")
     
     cat(sprintf("Mapped DE genes (%d):\n", length(mapped_genes)))
@@ -417,6 +655,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   
   # Merge res_df2 with duplicate_ids based on the frmType column (e.g., ENSEMBL)
   res_df2 <- merge(res_df2, deduplicated_res, by.x = "genes", by.y = frmType, all.x = TRUE)
+  # [MOD] merge() drops the key column when the input IDs already are Entrez IDs
+  if (frmType == "entrezgene_id") res_df2$entrezgene_id <- res_df2$genes
  
    cat("Removing rows with missing (NA), blank, or 'N/A' Entrez Gene IDs...")
   res_df2 <- res_df2[!is.na(res_df2$entrezgene_id) & 
@@ -456,6 +696,7 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   cat(sprintf("-> Unique mapped genes containing expression logs: %d\n", initial_len))
   cat(sprintf("-> Invalid annotations dropped (missing or 'N/A' Entrez IDs): %d\n", na_dropped))
   cat(sprintf("-> Total processed DE genes passing to clusterProfiler GSEA : %d\n", length(de_vector)))
+  runStats$de_with_entrez <- length(de_vector)
   cat("============================================================\n\n")
   
   
@@ -478,14 +719,17 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   cat(sprintf("Final functional Entrez ID array ready for pathway analysis: %d\n", length(de_genes_only)))
   cat(paste(de_genes_only, collapse = ", "), "\n")
 
+  }   # [MOD] end if (doORA)
   # PIPELINE AUTODETECTION: HANDLING TIES DYNAMICALLY
   # ----------------------------------------------------------------------------
   # 1. Check if there are duplicate ranking statistics in the incoming dataset
+  runStats$rank_ties_pct <- 0
   total_elements <- length(geneList)
   unique_elements <- length(unique(geneList))
   
   if (unique_elements < total_elements) {
     tie_percentage <- ((total_elements - unique_elements) / total_elements) * 100
+    runStats$rank_ties_pct <- round(tie_percentage, 2)
     cat(sprintf("Duplicate values detected (%0.2f%% of list).\nApplying microscopic tie-breaker amount = 1e-7...\n", tie_percentage))
     
     # Apply deterministic jitter only because ties exist
@@ -502,11 +746,29 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   
   
   cat(sprintf("Final background geneList prepared successfully. Length: %d\n\n", length(geneList)))
+  # [MOD] background (universe) for over-representation = all tested genes. The original code had this
+  #       commented out (#universe = geneUniverse), i.e. the universe silently defaulted to every gene in the database.
+  geneUniverse <- names(geneList)
+  if (doORA) geneUniverse <- unique(c(geneUniverse, de_genes_only))
+  runStats$universe_size   <- length(geneUniverse)
+  runStats$ranked_genes    <- length(geneList)
+  runStats$ranked_positive <- sum(geneList > 0)
+  runStats$ranked_negative <- sum(geneList < 0)
+
+  if (doGSEA) {   # [MOD] ranked list saved as a table (used by the report)
+    gl_symbols <- tryCatch(suppressMessages(AnnotationDbi::mapIds(get(organism), keys = names(geneList),
+                                                                  column = "SYMBOL", keytype = "ENTREZID",
+                                                                  multiVals = "first")),
+                           error = function(e) rep(NA_character_, length(geneList)))
+    write.csv(data.frame(ENTREZID = names(geneList), SYMBOL = unname(gl_symbols), Rank = unname(geneList)),
+              "GSEA_RankedGeneList.csv", row.names = FALSE)
+  }
   
   #########################################################  
   # 1) GO classification: GO profile at a specific level
   ########################################################
   
+  if (doORA) runStep("1: groupGO classification", {   # [MOD] module isolated + ORA only
   cat("\n1: Starting  groupGO Functional Classification Analysis\n")
   # Define a mapping between ontology types and levels
   ontology_levels <- list("BP" = 1, "MF" = 2, "CC" = 3)
@@ -539,7 +801,6 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
       sink.reset()
       
     
-    CairoPNG(file = paste("GroupGO_BarPlots.png"), width = 15, height = 7, units = "in", res = 300)
     
     
     p_temp <- barplot(groupGO_results[[ont]], drop = TRUE,  showCategory = min(nrow(groupGO_results_df), 20))
@@ -567,6 +828,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     }#for
     
     # Arrange both plots in a 1x2 grid
+    # [MOD] the device used to be opened inside the loop (3 devices, 1 closed -> blank/overwritten PNG)
+    CairoPNG(file = "GroupGO_BarPlots.png", width = 15, height = 7, units = "in", res = 300)
     grid.arrange(barplots_list[["CC"]],barplots_list[["MF"]],barplots_list[["BP"]], ncol = 3)
     
     invisible(dev.off())
@@ -631,13 +894,15 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
   }
   
   
+  })   # [MOD] end groupGO step
   ##############################################################################  
   # 2) enrichGO: For GO over-representation analysis
   ##############################################################################
+  if (doORA) runStep("2: enrichGO", {   # [MOD]
   print("2: STARTING GO OVER-REPRESENTATION ANALYSIS (enrichGO)")
   
   ego <- enrichGO(gene= de_genes_only, #a vector of enterz gene id
-                  #universe      = geneUniverse,
+                  universe      = geneUniverse,   # [MOD] was commented out
                   OrgDb         = organism,
                   ont           = enrichSub,#enrichSubenrichSub
                   pAdjustMethod = enrichP,#enrichP
@@ -764,15 +1029,20 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     
     invisible(dev.off())
     
+    # [MOD] additional figures
+    extraPlots(ego, "enrichGO", "ORA", geneList, "GO Over-Representation")
+    if (enrichSub != "ALL") safePlot("enrichGO_GoPlot.png", enrichplot::goplot(ego), 12, 9)
   } else {
     cat("[NOTICE] No enriched pathways found above the specified cutoffs in enrichGO analysis.\n")
   }
+  })   # [MOD] end enrichGO step
   ###############################################################################
   # 3) gseGO: GO Gene Set Enrichment Analysis
   ###############################################################################
 
   cat("============================================================\n\n")
 
+  if (doGSEA) runStep("3: gseGO", {   # [MOD]
    print("3: STARTING GO GENE SET ENRICHMENT ANALYSIS (gseGO)")
   # gse <- gseGO(geneList=geneList,
   #              ont =gseSub, # BP,MF,CC,ALL
@@ -810,7 +1080,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     pvalueCutoff  = gsePcutoff,
     pAdjustMethod = gseP,
     verbose       = TRUE,
-    by            = gseBy
+    by            = gseBy,
+    eps           = eps   # [MOD] the eps argument was parsed but never used
   )
   
   gse_df <- as.data.frame(gse)
@@ -826,7 +1097,7 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     gse_df$Description <- matched_terms
   }
   cat("Converting internal gene IDs to readable symbols for CnetPlot...\n")
-  gse <- DOSE::setReadable(gse, 
+  if (nrow(gse_df) > 0) gse <- DOSE::setReadable(gse,   # [MOD] skip when the result is empty
                                             OrgDb = get(organism), 
                                             keyType = "ENTREZID")
   
@@ -973,6 +1244,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
 
           invisible(dev.off())
         }
+        # [MOD] additional figures
+        extraPlots(gse, "gseGO", "GSEA", geneList, "GO GSEA")
   #############################TESTTING ABOVE
   }#endif
   else {
@@ -981,15 +1254,18 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
 
   
   
+  })   # [MOD] end gseGO step
    # ###############################################################################
   # 4) enrichKEGG: KEGG pathway over-representation analysis
+  if (doORA) runStep("4: enrichKEGG", {   # [MOD]
   print("4: STARTING KEGG OVER-REPRESENTATION ANALYSIS (enrichKEGG)")
   ekegg <- NULL
   tryCatch({
   ekegg <- enrichKEGG(gene = de_genes_only,
                       organism = org,
                       pvalueCutoff=enrichPcutoff1,
-                      pAdjustMethod=enrichP1) #,use_internal_data = TRUE  removed as it triggers kegg.db
+                      pAdjustMethod=enrichP1,
+                      universe=geneUniverse) #,use_internal_data = TRUE  removed as it triggers kegg.db   # [MOD] universe added
   }, error = function(e) {
    
     cat("[NETWORK EXCEPTION] KEGG Server dropped the connection or is offline!\n")
@@ -1113,6 +1389,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     
     invisible(dev.off())
     
+    # [MOD] additional figures
+    extraPlots(ekegg, "enrichKEGG", "ORA", geneList, "KEGG Pathway Over-Representation")
     #  pathwayID<-ekegg@result$ID[1]
     
     #Pathway Diagram
@@ -1127,8 +1405,10 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     cat(" - KEGG server/network instability\n")  
   }#else
   
+  })   # [MOD] end enrichKEGG step
   ###############################################################################
   # 5) gseKEGG: KEGG pathway gene set enrichment analysis
+  if (doGSEA) runStep("5: gseKEGG", {   # [MOD]
   print("5: STARTING KEGG PATHWAY GENE SET ENRICHMENT ANALYSIS (gseKEGG)")
     
   tryCatch({
@@ -1137,7 +1417,8 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
                        organism     = org,#keggOrg,
                        pvalueCutoff = gsePcutoff1,
                        pAdjustMethod = gseP1,
-                       keyType = "ncbi-geneid"
+                       keyType = "ncbi-geneid",
+                       eps = eps   # [MOD]
     )
     
     if (!is.null(gsekegg) && nrow(as.data.frame(gsekegg)) != 0){
@@ -1233,32 +1514,38 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
       invisible(dev.off())
       
       
+      # [MOD] additional figures
+      extraPlots(gsekegg, "gseKEGG", "GSEA", geneList, "KEGG Pathway GSEA")
     }#endif
     else {
       cat("[WARNING] No significant gseKEGG pathways detected under current filtering thresholds.\n")
     }
   }, error = function(e) {
     cat("[RUNTIME ERROR] KEGG GSEA structural calculation dropped out:", conditionMessage(e), "\n")
+    closeDevices()   # [MOD]
   
   })
   
   
+  })   # [MOD] end gseKEGG step
   ###############################################################################
   
   ###############################################################################
   #6) enrichMKEGG: KEGG module over-representation analysis
+  if (doORA) runStep("6: enrichMKEGG", {   # [MOD]
   print("6: STARTING KEGG MODULE OVER-REPRESENTATION ANALYSIS (enrichMKEGG)")
   mkk <- NULL
   tryCatch({
   mkk <- enrichMKEGG(gene = de_genes_only,
                      organism = org,
                      pvalueCutoff = mkeggPcutoff,
-                     qvalueCutoff = mkeggPcutoff,
-                     pAdjustMethod = enrichP1
+                     qvalueCutoff = mkeggQcutoff,   # [MOD] was mkeggPcutoff (mkeggQcutoff, arg 22, was never used)
+                     pAdjustMethod = enrichP1,
+                     universe = geneUniverse   # [MOD]
   )
   }, error = function(e) {
     cat("[NETWORK EXCEPTION] KEGG Module Server connection dropped during ORA!\n")
-    emkegg <<- NULL
+    mkk <<- NULL   # [MOD] was "emkegg", a variable that is never used
   })
   
   if (!is.null(mkk) && nrow(as.data.frame(mkk)) != 0){
@@ -1358,12 +1645,16 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     print(final_upset)
     
     invisible(dev.off())
+    # [MOD] additional figures
+    extraPlots(mkk, "enrichMKEGG", "ORA", geneList, "KEGG Module Over-Representation")
     #  browseKEGG(mkk_result, pathwayID = "M00123")  # M00123 is an example module
   } else{
     cat("None of the input genes are annotated in KEGG modules. Skipping enrichMKEGG.\n")
   }
+  })   # [MOD] end enrichMKEGG step
   ##############################################################################
   # 7) gseMKEGG
+  if (doGSEA) runStep("7: gseMKEGG", {   # [MOD]
   print("7: STARTING KEGG MODULE GENE SET ENRICHMENT ANALYSIS (gseMKEGG)")
   
   
@@ -1532,255 +1823,263 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
     
     
     
+    # [MOD] additional figures
+    extraPlots(mkk2, "gseMKEGG", "GSEA", geneList, "KEGG Module GSEA")
     }else {
     cat("No significant KEGG module enrichment or mapping failed.\n")
   }#endif
   
   
-  cat("\n Initiating Molecular Pathway Visualization Layout...\n")
-  
-  # 1. Automatically grab the top enriched pathway ID from your KEGG data frame
-  # (Works with either ORA 'ekegg_df' or GSEA 'keggGSEA_df')
-  if (exists("ekegg_df") && nrow(ekegg_df) > 0) {
-    top_pathway_id <- ekegg_df$ID[1] 
-  } else if (exists("gsekegg_df") && nrow(gsekegg_df) > 0) {
-    top_pathway_id <- gsekegg_df$ID[1]
-  } else {
-    top_pathway_id <- NULL
-    cat("[WARNING] No enriched KEGG pathways found to map with Pathview.\n")
-  }
-  
-  if (!is.null(top_pathway_id)) {
-    # Strip away any letters from the ID to make it clean for pathview (e.g., "hsa04110" -> "04110")
-    clean_pathway_id <- gsub("[a-zA-Z]", "", top_pathway_id)
-    
-    cat(sprintf("[PATHVIEW] Downloading and rendering structural overlay map for ID: %s\n", clean_pathway_id))
-    
-    # 2. Render the pathway layout map
-    pathview(
-      gene.data  = geneList,           # Uses your full background ranked list with Entrez IDs
-      pathway.id = clean_pathway_id,   # The top pathway ID
-      species    = org,                # Dynamically maps your three-letter code variable (e.g., "hsa")
-      limit      = list(gene = max(abs(geneList)), cpd = 1), 
-      bins       = list(gene = 20, cpd = 20)
-    )
-    cat(sprintf("[PATHVIEW] Success! Check your working folder for '%s%s.pathview.png'.\n", org, clean_pathway_id))
-  }
+  })   # [MOD] end gseMKEGG step
   
   #-------------------------------------------------------------------------------
   #                         PATHWAY ANALYSIS
   #-------------------------------------------------------------------------------
-  cat("\nInitiating Molecular Pathway Visualization Layout...\n")
-  
-  # ==========================================
-  # BLOCK 1: Process ORA (ekegg_df)
-  # ==========================================
-  if (exists("ekegg_df") && nrow(ekegg_df) > 0) {
-    # 1. Sort by adjusted p-value to ensure top is actually most significant
-    ekegg_df <- ekegg_df[order(ekegg_df$p.adjust), ]
-    top_ora_id <- ekegg_df$ID[1]
-    
-    # Clean the ID (e.g., "hsa04110" -> "04110")
-    clean_ora_id <- gsub("[a-zA-Z]", "", top_ora_id)
-    
-    cat(sprintf("[PATHVIEW - ORA] Rendering map for top ORA ID: %s\n", clean_ora_id))
-    
-    # Render the ORA pathway map
-    pathview(
-      gene.data  = geneList,           
-      pathway.id = clean_ora_id,       
-      species    = org,                
-      limit      = list(gene = max(abs(geneList)), cpd = 1), 
-      bins       = list(gene = 20, cpd = 20)
-    )
-    # Appending '_ORA' to let you know which analysis generated this image
-    cat(sprintf("[PATHVIEW] Success! Saved ORA map as '%s%s.pathview.png'.\n", org, clean_ora_id))
-  } else {
-    cat("[INFO] No ORA (ekegg_df) data found for Pathview.\n")
+  # [MOD] The original rendered the same top pathway up to three times, and an unreachable KEGG server aborted
+  #       everything after this point. Now the top 'topPathview' ORA and GSEA pathways are rendered once each and
+  #       every call is protected.
+  renderPathview <- function(df, label){
+    if (is.null(df) || nrow(df) == 0) {
+      cat(sprintf("[INFO] No %s KEGG data found for Pathview.\n", label))
+      return(invisible(NULL))
+    }
+    df <- df[order(df$p.adjust), ]
+    for (pid in head(df$ID, topPathview)) {
+      # Clean the ID (e.g., "hsa04110" -> "04110")
+      clean_id <- gsub("[a-zA-Z]", "", pid)
+      cat(sprintf("[PATHVIEW - %s] Rendering map for %s%s\n", label, org, clean_id))
+      tryCatch({
+        pathview(
+          gene.data  = geneList,           # full background ranked list with Entrez IDs
+          pathway.id = clean_id,
+          species    = org,                # three-letter KEGG code (e.g., "hsa")
+          limit      = list(gene = max(abs(geneList)), cpd = 1),
+          bins       = list(gene = 20, cpd = 20)
+        )
+        cat(sprintf("[PATHVIEW] Success! Saved '%s%s.pathview.png'.\n", org, clean_id))
+      }, error = function(e) cat(sprintf("[PATHVIEW SKIPPED] %s%s : %s\n", org, clean_id, conditionMessage(e))))
+    }
+    invisible(NULL)
   }
-  
-  # --- Visual Separator ---
-  cat(paste0("\n", paste(rep("-", 60), collapse=""), "\n"))
-  
-  # ==========================================
-  # BLOCK 2: Process GSEA (keggGSEA_df) gsekegg_df
-  # ==========================================
-  if (exists("gsekegg_df") && nrow(gsekegg_df) > 0) {
-    # 1. Sort by adjusted p-value
-    gsekegg_df <- gsekegg_df[order(gsekegg_df$p.adjust), ]
-    top_gsea_id <- gsekegg_df$ID[1]
-    
-    # Clean the ID
-    clean_gsea_id <- gsub("[a-zA-Z]", "", top_gsea_id)
-    
-    cat(sprintf("[PATHVIEW - GSEA] Rendering map for top GSEA ID: %s\n", clean_gsea_id))
-    
-    # Render the GSEA pathway map
-    pathview(
-      gene.data  = geneList,           
-      pathway.id = clean_gsea_id,       
-      species    = org,                
-      limit      = list(gene = max(abs(geneList)), cpd = 1), 
-      bins       = list(gene = 20, cpd = 20)
-    )
-    cat(sprintf("[PATHVIEW] Success! Saved GSEA map as '%s%s.pathview.png'.\n", org, clean_gsea_id))
-  } else {
-    cat("[INFO] No GSEA (gsekegg_df) data found for Pathview.\n")
-  }
-  
+  closeDevices()
+  ekegg_df_arg   <- if (exists("ekegg_df",   inherits = FALSE)) ekegg_df   else NULL
+  gsekegg_df_arg <- if (exists("gsekegg_df", inherits = FALSE)) gsekegg_df else NULL
+  if (doORA)  runStep("Pathview (ORA)",  renderPathview(ekegg_df_arg,   "ORA"))
+  if (doGSEA) runStep("Pathview (GSEA)", renderPathview(gsekegg_df_arg, "GSEA"))
+
   #-------------------------------------------------------------------------------
   #                         REACTOME PATHWAY INTEGRATION
   #-------------------------------------------------------------------------------
- 
   # Map your 3-letter 'org' variable to Reactome's full-name requirements
- 
-  if (org == "mmu") reactome_organism <- "mouse"
-  if (org == "rno") reactome_organism <- "rat"
-  if (org == "hsa") reactome_organism <- "human"
-  cat(sprintf("\n[REACTOME] Executing Profiling Step on '%s' Space...\n", reactome_organism))
-  
-  # ---- 1. Over-Representation Analysis (ORA) ----
-  reactome_enrich <- enrichPathway(
-    gene         = de_genes_only,      # Character vector of significant Entrez IDs
-    organism     = reactome_organism, 
-    pvalueCutoff = 0.05,
-    readable     = TRUE                # Flips Entrez IDs back to reader-friendly Gene Symbols
-  )
-  
-  # ---- 2. Gene Set Enrichment Analysis (GSEA) ----
-  reactome_gsea <- gsePathway(
-    geneList     = geneList,           # Your globally ranked numeric vector
-    organism     = reactome_organism,
-    pvalueCutoff = 0.05,
-    verbose      = FALSE
-  )
-  
-  # Convert objects to data frames for safe downstream evaluations
-  reactome_enrich_df <- as.data.frame(reactome_enrich)
-  reactome_gsea_df   = as.data.frame(reactome_gsea)
-  
-  # ---- 3. Generating Visualization Assays ----
-  if (nrow(reactome_enrich_df) > 0) {
-    cat("Generating Reactome_DotPlot.png\n")
-    CairoPNG(file = "Reactome_DotPlot.png", width = 11, height = 7, units = "in", res = 300)
-    print(
-      dotplot(reactome_enrich, showCategory = min(nrow(reactome_enrich_df), 20), 
-              title = "Reactome Frameworks: Pathway Over-Representation Mapping Profiles") +
-        scale_y_discrete(labels = function(x) stringr::str_wrap(x, width = 50),
-                         expand = expansion(add = c(1, 1))) +
-        theme(
-          plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
-          axis.text.y = element_text(size = 8.5),
-          plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm")
-        )
-    )
-    invisible(dev.off())
-  }#end-if
-  
-  # ---- 3. Generating GSEA Visualization Assays ----
-  if (nrow(reactome_gsea_df) > 0) {
-    cat("Generating Reactome_GSEA_DotPlot.png\n")
-    # 1. Increase the height of the canvas slightly to stretch out the y-axis
-    CairoPNG(file = "Reactome_GSEA_DotPlot.png", width = 13, height = 9, units = "in", res = 300)
-    print(
-      dotplot(reactome_gsea, showCategory = min(nrow(reactome_gsea_df), 20), split = ".sign",
-              title = "Reactome Frameworks: Pathway GSEA Mapping Profiles") +
-        # 2. Lower the wrap width to 45 so long phrases split more cleanly 
-        scale_y_discrete(labels = function(x) stringr::str_wrap(x, width = 70)) +
-        theme(plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
-          # 3. Reduce the y-axis font size slightly (from 8.5 to 7.5)
-          axis.text.y = element_text(size = 8.5, lineheight = 0.8), 
-          # 4. Add subtle spacing between the facets if needed
-          panel.spacing = unit(1.5, "lines"),
-          
-          plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm")
-        )
-    )
-    invisible(dev.off())
+  # [MOD] unsupported organisms are skipped (the original crashed with "object 'reactome_organism' not found")
+  reactome_organism <- switch(org, hsa = "human", mmu = "mouse", rno = "rat", dre = "zebrafish",
+                              dme = "fly", cel = "celegans", sce = "yeast", NA_character_)
+
+  if (is.na(reactome_organism)) {
+    cat(sprintf("\n[REACTOME] Skipped: KEGG organism '%s' is not supported by ReactomePA.\n", org))
+  } else {
+    cat(sprintf("\n[REACTOME] Executing Profiling Step on '%s' Space...\n", reactome_organism))
+
+    # ---- 1. Over-Representation Analysis (ORA) ----
+    if (doORA) runStep("Reactome ORA", {
+      reactome_enrich <- enrichPathway(
+        gene         = de_genes_only,      # Character vector of significant Entrez IDs
+        organism     = reactome_organism,
+        pvalueCutoff = 0.05,
+        universe     = geneUniverse,       # [MOD] all tested genes as background
+        readable     = TRUE                # Flips Entrez IDs back to reader-friendly Gene Symbols
+      )
+      reactome_enrich_df <- as.data.frame(reactome_enrich)
+
+      if (nrow(reactome_enrich_df) > 0) {
+        write.csv(reactome_enrich_df, "Reactome_ORA_Results.csv", row.names = FALSE)   # [MOD] table was not saved before
+        sink.reset()
+        cat("Generating Reactome_DotPlot.png\n")
+        safePlot("Reactome_DotPlot.png",
+          dotplot(reactome_enrich, showCategory = min(nrow(reactome_enrich_df), 20),
+                  title = "Reactome Frameworks: Pathway Over-Representation Mapping Profiles") +
+            scale_y_discrete(labels = function(x) stringr::str_wrap(x, width = 50),
+                             expand = expansion(add = c(1, 1))) +
+            theme(
+              plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
+              axis.text.y = element_text(size = 8.5),
+              plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm")
+            ),
+          width = 11, height = 7)
+
+        # [MOD] additional figures
+        safePlot("Reactome_BarPlot.png",
+          barplot(reactome_enrich, showCategory = min(nrow(reactome_enrich_df), 20)) +
+            ggtitle("Reactome Pathways: Top Terms by Gene Count"), width = 11, height = 7)
+        if (nrow(reactome_enrich_df) >= 2) {
+          safePlot("Reactome_EMAPlot.png",
+            enrichplot::emapplot(enrichplot::pairwise_termsim(reactome_enrich),
+                                 showCategory = min(nrow(reactome_enrich_df), 20)) +
+              ggtitle("Reactome Pathways: Term Similarity Network"), width = 12, height = 9)
+        }
+        safePlot("Reactome_CnetPlot.png",
+          cnetplot(reactome_enrich, showCategory = min(nrow(reactome_enrich_df), 10), foldChange = geneList) +
+            ggtitle("Reactome Pathways: Gene-Concept Network"), width = 13, height = 9)
+        extraPlots(reactome_enrich, "Reactome", "ORA", geneList, "Reactome Over-Representation")
+      } else {
+        cat("[NOTICE] No enriched Reactome pathways found above the specified cutoffs.\n")
+      }
+    })
+
+    # ---- 2. Gene Set Enrichment Analysis (GSEA) ----
+    if (doGSEA) runStep("Reactome GSEA", {
+      reactome_gsea <- gsePathway(
+        geneList     = geneList,           # Your globally ranked numeric vector
+        organism     = reactome_organism,
+        pvalueCutoff = 0.05,
+        eps          = eps,
+        verbose      = FALSE
+      )
+      reactome_gsea_df <- as.data.frame(reactome_gsea)
+
+      if (nrow(reactome_gsea_df) > 0) {
+        reactome_gsea <- tryCatch(DOSE::setReadable(reactome_gsea, OrgDb = get(organism), keyType = "ENTREZID"),
+                                  error = function(e) reactome_gsea)   # [MOD] gene symbols in the saved table
+        reactome_gsea_df <- as.data.frame(reactome_gsea)
+        write.csv(reactome_gsea_df, "Reactome_GSEA_Results.csv", row.names = FALSE)   # [MOD] table was not saved before
+        sink.reset()
+        cat("Generating Reactome_GSEA_DotPlot.png\n")
+        safePlot("Reactome_GSEA_DotPlot.png",
+          dotplot(reactome_gsea, showCategory = min(nrow(reactome_gsea_df), 20), split = ".sign",
+                  title = "Reactome Frameworks: Pathway GSEA Mapping Profiles") +
+            scale_y_discrete(labels = function(x) stringr::str_wrap(x, width = 70)) +
+            theme(plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
+                  axis.text.y = element_text(size = 8.5, lineheight = 0.8),
+                  panel.spacing = unit(1.5, "lines"),
+                  plot.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm")),
+          width = 13, height = 9)
+
+        # [MOD] additional figures
+        safePlot("Reactome_GSEA_RidgePlot.png",
+          ridgeplot(reactome_gsea, showCategory = min(nrow(reactome_gsea_df), 15)) +
+            scale_y_discrete(labels = function(x) stringr::str_wrap(x, width = 45)) +
+            ggtitle("Reactome GSEA: Distribution of Core Gene Fold Changes")+ theme(
+              plot.title = element_text(face = "bold", size = 13, hjust = 0.5, margin = margin(b = 15)),
+              axis.text.y = element_text(size = 8.5, lineheight = 0.75),
+              plot.margin = unit(c(1, 1, 1, 1), "cm") # Adds breathing room around edges
+            ), width = 14, height = 9)
+        if (nrow(reactome_gsea_df) >= 2) {
+          safePlot("Reactome_GSEA_EMAPlot.png",
+            enrichplot::emapplot(enrichplot::pairwise_termsim(reactome_gsea),
+                                 showCategory = min(nrow(reactome_gsea_df), 20)) +
+              ggtitle("Reactome GSEA: Term Similarity Network"), width = 14, height = 10)
+        }
+        safePlot("Reactome_GSEA_CnetPlot.png",
+          cnetplot(reactome_gsea, showCategory = min(nrow(reactome_gsea_df), 10), foldChange = geneList) +
+            ggtitle("Reactome GSEA: Gene-Concept Network"), width = 13, height = 9)
+        safePlot("Reactome_GSEA_GseaPlot.png",
+          enrichplot::gseaplot2(reactome_gsea, geneSetID = seq_len(min(5, nrow(reactome_gsea_df))), pvalue_table = TRUE),
+          width = 14, height = 11)
+        extraPlots(reactome_gsea, "Reactome_GSEA", "GSEA", geneList, "Reactome GSEA")
+      } else {
+        cat("[NOTICE] No Reactome gene sets enriched above the specified cutoffs in GSEA.\n")
+      }
+    })
   }
-  
+
   #-------------------------------------------------------------------------------
   #                         DISEASE ONTOLOGY INTEGRATION
   #-------------------------------------------------------------------------------
   if (org == "hsa") {
     cat("\n[DISEASE ONTOLOGY] Initializing Human Clinical Phenotype Cross-References...\n")
-    
+
     # ---- 1. Over-Representation Analysis (ORA) ----
-    # FIX: Changed ont = "DO" to ont = "HDO"
-    do_enrich <- enrichDO(
-      gene         = de_genes_only,    # Significant Entrez IDs
-      ont          = "HDO",            
-      pvalueCutoff = 0.05,
-      readable     = TRUE
-    )
-    
+    if (doORA) runStep("Disease Ontology ORA", {
+      # FIX: Changed ont = "DO" to ont = "HDO"
+      do_enrich <- enrichDO(
+        gene         = de_genes_only,    # Significant Entrez IDs
+        ont          = "HDO",
+        pvalueCutoff = 0.05,
+        universe     = geneUniverse,     # [MOD] all tested genes as background
+        readable     = TRUE
+      )
+      do_enrich_df <- as.data.frame(do_enrich)
+
+      if (nrow(do_enrich_df) > 0) {
+        write.csv(do_enrich_df, "DiseaseOntology_ORA_Results.csv", row.names = FALSE)   # [MOD] table was not saved before
+        sink.reset()
+        cat("Generating DiseaseOntology_ORA_CNETPlot.png\n")
+        safePlot("DiseaseOntology_ORA_CNETPlot.png",
+          enrichplot::cnetplot(
+            do_enrich,
+            showCategory = min(nrow(do_enrich_df), 10),
+            foldChange   = geneList
+          ) +
+            ggtitle("Disease Ontology Networks (ORA): Genetic Intersections of Clinical Pathologies") +
+            theme(
+              plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
+              plot.margin = unit(c(1, 1, 1, 1), "cm")
+            ),
+          width = 13, height = 9)
+        # [MOD] additional figures
+        safePlot("DiseaseOntology_ORA_DotPlot.png",
+          dotplot(do_enrich, showCategory = min(nrow(do_enrich_df), 20)) +
+            ggtitle("Disease Ontology (ORA): Significantly Enriched Disease Terms"), width = 11, height = 7)
+        extraPlots(do_enrich, "DiseaseOntology_ORA", "ORA", geneList, "Disease Ontology Over-Representation")
+      } else {
+        cat("[NOTICE] No enriched Disease Ontology terms found above the specified cutoffs.\n")
+      }
+    })
+
     # ---- 2. Gene Set Enrichment Analysis (GSEA) ----
-    # FIX: Added ont = "HDO" explicitly to keep it synced
-    do_gsea <- gseDO(
-      geneList     = geneList,         # Ranked expression genome vector
-      ont          = "HDO",
-      pvalueCutoff = 0.05,
-      verbose      = FALSE
-    )
-    
-    # Ensure readable symbols are available for GSEA plotting if supported
-    if (nrow(as.data.frame(do_gsea)) > 0) {
-      do_gsea <- clusterProfiler::setReadable(do_gsea, OrgDb = "org.Hs.eg.db", keyType = "ENTREZID")
-    }
-    
-    do_enrich_df <- as.data.frame(do_enrich)
-    do_gsea_df   <- as.data.frame(do_gsea)
-    
-    # ---- 3a. Generating CNET Plot for ORA Results ----
-    if (nrow(do_enrich_df) > 0) {
-      cat("Generating DiseaseOntology_ORA_CNETPlot.png\n")
-      CairoPNG(file = "DiseaseOntology_ORA_CNETPlot.png", width = 13, height = 9, units = "in", res = 300)
-      print(
-        enrichplot::cnetplot(
-          do_enrich, 
-          showCategory = min(nrow(do_enrich_df), 10),
-          foldChange   = geneList
-        ) + 
-          ggtitle("Disease Ontology Networks (ORA): Genetic Intersections of Clinical Pathologies") +
-          theme(
-            plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
-            plot.margin = unit(c(1, 1, 1, 1), "cm")
-          )
+    if (doGSEA) runStep("Disease Ontology GSEA", {
+      # FIX: Added ont = "HDO" explicitly to keep it synced
+      do_gsea <- gseDO(
+        geneList     = geneList,         # Ranked expression genome vector
+        ont          = "HDO",
+        pvalueCutoff = 0.05,
+        verbose      = FALSE
       )
-      invisible(dev.off())
-    }
-    
-    # ---- 3b. Generating CNET Plot for GSEA Results ----
-    if (nrow(do_gsea_df) > 0) {
-      cat("Generating DiseaseOntology_GSEA_CNETPlot.png\n")
-      CairoPNG(file = "DiseaseOntology_GSEA_CNETPlot.png", width = 11, height = 7, units = "in", res = 300)
-      print(
-        enrichplot::cnetplot(
-          do_gsea, 
-          showCategory = min(nrow(do_gsea_df), 10), 
-          foldChange   = geneList
-          ) + 
-          ggtitle("Disease Ontology Networks (GSEA): Functional Disease Framework Profiles") +
-          theme(
-            plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
-            plot.margin = unit(c(1, 1, 1, 1), "cm")
-          )
-      )
-      invisible(dev.off())
-    }
-    
+
+      # Ensure readable symbols are available for GSEA plotting if supported
+      if (nrow(as.data.frame(do_gsea)) > 0) {
+        do_gsea <- clusterProfiler::setReadable(do_gsea, OrgDb = "org.Hs.eg.db", keyType = "ENTREZID")
+      }
+      do_gsea_df <- as.data.frame(do_gsea)
+
+      if (nrow(do_gsea_df) > 0) {
+        write.csv(do_gsea_df, "DiseaseOntology_GSEA_Results.csv", row.names = FALSE)   # [MOD] table was not saved before
+        sink.reset()
+        cat("Generating DiseaseOntology_GSEA_CNETPlot.png\n")
+        safePlot("DiseaseOntology_GSEA_CNETPlot.png",
+          enrichplot::cnetplot(
+            do_gsea,
+            showCategory = min(nrow(do_gsea_df), 10),
+            foldChange   = geneList
+          ) +
+            ggtitle("Disease Ontology Networks (GSEA): Functional Disease Framework Profiles") +
+            theme(
+              plot.title  = element_text(face = "bold", size = 14, hjust = 0.5, margin = margin(b = 10)),
+              plot.margin = unit(c(1, 1, 1, 1), "cm")
+            ),
+          width = 11, height = 7)
+        # [MOD] additional figures
+        safePlot("DiseaseOntology_GSEA_DotPlot.png",
+          dotplot(do_gsea, showCategory = min(nrow(do_gsea_df), 20), split = ".sign") + facet_grid(. ~ .sign) +
+            ggtitle("Disease Ontology (GSEA): Activated and Suppressed Disease Terms"), width = 13, height = 8)
+        extraPlots(do_gsea, "DiseaseOntology_GSEA", "GSEA", geneList, "Disease Ontology GSEA")
+      } else {
+        cat("[NOTICE] No Disease Ontology gene sets enriched above the specified cutoffs in GSEA.\n")
+      }
+    })
+
   } else {
     cat("\n[DISEASE ONTOLOGY] Skipped: Disease Ontology profiling is exclusively reserved for human datasets ('hsa').\n")
   }
-  
-  
-  
-  
-  
-  
-  
-  
-  dev.off()
+
+  # [MOD] run statistics + module status (both files are read by gsea_report.Rmd)
+  runStats$mode <- mode
+  write.csv(data.frame(Metric = names(runStats),
+                       Value  = unname(vapply(runStats, function(x) paste(x, collapse = ";"), character(1))),
+                       stringsAsFactors = FALSE),
+            "Run_Statistics.csv", row.names = FALSE)
+  writeSteps("Step_Status.csv")
+  closeDevices()   # [MOD] replaces a bare dev.off() that failed when no device was open
   cat("\n====================================================================\n")
   cat("[PROCESS COMPLETE] GSEA ANALYSIS FINISHED SUCCESSFULLY\n")
   cat("All enrichment tables, pathway statistics, and publication-quality plots were generated.\n")
@@ -1798,6 +2097,95 @@ geneSetAnalysis<-function(deGenes,folderN,analysis_type){
 #===============================================================================
 #                           MAIN FUNCTION
 #===============================================================================
+
+# [MOD] Parameter table used by the report (GeneEnrich_Parameters.csv)
+writeRunParameters <- function(base_dir, analysis_type){
+  p <- c(analysis = analysis_type, organism_db = organism, input_id_type = frmType, kegg_organism = org,
+         groupGO_ontology = groupSub, groupGO_level_arg = groupLevel,
+         enrichGO_ontology = enrichSub, enrichGO_padjust = enrichP, enrichGO_pvalue = enrichPcutoff, enrichGO_qvalue = enrichQcutoff,
+         gseGO_ontology = gseSub, gseGO_padjust = gseP, gseGO_pvalue = gsePcutoff, gsea_method = gseBy, gsea_eps = eps,
+         enrichKEGG_padjust = enrichP1, enrichKEGG_pvalue = enrichPcutoff1,
+         gseKEGG_padjust = gseP1, gseKEGG_pvalue = gsePcutoff1,
+         enrichMKEGG_pvalue = mkeggPcutoff, enrichMKEGG_qvalue = mkeggQcutoff, gseMKEGG_pvalue = gmkeggPcutoff,
+         top_pathview = topPathview, run_date = format(Sys.time(), "%Y-%m-%d %H:%M:%S"), R_version = R.version.string)
+  pkgs <- c("clusterProfiler", "enrichplot", "DOSE", "ReactomePA", "pathview", "AnnotationDbi", organism)
+  ver  <- vapply(pkgs, function(x) tryCatch(as.character(utils::packageVersion(x)), error = function(e) NA_character_),
+                 character(1))
+  df <- rbind(data.frame(Parameter = names(p), Value = as.character(p), stringsAsFactors = FALSE),
+              data.frame(Parameter = paste0("pkg_", pkgs), Value = unname(ver), stringsAsFactors = FALSE))
+  dir.create(base_dir, recursive = TRUE, showWarnings = FALSE)
+  write.csv(df, file.path(base_dir, "GeneEnrich_Parameters.csv"), row.names = FALSE)
+}
+
+# [MOD] Renders gsea_report.Rmd into one PDF per analysis (GSEA_Report_DESeq2.pdf / GSEA_Report_edgeR.pdf).
+#       A report problem never affects the enrichment results that were already written.
+renderGseaReport <- function(analysis_type){
+  if (!makeReport) {
+    cat("\n[REPORT] Skipped ('noreport' argument given).\n")
+    return(invisible(NULL))
+  }
+  tryCatch({
+    if (!requireNamespace("rmarkdown", quietly = TRUE)) stop("package 'rmarkdown' is not installed")
+    if (!file.exists(reportRmd)) stop(sprintf("report template not found: %s", reportRmd))
+    if (!rmarkdown::pandoc_available()) stop("pandoc is not available")
+    folderR  <- if (analysis_type == "deSeq2") "DeSeqResults" else "EdgeRResults"
+    res_root <- file.path(myargs[1], folderR, "GeneEnrich_Results")
+    out_pdf  <- sprintf("GSEA_Report_%s.pdf", if (analysis_type == "deSeq2") "DESeq2" else "edgeR")
+    tmpdir   <- file.path(tempdir(), paste0("gsea_report_", analysis_type))
+    dir.create(tmpdir, showWarnings = FALSE, recursive = TRUE)
+    cat(sprintf("\n[REPORT] Rendering %s ...\n", file.path(res_root, out_pdf)))
+    rmarkdown::render(input = normalizePath(reportRmd), output_file = out_pdf, output_dir = res_root,
+                      intermediates_dir = tmpdir, knit_root_dir = res_root,
+                      params = list(out_dir = normalizePath(myargs[1]), analysis = analysis_type,
+                                    lib_path = if (is.na(myargs[2])) "" else myargs[2]),
+                      envir = new.env(parent = globalenv()), quiet = TRUE)
+    cat(sprintf("[REPORT] Done: %s\n", file.path(res_root, out_pdf)))
+  }, error = function(e){
+    closeDevices()
+    cat(sprintf("[REPORT ERROR] The PDF report could not be created: %s\n", conditionMessage(e)))
+    cat("It can be re-created later with:\n  rmarkdown::render('gsea_report.Rmd', params = list(out_dir = '<output dir>', analysis = '<deSeq2|edgeR>'))\n")
+  })
+  invisible(NULL)
+}
+
+# [MOD] One analysis = ORA of the Upregulated genes + ORA of the Downregulated genes + GSEA on the full ranked list.
+#       (The original repeated this block three times, once per branch below.)
+runDirections <- function(deGenes, deGenes_UP, deGenes_DOWN, folderN, base_dir, analysis_type){
+  dir.create(base_dir, recursive = TRUE, showWarnings = FALSE)
+  writeRunParameters(base_dir, analysis_type)
+
+  # Run UP-regulated inside GeneEnrich_Results/Upregulated
+  cat("\nExecuting enrichment analysis for Upregulated genes...\n")
+  dir.create(file.path(base_dir, "Upregulated"), recursive = TRUE, showWarnings = FALSE)
+  setwd(file.path(base_dir, "Upregulated"))
+  tryCatch(geneSetAnalysis(deGenes_UP, folderN, analysis_type, mode = "ORA"),
+           error = function(e){ closeDevices(); cat("[ERROR] Upregulated enrichment aborted:", conditionMessage(e), "\n") })
+  cat("Completed Upregulated gene enrichment.\n")
+
+  # Run DOWN-regulated inside GeneEnrich_Results/Downregulated
+  cat("\nExecuting enrichment analysis for Downregulated genes...\n")
+  dir.create(file.path(base_dir, "Downregulated"), recursive = TRUE, showWarnings = FALSE)
+  setwd(file.path(base_dir, "Downregulated"))
+  tryCatch(geneSetAnalysis(deGenes_DOWN, folderN, analysis_type, mode = "ORA"),
+           error = function(e){ closeDevices(); cat("[ERROR] Downregulated enrichment aborted:", conditionMessage(e), "\n") })
+  cat("Completed Downregulated gene enrichment.\n")
+
+  # Run GSEA once on the full ranked list inside GeneEnrich_Results/GSEA
+  cat("\nExecuting GSEA on the full ranked gene list...\n")
+  dir.create(file.path(base_dir, "GSEA"), recursive = TRUE, showWarnings = FALSE)
+  setwd(file.path(base_dir, "GSEA"))
+  tryCatch(geneSetAnalysis(deGenes, folderN, analysis_type, mode = "GSEA"),
+           error = function(e){ closeDevices(); cat("[ERROR] GSEA aborted:", conditionMessage(e), "\n") })
+  cat("Completed GSEA.\n")
+
+  if (copyGSEAtoUpDown) {   # only for tools that still look for the GSEA files in the Up/Down folders
+    gsea_files <- list.files(file.path(base_dir, "GSEA"), full.names = TRUE)
+    for (d in c("Upregulated", "Downregulated")) file.copy(gsea_files, file.path(base_dir, d), overwrite = TRUE)
+  }
+
+  setwd(file.path(myargs[1]))
+  renderGseaReport(analysis_type)
+}
 
 # CHECKING THE TYPE OF ANALYSIS deseq2 OR edgeR
 # LOAD 'DEGENES' OBJECT ACCORDINGLY
@@ -1821,23 +2209,7 @@ if(analysis == "deSeq2")
   cat(sprintf("  --> Downregulated targets: %d genes (log2FC < 0)\n", nrow(deGenes_DOWN)))
   cat(sprintf("=======================================================\n"))
   
-  # Run UP-regulated inside GeneEnrich_Results/Upregulated
-  cat("\nExecuting enrichment analysis for Upregulated genes...\n")
-  dir.create(file.path(base_dir, "Upregulated"), recursive = TRUE, showWarnings = FALSE)
-  setwd(file.path(base_dir, "Upregulated"))
-  geneSetAnalysis(deGenes_UP, folderN, "deSeq2")
-  cat("Completed Upregulated gene enrichment.\n")
-  
-  # Run DOWN-regulated inside GeneEnrich_Results/Downregulated
-  cat("\nExecuting enrichment analysis for Downregulated genes...\n")
-  dir.create(file.path(base_dir, "Downregulated"), recursive = TRUE, showWarnings = FALSE)
-  setwd(file.path(base_dir, "Downregulated"))
-  geneSetAnalysis(deGenes_DOWN, folderN, "deSeq2")
-  cat("Completed Downregulated gene enrichment.\n")
-  
-  #dir.create(file.path(myargs[1], "DeSeqResults/GeneEnrich_Results"))
-  #setwd(file.path(myargs[1], folderN, "GeneEnrich_Results"))
-  #geneSetAnalysis(deGenes,folderN,"deSeq2")
+  runDirections(deGenes, deGenes_UP, deGenes_DOWN, folderN, base_dir, "deSeq2")
 }else if (analysis == "edgeR"){
   #deGenes <-read.csv(filepath,sep = "\t", header = TRUE)
   setwd(file.path(myargs[1])) 
@@ -1863,23 +2235,7 @@ if(analysis == "deSeq2")
   cat(sprintf("  --> Downregulated targets: %d genes (logFC < 0)\n", nrow(deGenes_DOWN)))
   cat(sprintf("=======================================================\n"))
   
-  cat("\nExecuting enrichment analysis for Upregulated genes...\n")
-  # Run UP-regulated inside GeneEnrich_Results/Upregulated
-  dir.create(file.path(base_dir, "Upregulated"), recursive = TRUE, showWarnings = FALSE)
-  setwd(file.path(base_dir, "Upregulated"))
-  geneSetAnalysis(deGenes_UP, folderN, "edgeR")
-  cat("Completed Upregulated gene enrichment.\n")
-  
-  # Run DOWN-regulated inside GeneEnrich_Results/Downregulated
-  cat("\nExecuting enrichment analysis for Downregulated genes...\n")
-  dir.create(file.path(base_dir, "Downregulated"), recursive = TRUE, showWarnings = FALSE)
-  setwd(file.path(base_dir, "Downregulated"))
-  geneSetAnalysis(deGenes_DOWN, folderN, "edgeR")
-  cat("Completed Downregulated gene enrichment.\n")
-  
-  #dir.create(file.path(myargs[1], "EdgeRResults/GeneEnrich_Results"))
-  #setwd(file.path(myargs[1], folderN, "GeneEnrich_Results"))
-  #geneSetAnalysis(deGenes,folderN,"edgeR")
+  runDirections(deGenes, deGenes_UP, deGenes_DOWN, folderN, base_dir, "edgeR")
 }else if (analysis == "both"){
   
   for(i in 1:2){
@@ -1902,23 +2258,7 @@ if(analysis == "deSeq2")
       cat(sprintf("  --> Downregulated targets: %d genes (log2FC < 0)\n", nrow(deGenes_DOWN)))
       cat(sprintf("=======================================================\n"))
       
-      # Run UP-regulated inside GeneEnrich_Results/Upregulated
-      cat("\nExecuting enrichment analysis for Upregulated genes...\n")
-      dir.create(file.path(base_dir, "Upregulated"), recursive = TRUE, showWarnings = FALSE)
-      setwd(file.path(base_dir, "Upregulated"))
-      geneSetAnalysis(deGenes_UP, folderN, "deSeq2")
-      cat("Completed Upregulated gene enrichment.\n")
-      
-      # Run DOWN-regulated inside GeneEnrich_Results/Downregulated
-      cat("\nExecuting enrichment analysis for Downregulated genes...\n")
-      dir.create(file.path(base_dir, "Downregulated"), recursive = TRUE, showWarnings = FALSE)
-      setwd(file.path(base_dir, "Downregulated"))
-      geneSetAnalysis(deGenes_DOWN, folderN, "deSeq2")
-      cat("Completed Downregulated gene enrichment.\n")
-      
-      #dir.create(file.path(myargs[1], "DeSeqResults/GeneEnrich_Results"))
-      #setwd(file.path(myargs[1], folderN, "GeneEnrich_Results"))
-      #geneSetAnalysis(deGenes,folderN,"deSeq2")
+      runDirections(deGenes, deGenes_UP, deGenes_DOWN, folderN, base_dir, "deSeq2")
     }else if (i==2){
       deGenes <-  readRDS("degenesE.RDS")
       folderN<-"EdgeRResults"
@@ -1941,26 +2281,11 @@ if(analysis == "deSeq2")
       cat(sprintf("  --> Downregulated targets: %d genes (logFC < 0)\n", nrow(deGenes_DOWN)))
       cat(sprintf("=======================================================\n"))
       
-      # Run UP-regulated inside GeneEnrich_Results/Upregulated
-      cat("\nExecuting enrichment analysis for Upregulated genes...\n")
-      dir.create(file.path(base_dir, "Upregulated"), recursive = TRUE, showWarnings = FALSE)
-      setwd(file.path(base_dir, "Upregulated"))
-      geneSetAnalysis(deGenes_UP, folderN, "edgeR")
-      cat("Completed Upregulated gene enrichment.\n")
-      
-      # Run DOWN-regulated inside GeneEnrich_Results/Downregulated
-      cat("\nExecuting enrichment analysis for Downregulated genes...\n")
-      dir.create(file.path(base_dir, "Downregulated"), recursive = TRUE, showWarnings = FALSE)
-      setwd(file.path(base_dir, "Downregulated"))
-      geneSetAnalysis(deGenes_DOWN, folderN, "edgeR")
-      cat("Completed Downregulated gene enrichment.\n")
-      #dir.create(file.path(myargs[1], "EdgeRResults/GeneEnrich_Results"))
-      #setwd(file.path(myargs[1], folderN, "GeneEnrich_Results"))
-      #geneSetAnalysis(deGenes,folderN,"edgeR")
+      runDirections(deGenes, deGenes_UP, deGenes_DOWN, folderN, base_dir, "edgeR")
     }
     
   }
   
+}else{
+  stop(sprintf("[ERROR] Unknown analysis type '%s' (use deSeq2, edgeR or both).", analysis))   # [MOD]
 }
-  
-

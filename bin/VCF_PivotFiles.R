@@ -1,11 +1,19 @@
 #!/usr/bin/env Rscript
 
-myargs = commandArgs(trailingOnly=TRUE)
-# #   
-# myargs[1]="/home/iffy/PhD_Data/CASESTUDY/1-Hepatocellular_carcinoma_100/WES_PRJNA866195/VCF_WESsNew/"   # 1: Output Directory
-# myargs[2]="/home/iffy/NetBeansProjects/NGSGradle/app/R_Libraries" # 2: Lib Path
-# myargs[3]= "/home/iffy/PhD_Data/CASESTUDY/1-Hepatocellular_carcinoma_100/WES_PRJNA866195/VCF_WESsNew/mergedLong_annH_sift_all.tsv"
-# myargs[4]="markdownfile path"
+myargs <- commandArgs(trailingOnly = TRUE)
+
+# CHANGED [1]: the original hard-coded myargs[1..3] ALWAYS overwrote the command line, and myargs[4]
+# (the Rmd path) was commented out, so rmarkdown::render(input = NA) failed. Now:
+#   Rscript VCF_PivotFiles_fixed.R <outDir> <libPath> <mergedLong.tsv> [report.Rmd]
+# The old hard-coded paths are only used when NO arguments are supplied (interactive / dev runs).
+script_dir <- tryCatch({
+  a <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd()
+}, error = function(e) getwd())
+
+# CHANGED [1b]: make paths absolute BEFORE setwd(), otherwise relative TSV/Rmd paths break afterwards
+myargs[3] <- normalizePath(myargs[3], mustWork = TRUE)
+myargs[4] <- normalizePath(myargs[4], mustWork = TRUE)
 # Parse target TSV argument
 target_tsv <- myargs[3]
 
@@ -32,11 +40,15 @@ old_libraries <- .libPaths()
 required_libs <- c("tidyverse", "readr", "scales", "pheatmap", "RColorBrewer","Cairo",
                    "matrixStats","stringr","purrr","dplyr","ComplexHeatmap","circlize","grid",
                    "png", "ggrepel","tidyr","openxlsx",
-                   "rmarkdown", "tinytex", "tools" #Packages for pdf report
+                   "rmarkdown", "tinytex", "tools", #Packages for pdf report
+                   "knitr", "kableExtra"      # CHANGED [2]: needed by the Rmd but were never checked
                    )
 
 
 
+# CHANGED [2]: fail early with ONE clear message listing every missing package
+missing_pkgs <- required_libs[!vapply(required_libs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(missing_pkgs) > 0) stop("Missing R packages in ", myargs[2], ": ", paste(missing_pkgs, collapse = ", "))
 for (pkg in required_libs) {
   suppressPackageStartupMessages(library(pkg, character.only = TRUE))
 }
@@ -45,10 +57,88 @@ for (pkg in required_libs) {
 # Load Data
 # =============================================================================
 cat("Loading mutation annotation file...\n")
-df <- read_tsv(myargs[3])
+# CHANGED [3a]: read everything as character. read_tsv() guesses column types from the first 1000 rows;
+# VCF-derived columns contain "." / mixed values later in the file and get mis-typed or turned into NA.
+df_raw <- read_tsv(myargs[3], col_types = cols(.default = col_character()),
+                   na = c("", "NA"), progress = FALSE, trim_ws = TRUE)
 
-cat("Total variants loaded:", nrow(df), "\n")
-str(df)
+# CHANGED [3b]: validate the columns the report depends on
+needed_cols <- c("CHROM", "POS", "REF", "ALT", "Annotation", "Annotation_Impact",
+                 "Gene_Name", "HGVS.p", "Sample")
+if (length(setdiff(needed_cols, names(df_raw))) > 0)
+  stop("Input TSV lacks required column(s): ", paste(setdiff(needed_cols, names(df_raw)), collapse = ", "))
+
+cat("Total annotation records loaded:", nrow(df_raw), "\n")
+
+# CHANGED [3c]: normalise missing values. Everything downstream tests for "." so make NA -> "."
+# and upper-case the impact tier ("High" vs "HIGH").
+df_raw <- df_raw %>%
+  mutate(across(c(Annotation, Gene_Name, HGVS.p), ~ ifelse(is.na(.x) | .x == "", ".", .x)),
+         Annotation_Impact = ifelse(is.na(Annotation_Impact) | Annotation_Impact == "", "MODIFIER",
+                                    toupper(Annotation_Impact)))
+
+# ---- shared vocabularies (CHANGED [3d]: MOVED UP from the plotting section, because the transcript
+# collapsing below needs `priority`; the later duplicate definitions were removed) ----
+priority <- c(
+  "stop_gained", "frameshift_variant", "splice_acceptor_variant", "splice_donor_variant",
+  "start_lost", "stop_lost", "missense_variant", "disruptive_inframe_insertion",
+  "disruptive_inframe_deletion", "conservative_inframe_insertion", "conservative_inframe_deletion",
+  "splice_region_variant", "start_retained_variant", "stop_retained_variant", "synonymous_variant",
+  "5_prime_UTR_premature_start_codon_gain_variant", "5_prime_UTR_variant", "3_prime_UTR_variant",
+  "non_coding_transcript_exon_variant", "intron_variant", "intragenic_variant",
+  "upstream_gene_variant", "downstream_gene_variant", "intergenic_region"
+)
+# CHANGED [3e]: added downstream_gene_variant / non_coding_transcript_variant to the "not coding" set;
+# the plot text says non-coding variants are excluded but downstream variants slipped through.
+drop_terms <- c(
+  "3_prime_UTR_variant", "5_prime_UTR_premature_start_codon_gain_variant", "5_prime_UTR_variant",
+  "intergenic_region", "intragenic_variant", "intron_variant", "synonymous_variant",
+  "upstream_gene_variant", "downstream_gene_variant", "non_coding_transcript_variant", "."
+)
+get_top_consequence <- function(annotation) {
+  terms  <- str_split(annotation, "&")[[1]]
+  ranked <- match(terms, priority)
+  terms[which.min(ifelse(is.na(ranked), Inf, ranked))]
+}
+# vectorised, cached version (fast on millions of rows)
+top_consequence_vec <- function(a) {
+  u <- unique(a)
+  unname(setNames(vapply(u, get_top_consequence, character(1)), u)[a])
+}
+# CHANGED [3f]: SnpEff writes combined terms such as "splice_region_variant&intron_variant".
+# `!Annotation %in% drop_terms` only matched EXACT strings. A record is now "coding" unless EVERY
+# &-separated term is in drop_terms.
+is_coding <- function(annotation) {
+  u <- unique(annotation)
+  flag <- vapply(strsplit(u, "&", fixed = TRUE), function(t) !all(t %in% drop_terms), logical(1))
+  unname(setNames(flag, u)[annotation])
+}
+has_gene <- function(x) !is.na(x) & x != "" & x != "."
+
+# CHANGED [3g]: ONE ROW PER VARIANT PER GENE.
+# The merged file has one row per transcript effect (SnpEff ANN[*]), so the same variant appears
+# several times in one sample (e.g. missense on one transcript + downstream on another). Counting rows
+# inflated every burden / penetrance / "total variants" number. Keep the most severe record per
+# Sample x site x gene (impact tier -> consequence priority -> protein_coding -> has HGVS.p).
+# Set COLLAPSE_TRANSCRIPTS <- FALSE to reproduce the old row-level behaviour.
+COLLAPSE_TRANSCRIPTS <- TRUE
+if (COLLAPSE_TRANSCRIPTS) {
+  cons_rank <- local({ u <- unique(df_raw$Annotation)
+    setNames(vapply(u, function(a) { r <- match(str_split(a, "&")[[1]], priority); min(c(r, 99), na.rm = TRUE) }, numeric(1)), u) })
+  has_biotype <- "Transcript_BioType" %in% names(df_raw)
+  df <- df_raw %>%
+    mutate(.imp = match(Annotation_Impact, c("HIGH", "MODERATE", "LOW", "MODIFIER"), nomatch = 5),
+           .pri = unname(cons_rank[Annotation]),
+           .pc  = if (has_biotype) as.integer(!(Transcript_BioType %in% "protein_coding")) else 0L,
+           .hg  = as.integer(HGVS.p == ".")) %>%
+    arrange(.imp, .pri, .pc, .hg) %>%
+    distinct(Sample, CHROM, POS, REF, ALT, Gene_Name, .keep_all = TRUE) %>%
+    select(-.imp, -.pri, -.pc, -.hg)
+  cat("Collapsed", nrow(df_raw), "transcript-level records to", nrow(df), "variant-per-gene calls\n")
+} else {
+  df <- df_raw
+}
+cat("Total variant calls analysed:", nrow(df), "\n")
 
 cat("Generating distinct genomic position tokens (Mutation_ID)...\n")
 df <- df %>%
@@ -68,13 +158,17 @@ cat("Total unique baseline samples identified in cohort:", total_patients, "\n\n
 # Per Sample Mutation Total Count....Which samples are hypermutated?
 cat("Calculating total mutation burden per sample...\n")
 
+# CHANGED [4]: count DISTINCT genomic sites per sample (TMB), not annotation rows
 per_sample_count <- df %>%
+  distinct(Sample, CHROM, POS, REF, ALT) %>%
   dplyr::count(Sample, name = "Mutation_Count")%>%
   dplyr::arrange(desc(Mutation_Count))
 
 # ---- 1.2. Gene × Sample mutation matrix ----
 cat("Building gene × sample mutation matrix...\n")
+# CHANGED [5]: has_gene() removes the "." placeholder, which otherwise appeared as the #1 "gene"
 gene_sample_matrix <- df %>%
+  filter(has_gene(Gene_Name)) %>%
   distinct(Gene_Name, Sample) %>%
   dplyr::count(Gene_Name, Sample) %>%
   pivot_wider(
@@ -91,14 +185,17 @@ gene_sample_matrix <- df %>%
 # ---- 2.1 Overall Gene Penetrance ----
 cat("Extracting Heavily Mutated Genes...\n")
 gene_penetrance <- df %>%
+  filter(has_gene(Gene_Name)) %>%            # CHANGED [5]
   group_by(Gene_Name) %>%
-  summarise(Mutated_Samples = n_distinct(Sample), Total_Variants = n(), .groups = 'drop') %>%
+  summarise(Mutated_Samples = n_distinct(Sample),
+            Total_Variants  = n_distinct(paste(Sample, Mutation_ID, sep = "|")), .groups = 'drop') %>%
   select(Gene_Name, Mutated_Samples, Total_Variants) %>%
   arrange(desc(Mutated_Samples), desc(Total_Variants))
 
 # ---- 2.2 Functional Annotation Counts Per Gene (Wide Format) ----
 #Pivot-style table (genes × mutation types)
 mutation_types_gene_wide <- df %>%
+  filter(has_gene(Gene_Name)) %>%            # CHANGED [5]
   dplyr::count(Gene_Name, Annotation) %>%
   pivot_wider(
     names_from = Annotation,
@@ -111,11 +208,13 @@ mutation_types_gene_wide <- df %>%
 # ---- 2.3 Mutation types per gene ----
 cat("Summarizing mutation annotation per gene...\n")
 mutation_types_gene <- df %>%
+  filter(has_gene(Gene_Name)) %>%            # CHANGED [5]
   dplyr::count(Gene_Name,Annotation_Impact,Annotation,name = "Variant_Count")
 
 # ---- 2.4. High / moderate impact mutations ----
 cat("Extracting high and moderate impact mutations...\n")
 high_impact <- df %>%
+  filter(has_gene(Gene_Name)) %>%            # CHANGED [5]
   filter(Annotation_Impact %in% c("HIGH", "MODERATE")) %>%
   dplyr::count(Gene_Name, Annotation_Impact, Annotation, name = "Variant_Count")
 
@@ -154,7 +253,8 @@ protein_prevalence_all <- df %>%
   mutate(Impact_Clean = toupper(Annotation_Impact)) %>%
   filter(Impact_Clean %in% c("HIGH", "MODERATE")) %>%
     # Strip missing values or placeholder symbols from critical columns
-  filter(!is.na(Gene_Name) & Gene_Name != "." & !is.na(HGVS.p) & HGVS.p != "") %>% 
+  filter(!is.na(Gene_Name) & Gene_Name != "." & !is.na(HGVS.p) & HGVS.p != "" & HGVS.p != ".") %>% # CHANGED [6]: "." placeholder was grouped as a fake protein change
+    
     # Group and collapse to unique patients and capture all corresponding genomic coordinates
   group_by(Gene_Name, HGVS.p, Impact_Clean) %>%
   summarise(
@@ -235,6 +335,13 @@ if (grepl("_vep_annH_sift_all\\.tsv$", target_tsv)) {   active_stage <- "Germlin
   active_stage <- "Somatic_SnpEff"
 }
 
+# CHANGED [7]: an unrecognised file name left active_stage NULL, which crashed the Rmd (`if (logical(0))`)
+if (is.null(active_stage)) {
+  warning("Could not infer pipeline stage from file name '", basename(target_tsv),
+          "' (expected *_annH_/_vep_annH_/_annM_/_vep_annM_ sift_all.tsv). Using 'Unknown'.")
+  active_stage <- "Unknown"
+}
+
 # Extract relevant filtration counts for the RMarkdown report
 filter_data_current <- NULL
 
@@ -246,16 +353,23 @@ if (file.exists(filter_csv) && !is.null(active_stage)) {
     filter(Pipeline_Stage == active_stage | Sample == paste0("TOTAL_", active_stage))
 }
 
-print ("Correction Done: ")
 print(filter_data_current)
-#print(active_stage)
+
+# CHANGED [7b]: headline numbers computed once here so the Rmd does not mis-report row counts
+cohort_stats <- list(
+  n_records_raw = nrow(df_raw),                                   # transcript-level rows in the TSV
+  n_calls       = nrow(df),                                       # variant x gene calls analysed
+  n_sites       = nrow(distinct(df, CHROM, POS, REF, ALT)),       # unique genomic sites
+  n_genes       = n_distinct(df$Gene_Name[has_gene(df$Gene_Name)]),
+  collapsed     = COLLAPSE_TRANSCRIPTS
+)
 
 # Save the required data structures for the Rmd report
 save(
-  df,total_patients, per_sample_count, gene_penetrance, genomic_frequencies,
-   mutation_types_gene, high_impact, 
-  gene_sample_matrix, protein_prevalence_all,protein_prevalence_unfiltered_all,
-  filter_data_current, active_stage, plots_dir,
+  df, total_patients, per_sample_count, gene_penetrance, genomic_frequencies,
+  mutation_types_gene, high_impact,
+  gene_sample_matrix, protein_prevalence_all, protein_prevalence_unfiltered_all,
+  filter_data_current, active_stage, plots_dir, cohort_stats,
   file = file.path(myargs[1], "report_data.RData")
 )
 
@@ -366,48 +480,8 @@ cat("Success: All tracking metrics exported into single unified workbook: Genomi
 
 #-------------------------------------------------------------------------------
 #----------------------------PLOTS----------------------------------------------
-priority <- c(
-  "stop_gained",
-  "frameshift_variant",
-  "splice_acceptor_variant",
-  "splice_donor_variant",
-  "start_lost",
-  "missense_variant",
-  "disruptive_inframe_insertion",
-  "disruptive_inframe_deletion",
-  "conservative_inframe_insertion",
-  "conservative_inframe_deletion",
-  "splice_region_variant",
-  "start_retained_variant",
-  "synonymous_variant",
-  "5_prime_UTR_premature_start_codon_gain_variant",#
-  "5_prime_UTR_variant",#
-  "3_prime_UTR_variant",#
-  "non_coding_transcript_exon_variant",
-  "intron_variant",#
-  "intragenic_variant",#
-  "upstream_gene_variant",
-  "downstream_gene_variant",
-  "intergenic_region"#
-)
-drop_terms <- c(
-  "3_prime_UTR_variant",
-  "5_prime_UTR_premature_start_codon_gain_variant",
-  "5_prime_UTR_variant",
-  "intergenic_region",
-  "intragenic_variant",
-  "intron_variant",
-  "synonymous_variant",
-  "upstream_gene_variant",
-  "."
-)
-
-get_top_consequence <- function(annotation) {
-  terms <- str_split(annotation, "&")[[1]]
-
-  ranked <- match(terms, priority)
-  terms[which.min(ifelse(is.na(ranked), Inf, ranked))]
-}
+# CHANGED [8]/[9]: `priority`, `drop_terms`, get_top_consequence() and is_coding() are now defined ONCE near the top of the script
+# (CHANGED [3d]); all `filter(!Annotation %in% drop_terms)` calls below now use is_coding(Annotation).
 
 # -----------------------------------------------------------------------------
 #                                   SAMPLE BURDEN
@@ -592,7 +666,7 @@ invisible(dev.off())
 
 cat("Generating plot 04: top_recurrent_coding_mutations.png...\n")
 filtered_df_all_impacts <- df %>%
-  filter(!Annotation %in% drop_terms)
+  filter(is_coding(Annotation))
 
 # 3. Find the true top 50 coding mutations across all impact levels
 top_coding_all_impacts <- filtered_df_all_impacts %>%
@@ -940,7 +1014,7 @@ total_patients <- length(unique(df$Sample))
 # 2. Collapse data to unique Gene-Patient pairs to find true carrier distribution
 patient_prevalence <- df %>%
   filter(Gene_Name != "." & !is.na(Gene_Name)) %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   distinct(Gene_Name, Sample) %>% # CRITICAL STEP: Eliminates multiple hits inside a single patient
   group_by(Gene_Name) %>%
   summarise(Sample_Count = n(), .groups = "drop") %>%
@@ -1201,7 +1275,8 @@ pct_map_unfilt <- setNames(unfilt_pcts$Percent_Str, unfilt_pcts$Gene_Name)
 
 strip_df_unfilt <- df %>%
   filter(Gene_Name %in% top_unfiltered_genes) %>%
-  mutate(Priority = order(match(Annotation, names(severity_rank), nomatch = 99))) %>%
+  # CHANGED [10]: order() returns a permutation, not a rank -> wrong "most severe" pick (fixed in plots 11/13 earlier, not here)
+  mutate(Annotation = top_consequence_vec(Annotation), Priority = match(Annotation, priority, nomatch = 99)) %>%
   arrange(Gene_Name, Sample, Priority) %>%
   group_by(Gene_Name, Sample) %>%
   summarise(Annotation = first(Annotation), .groups = "drop")
@@ -1279,7 +1354,7 @@ cat("Generating plot 10: Functional Coding Alterations         \n")
 # STEP 2: Filter Data for Top Genes (Excluding Background Noise)
 # -----------------------------------------------------------------
 top_genes <- df %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   distinct(Gene_Name, Sample) %>%
   dplyr::count(Gene_Name) %>%
   arrange(desc(n)) %>%
@@ -1446,7 +1521,7 @@ cat("Generating plot 11: oncostrip_functional.png\n")
 
 # 1. Recalculate top functional leaderboards
 top_functional_genes <- df %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   distinct(Gene_Name, Sample) %>%
   dplyr::count(Gene_Name) %>%
   arrange(desc(n)) %>%
@@ -1456,7 +1531,7 @@ top_functional_genes <- df %>%
 # 2. Calculate coding patient percentages (FIXED: Synchronized filtering boundary to use drop_terms)
 func_pcts <- df %>%
   filter(Gene_Name %in% top_functional_genes) %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   distinct(Gene_Name, Sample) %>%
   dplyr::count(Gene_Name) %>%
   mutate(Percent_Str = paste0(round((n / total_patients) * 100, 1), "%"))
@@ -1466,9 +1541,10 @@ pct_map_func <- setNames(func_pcts$Percent_Str, func_pcts$Gene_Name)
 # 3. Flatten matrix using severe-first logic
 strip_df_func <- df %>%
   filter(Gene_Name %in% top_functional_genes) %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   # FIX: Removed broken order() function wrapper to enable correct integer sorting
-  mutate(Priority = match(Annotation, names(severity_rank), nomatch = 99)) %>%
+  # CHANGED [10]: severity_rank only knew 7 terms, so e.g. splice_donor/inframe ties were broken arbitrarily; use full `priority`
+  mutate(Annotation = top_consequence_vec(Annotation), Priority = match(Annotation, priority, nomatch = 99)) %>%
   arrange(Gene_Name, Sample, Priority) %>%
   group_by(Gene_Name, Sample) %>%
   summarise(Annotation = first(Annotation), .groups = "drop")
@@ -1482,7 +1558,7 @@ matrix_func <- strip_df_func %>%
 # FIX: Order samples dynamically based on functional mutation density within THESE 50 functional genes
 sample_order_func <- df %>%
   filter(Gene_Name %in% top_functional_genes) %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   distinct(Sample, Gene_Name) %>%
   dplyr::count(Sample) %>%
   arrange(desc(n)) %>%
@@ -1671,7 +1747,8 @@ strip_df_impact <- df %>%
   filter(Gene_Name %in% top_genes_impact) %>%
   filter(Annotation_Impact %in% c("HIGH", "MODERATE")) %>%
   # Sort multi-hits dynamically using the functional severity ranking scale
-  mutate(Priority = match(Annotation, names(severity_rank), nomatch = 99)) %>%
+  # CHANGED [10]: severity_rank only knew 7 terms, so e.g. splice_donor/inframe ties were broken arbitrarily; use full `priority`
+  mutate(Annotation = top_consequence_vec(Annotation), Priority = match(Annotation, priority, nomatch = 99)) %>%
   arrange(Gene_Name, Sample, Priority) %>%
   group_by(Gene_Name, Sample) %>%
   summarise(Annotation = first(Annotation), .groups = "drop")
@@ -1994,7 +2071,7 @@ cat("Generating plot 16: Coding-only mutation burden per gene (coding_mutation_b
 
 # 1. Filter out the background noise using your drop_terms, then find top 50 coding genes
 top_genes <- mutation_types_gene %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   dplyr::count(Gene_Name, wt = Variant_Count) %>%
   slice_max(n, n = 50, with_ties = FALSE) %>%
   pull(Gene_Name)
@@ -2002,7 +2079,7 @@ top_genes <- mutation_types_gene %>%
 # 2. Build the plotting dataframe using only these top coding genes
 plot_df2 <- mutation_types_gene %>%
   filter(Gene_Name %in% top_genes) %>%
-  filter(!Annotation %in% drop_terms) %>%
+  filter(is_coding(Annotation)) %>%
   group_by(Gene_Name, Annotation) %>%
   summarise(n = sum(Variant_Count), .groups = "drop")
 
@@ -2283,7 +2360,7 @@ filtered_events <- df %>%
   summarise(Mutation_Count = n(), .groups = "drop")
 
 # Step B: Calculate true OncoPrint Patient Penetrance (Unique Samples per Gene)
-gene_penetrance <- filtered_events %>%
+gene_penetrance_hm <- filtered_events %>%   # CHANGED [11]: was `gene_penetrance` - overwrote the table saved for the report
   group_by(Gene_Name) %>%
   summarise(Num_Samples = n_distinct(Sample), .groups = "drop") %>%
   slice_max(Num_Samples, n = 25, with_ties = FALSE) %>% # Top 25 widespread genes
@@ -2291,12 +2368,12 @@ gene_penetrance <- filtered_events %>%
 
 # Step C: Pivot into a clean wide matrix format using only these top 25 genes
 wide_hybrid_mat <- filtered_events %>%
-  filter(Gene_Name %in% gene_penetrance$Gene_Name) %>%
+  filter(Gene_Name %in% gene_penetrance_hm$Gene_Name) %>%
   pivot_wider(names_from = Sample, values_from = Mutation_Count, values_fill = 0) %>%
   column_to_rownames("Gene_Name")
 
 # Enforce the OncoPrint row ordering (By patient frequency, not raw rowSums)
-wide_hybrid_mat <- wide_hybrid_mat[gene_penetrance$Gene_Name, , drop = FALSE]
+wide_hybrid_mat <- wide_hybrid_mat[gene_penetrance_hm$Gene_Name, , drop = FALSE]
 mat_hybrid <- as.matrix(wide_hybrid_mat)
 mode(mat_hybrid) <- "numeric"
 
@@ -2459,7 +2536,9 @@ cat("\nIsolating single-nucleotide variants (SNVs)...\n")
 cat("Profiling all 12 uncollapsed directional base substitutions across the cohort...\n")
 cat("Generating plot 22: mutation_spectrum.png\n")
 # 1. Gather all 12 raw base changes
+# CHANGED [13]: one count per distinct site (not per transcript/gene row)
 mutation_spectrum <- df %>%
+  distinct(Sample, CHROM, POS, REF, ALT) %>%
   separate_rows(ALT, sep = ",") %>%
   filter(nchar(REF) == 1 & nchar(ALT) == 1) %>%
   mutate(Substitution = paste0(REF, ">", ALT)) %>%
@@ -2503,7 +2582,9 @@ cat("\nProfiling overall variant functional severity tiers...\n")
 cat("Summarizing high, moderate, low, and modifier mutation counts...\n")
 cat("Generating plot 23: overall_mutation_impact.png\n")
 
-impact_summary <- df %>% dplyr::count(Annotation_Impact)
+# CHANGED [12]: fixed tier order so bars always read HIGH -> MODIFIER
+impact_summary <- df %>% dplyr::count(Annotation_Impact) %>%
+  mutate(Annotation_Impact = factor(Annotation_Impact, levels = c("HIGH", "MODERATE", "LOW", "MODIFIER")))
 
 p_impact <- ggplot(impact_summary, aes(x = Annotation_Impact, y = n, fill = Annotation_Impact)) +
   geom_col(color = "black", lwd = 0.2, width = 0.6) +
@@ -2530,6 +2611,511 @@ CairoPNG(file.path(plots_dir, "23-overall_mutation_impact.png"),
          width = 14, height = 8, units = "in", res = 300)
 print(p_impact)
 invisible(dev.off())
+
+# =============================================================================
+# ADDED [E]: EXTENDED ANNOTATION ANALYSES (plots 24-43 + tables for Excel / PDF report)
+# -----------------------------------------------------------------------------
+# The original script only used the SnpEff/VEP columns (Annotation, Impact, Gene, HGVS). The merged file
+# also carries ClinVar (CLNSIG, CLNREVSTAT, CLNDN), dbSNP (ID, RS, CAF, COMMON, VC), population frequency
+# (AF_dbSNP, AF_EXAC, AF_TGP, AF_ESP) and GATK call-quality columns (GT, VAF, Sample_DP, GQ, QUAL, QD, FS,
+# MQ, SOR, *RankSum, Zygosity). This block turns them into clinical-significance, rarity and QC views.
+# Every plot runs inside safe_plot(): if a column is empty/missing, that plot is skipped and the run goes on.
+# NOTE: there is NO gnomAD column in this file. AF_EXAC / AF_TGP / AF_ESP are copied from the ClinVar VCF, so
+# they exist only for variants that are in ClinVar. Columns whose name starts with "gnomAD" are used
+# automatically if you add them later (e.g. SnpSift annotate with a gnomAD VCF).
+# =============================================================================
+cat("\n--- Extended analyses: ClinVar / dbSNP / population frequency / call quality ---\n")
+set.seed(1)
+
+col_ok     <- function(d, nm) nm %in% names(d)
+is_missing <- function(x) is.na(x) | x %in% c("", ".", "NA")
+map_unique <- function(x, f) { u <- unique(x); f(u)[match(x, u)] }            # run f once per distinct value
+to_num     <- function(x) suppressWarnings(as.numeric(ifelse(is_missing(x), NA_character_, x)))
+safe_max   <- function(x) if (all(is.na(x))) NA_real_ else max(x, na.rm = TRUE)
+max_num    <- function(x) map_unique(x, function(u) {                         # "0.01,0.002" -> 0.01
+  vapply(strsplit(ifelse(is_missing(u), "", u), "[,;|]"), function(v) {
+    v <- suppressWarnings(as.numeric(v)); if (length(v) == 0 || all(is.na(v))) NA_real_ else max(v, na.rm = TRUE) }, numeric(1)) })
+
+save_gg <- function(p, fname, w = 14, h = 8) {
+  CairoPNG(file.path(plots_dir, fname), width = w, height = h, units = "in", res = 300)
+  on.exit(invisible(dev.off()), add = TRUE)
+  print(p)
+  invisible(NULL)
+}
+safe_plot <- function(label, expr) {
+  cat("Generating", label, "...\n")
+  tryCatch(force(expr), error = function(e) cat("  [SKIPPED] ", label, ": ", conditionMessage(e), "\n", sep = ""))
+  invisible(NULL)
+}
+
+# ---- 1. one row per Sample x site (INFO/FORMAT fields repeat on every transcript row) ----------------
+sites <- df %>% distinct(Sample, CHROM, POS, REF, ALT, .keep_all = TRUE)
+for (cn in c("Zygosity", "VAF", "Sample_DP", "GQ", "QUAL", "QD", "FS", "MQ", "SOR", "ReadPosRankSum",
+             "MQRankSum", "BaseQRankSum", "CLNSIG", "CLNREVSTAT", "CLNDN", "ID", "RS", "CAF", "COMMON", "VC"))
+  if (!col_ok(sites, cn)) sites[[cn]] <- NA_character_
+num_cols <- c("VAF", "Sample_DP", "GQ", "QUAL", "QD", "FS", "MQ", "SOR", "ReadPosRankSum", "MQRankSum", "BaseQRankSum")
+sites <- sites %>% mutate(across(all_of(num_cols), to_num))
+sites$Site_Key <- paste(sites$CHROM, sites$POS, sites$REF, sites$ALT, sep = ":")
+sites$Zyg <- case_when(grepl("^het", tolower(sites$Zygosity)) ~ "Het",
+                       grepl("^hom", tolower(sites$Zygosity)) ~ "Hom", TRUE ~ "Unknown")
+
+# variant type, indel size, transition/transversion (computed from REF/ALT, independent of dbSNP "VC")
+alt1 <- sub(",.*$", "", sites$ALT)
+sites$Variant_Type <- case_when(grepl("^<|\\*", alt1) ~ "Other / symbolic",
+                                nchar(sites$REF) == 1 & nchar(alt1) == 1 ~ "SNV",
+                                nchar(sites$REF) == nchar(alt1) ~ "MNV",
+                                nchar(alt1) > nchar(sites$REF) ~ "Insertion",
+                                TRUE ~ "Deletion")
+sites$Indel_Size <- nchar(alt1) - nchar(sites$REF)
+sites$Is_Ti <- paste0(sites$REF, alt1) %in% c("AG", "GA", "CT", "TC")
+
+# ---- 2. population frequency -------------------------------------------------------------------------
+af_cols <- setdiff(grep("^(AF_|gnomAD|gnomad)", names(sites), value = TRUE), "AF_max")
+af_num_cols <- character(0)
+for (cn in af_cols) { sites[[paste0(cn, "_num")]] <- max_num(sites[[cn]]); af_num_cols <- c(af_num_cols, paste0(cn, "_num")) }
+if (any(!is_missing(sites$CAF))) {       # dbSNP CAF = "ref_freq,alt_freq,..." -> alternate allele frequency = 1 - ref_freq
+  sites$CAF_alt_num <- map_unique(sites$CAF, function(u) {
+    u2 <- ifelse(is_missing(u), NA_character_, u)
+    first <- suppressWarnings(as.numeric(sub(",.*$", "", u2)))
+    ifelse(!is.na(u2) & grepl(",", u2), 1 - first, NA_real_) })
+  af_num_cols <- c(af_num_cols, "CAF_alt_num")
+}
+sites$AF_max <- if (length(af_num_cols)) do.call(pmax, c(unname(as.list(sites[af_num_cols])), list(na.rm = TRUE))) else NA_real_
+rs_known    <- grepl("^rs[0-9]+", sites$ID) | !is_missing(sites$RS)
+common_flag <- !is_missing(sites$COMMON) & sites$COMMON %in% c("1", "true", "TRUE", "True", "YES", "yes")
+freq_levels <- c("Ultra-rare (<0.1%)", "Rare (0.1-1%)", "Low-frequency (1-5%)", "Common (>=5%)",
+                 "Common (dbSNP COMMON flag, >=1%)", "In dbSNP, no frequency", "Novel (no rsID / no frequency)")
+sites$Freq_Class <- factor(case_when(
+  !is.na(sites$AF_max) & sites$AF_max >= 0.05  ~ freq_levels[4],
+  !is.na(sites$AF_max) & sites$AF_max >= 0.01  ~ freq_levels[3],
+  !is.na(sites$AF_max) & sites$AF_max >= 0.001 ~ freq_levels[2],
+  !is.na(sites$AF_max)                         ~ freq_levels[1],
+  common_flag                                  ~ freq_levels[5],
+  rs_known                                     ~ freq_levels[6],
+  TRUE                                         ~ freq_levels[7]), levels = freq_levels)
+sites$Is_Rare <- (is.na(sites$AF_max) | sites$AF_max < 0.01) & !common_flag
+
+# ---- 3. ClinVar ---------------------------------------------------------------------------------------
+clin_levels <- c("Pathogenic", "Likely pathogenic", "Uncertain significance (VUS)", "Conflicting classifications",
+                 "Other (drug response / risk factor / etc.)", "Benign / Likely benign", "Not in ClinVar")
+clin_cols   <- c("#B2182B", "#EF8A62", "#FEE08B", "#8073AC", "#4393C3", "#66BD63", "#D9D9D9")
+names(clin_cols) <- clin_levels
+PLP <- c("Pathogenic", "Likely pathogenic")
+clnsig_class <- function(x) map_unique(x, function(u) {
+  l   <- tolower(ifelse(is_missing(u), "", u))
+  out <- rep(clin_levels[5], length(u))
+  out[l == ""]                              <- clin_levels[7]
+  out[grepl("benign", l)]                   <- clin_levels[6]
+  out[grepl("uncertain", l)]                <- clin_levels[3]
+  out[grepl("likely_pathogenic", l)]        <- clin_levels[2]
+  out[grepl("(^|[|,])pathogenic", l)]       <- clin_levels[1]     # also "Pathogenic/Likely_pathogenic"
+  out[grepl("conflicting", l)]              <- clin_levels[4]
+  out })
+review_stars <- function(x) map_unique(x, function(u) {            # ClinVar review status -> 0-4 stars
+  l <- tolower(ifelse(is_missing(u), "", u))
+  out <- ifelse(l == "", NA_real_, 0)
+  out[grepl("criteria_provided", l)]                    <- 1
+  out[grepl("multiple_submitters,_no_conflicts", l)]    <- 2
+  out[grepl("reviewed_by_expert_panel", l)]             <- 3
+  out[grepl("practice_guideline", l)]                   <- 4
+  out })
+sites$ClinVar_Class <- factor(clnsig_class(sites$CLNSIG), levels = clin_levels)
+sites$Review_Stars  <- review_stars(sites$CLNREVSTAT)
+has_clinvar <- any(sites$ClinVar_Class != "Not in ClinVar")
+all_samples_x <- sort(unique(df$Sample))
+cat("Sites table:", nrow(sites), "sample-level calls; ClinVar-annotated:",
+    sum(sites$ClinVar_Class != "Not in ClinVar"), "; with a population frequency:", sum(!is.na(sites$AF_max)), "\n")
+
+# ---- 4. tables ------------------------------------------------------------------------------------------
+clinvar_class_summary <- sites %>% group_by(ClinVar_Class) %>%
+  summarise(Distinct_Sites = n_distinct(Site_Key), Variant_Calls = n(), Samples = n_distinct(Sample), .groups = "drop")
+
+plp_calls <- sites %>% filter(ClinVar_Class %in% PLP, has_gene(Gene_Name))
+clinvar_plp <- plp_calls %>%
+  group_by(Gene_Name, Site_Key, HGVS.p, ClinVar_Class) %>%
+  summarise(Carriers = n_distinct(Sample), Het = sum(Zyg == "Het"), Hom = sum(Zyg == "Hom"),
+            Review_Stars = safe_max(Review_Stars), Impact = first(Annotation_Impact),
+            Max_AF = safe_max(AF_max),
+            Condition = substr(gsub("\\|", "; ", gsub("_", " ", first(CLNDN))), 1, 70), .groups = "drop") %>%
+  arrange(desc(Review_Stars), desc(Carriers), Gene_Name)
+
+clinvar_disease <- plp_calls %>% select(Sample, Site_Key, CLNDN) %>% distinct() %>%
+  separate_rows(CLNDN, sep = "[|;]") %>%
+  mutate(Disease = trimws(gsub("_", " ", CLNDN))) %>%
+  filter(!is.na(Disease) & !tolower(Disease) %in% c("", ".", "not specified", "not provided")) %>%
+  group_by(Disease) %>%
+  summarise(Carriers = n_distinct(Sample), Variants = n_distinct(Site_Key), .groups = "drop") %>%
+  arrange(desc(Carriers), desc(Variants))
+
+freq_class_summary <- sites %>% dplyr::count(Annotation_Impact, Freq_Class, name = "Variant_Calls") %>%
+  pivot_wider(names_from = Freq_Class, values_from = Variant_Calls, values_fill = 0)
+
+rare_functional <- sites %>%
+  filter(Annotation_Impact %in% c("HIGH", "MODERATE"), Is_Rare, has_gene(Gene_Name)) %>%
+  group_by(Gene_Name, Site_Key, HGVS.p, Annotation_Impact, ClinVar_Class) %>%
+  summarise(Carriers = n_distinct(Sample), Max_AF = safe_max(AF_max), .groups = "drop") %>%
+  arrange(desc(Carriers), Gene_Name) %>% head(200)
+
+variant_type_summary <- sites %>% group_by(Variant_Type) %>%
+  summarise(Variant_Calls = n(), Distinct_Sites = n_distinct(Site_Key), .groups = "drop") %>%
+  mutate(Percent = round(100 * Variant_Calls / sum(Variant_Calls), 2)) %>% arrange(desc(Variant_Calls))
+
+chr_levels <- c(as.character(1:22), "X", "Y", "M", "MT")
+chrom_counts <- sites %>% mutate(Chrom = sub("^chr", "", CHROM)) %>%
+  group_by(Chrom) %>% summarise(Variant_Calls = n(), Distinct_Sites = n_distinct(Site_Key), .groups = "drop") %>%
+  mutate(Chrom = factor(Chrom, levels = c(chr_levels, setdiff(unique(Chrom), chr_levels)))) %>% arrange(Chrom)
+
+robust_out <- function(x) { m <- median(x, na.rm = TRUE); s <- mad(x, na.rm = TRUE)
+  if (is.na(s) || s == 0) rep(FALSE, length(x)) else (abs(x - m) / s > 3.5) & !is.na(x) }
+qc_sample_table <- sites %>% group_by(Sample) %>%
+  summarise(Variants = n(), Het = sum(Zyg == "Het"), Hom = sum(Zyg == "Hom"),
+            Het_Hom_Ratio = ifelse(sum(Zyg == "Hom") > 0, round(sum(Zyg == "Het") / sum(Zyg == "Hom"), 2), NA_real_),
+            TiTv = ifelse(sum(Variant_Type == "SNV" & !Is_Ti) > 0,
+                          round(sum(Variant_Type == "SNV" & Is_Ti) / sum(Variant_Type == "SNV" & !Is_Ti), 2), NA_real_),
+            Median_DP  = median(Sample_DP, na.rm = TRUE), Median_GQ = median(GQ, na.rm = TRUE),
+            Median_VAF = round(median(VAF, na.rm = TRUE), 3),
+            Novel_Pct  = round(100 * mean(Freq_Class == freq_levels[7]), 1),
+            PLP_Sites  = sum(ClinVar_Class %in% PLP), .groups = "drop")
+qc_flags <- cbind(Variants = robust_out(qc_sample_table$Variants), TiTv = robust_out(qc_sample_table$TiTv),
+                  HetHom = robust_out(qc_sample_table$Het_Hom_Ratio), Novel = robust_out(qc_sample_table$Novel_Pct),
+                  Depth = robust_out(qc_sample_table$Median_DP))
+qc_sample_table$QC_Flag <- apply(qc_flags, 1, function(r) if (any(r)) paste(names(r)[r], collapse = ",") else "")
+qc_sample_table <- qc_sample_table %>% arrange(desc(QC_Flag != ""), desc(Variants))
+
+snpeff_warnings <- NULL
+if (col_ok(df_raw, "ERRORS_WARNINGS")) {
+  snpeff_warnings <- df_raw %>% filter(!is_missing(ERRORS_WARNINGS)) %>%
+    separate_rows(ERRORS_WARNINGS, sep = "[&,;]") %>% filter(!is_missing(ERRORS_WARNINGS)) %>%
+    dplyr::count(ERRORS_WARNINGS, name = "Records") %>% arrange(desc(Records))
+}
+
+# ---- 5. plots ---------------------------------------------------------------------------------------------
+th <- theme_bw(base_size = 13) + theme(plot.title = element_text(face = "bold", size = 15),
+                                       plot.subtitle = element_text(size = 10.5, color = "gray30"))
+
+# 24 ClinVar classification
+safe_plot("24 ClinVar classification", {
+  stopifnot(has_clinvar)
+  d <- clinvar_class_summary %>% filter(ClinVar_Class != "Not in ClinVar")
+  n_in <- sum(d$Distinct_Sites); n_all <- n_distinct(sites$Site_Key)
+  p <- ggplot(d, aes(x = ClinVar_Class, y = Distinct_Sites, fill = ClinVar_Class)) +
+    geom_col(color = "black", linewidth = 0.2, width = 0.7) +
+    geom_text(aes(label = paste0(format(Distinct_Sites, big.mark = ","), "  (", Samples, " samples)")), hjust = -0.05, size = 4) +
+    scale_fill_manual(values = clin_cols, guide = "none") + coord_flip(clip = "off") +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
+    labs(title = "ClinVar Clinical Significance of Cohort Variants",
+         subtitle = paste0(format(n_in, big.mark = ","), " of ", format(n_all, big.mark = ","),
+                           " distinct sites (", round(100 * n_in / n_all, 1), "%) are present in ClinVar. Bars = distinct genomic sites."),
+         x = NULL, y = "Distinct variant sites") + th
+  save_gg(p, "24-clinvar_classification.png", 13, 6)
+})
+
+# 25 ClinVar review status
+safe_plot("25 ClinVar review status", {
+  stopifnot(has_clinvar)
+  d <- sites %>% filter(ClinVar_Class != "Not in ClinVar", !is.na(Review_Stars)) %>%
+    distinct(Site_Key, ClinVar_Class, Review_Stars) %>% dplyr::count(ClinVar_Class, Review_Stars) %>%
+    mutate(Review_Stars = factor(Review_Stars, levels = 0:4,
+                                 labels = c("0 - no assertion", "1 - single submitter / conflicting", "2 - multiple submitters",
+                                            "3 - expert panel", "4 - practice guideline")))
+  p <- ggplot(d, aes(x = ClinVar_Class, y = n, fill = Review_Stars)) +
+    geom_col(color = "white") + coord_flip() +
+    scale_fill_brewer(palette = "YlGnBu", name = "ClinVar review level", drop = FALSE) +
+    labs(title = "Evidence Strength Behind ClinVar Classifications",
+         subtitle = "Higher review level = more reliable classification. Pathogenic calls with 0-1 stars should be confirmed before clinical use.",
+         x = NULL, y = "Distinct variant sites") + th + theme(legend.position = "top")
+  save_gg(p, "25-clinvar_review_status.png", 1000, 800)
+})
+
+# 26 genes with P/LP
+safe_plot("26 Pathogenic / likely pathogenic carriers per gene", {
+  stopifnot(nrow(plp_calls) > 0)
+  g <- plp_calls %>% group_by(Gene_Name, ClinVar_Class) %>% summarise(Carriers = n_distinct(Sample), .groups = "drop")
+  top <- g %>% group_by(Gene_Name) %>% summarise(tot = sum(Carriers), .groups = "drop") %>% slice_max(tot, n = 25, with_ties = FALSE)
+  g <- g %>% filter(Gene_Name %in% top$Gene_Name) %>% mutate(Gene_Name = factor(Gene_Name, levels = rev(top$Gene_Name)))
+  p <- ggplot(g, aes(x = Gene_Name, y = Carriers, fill = ClinVar_Class)) +
+    geom_col(color = "white") + coord_flip() +
+    geom_text(data = top %>% mutate(Gene_Name = factor(Gene_Name, levels = rev(top$Gene_Name))), aes(x = Gene_Name, y = tot, label = tot),
+              inherit.aes = FALSE, hjust = -0.3, size = 3.5) +
+    scale_fill_manual(values = clin_cols[PLP], name = "ClinVar class") +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+    labs(title = "Genes Carrying ClinVar Pathogenic / Likely Pathogenic Variants (Top 25)",
+         subtitle = "Number of samples carrying at least one P/LP variant in the gene.", x = NULL, y = "Carrier samples") +
+    th + theme(legend.position = "top")
+  save_gg(p, "26-clinvar_PLP_by_gene.png", 12, 8)
+})
+
+# 27 P/LP per sample
+safe_plot("27 P/LP burden per sample", {
+  stopifnot(has_clinvar)
+  d <- sites %>% filter(ClinVar_Class %in% PLP) %>% distinct(Sample, Site_Key, ClinVar_Class) %>%
+    dplyr::count(Sample, ClinVar_Class) %>%
+    tidyr::complete(Sample = all_samples_x, ClinVar_Class = PLP, fill = list(n = 0))
+  ord <- d %>% group_by(Sample) %>% summarise(t = sum(n), .groups = "drop") %>% arrange(t)
+  d$Sample <- factor(d$Sample, levels = ord$Sample)
+  p <- ggplot(d, aes(x = Sample, y = n, fill = ClinVar_Class)) + geom_col(width = 0.8) + coord_flip() +
+    scale_fill_manual(values = clin_cols[PLP], name = "ClinVar class") +
+    labs(title = "ClinVar Pathogenic / Likely Pathogenic Variants per Sample",
+         subtitle = "Samples at the bottom carry none. High counts in one sample may point to a clinically relevant carrier or an artefact.",
+         x = "Sample", y = "Distinct P/LP sites") + th +
+    theme(axis.text.y = element_text(size = 6), legend.position = "top",
+          legend.direction = "horizontal",
+          plot.title.position = "plot",        # Align title to full plot width
+          plot.subtitle.position = "plot",     # Align subtitle to full plot width
+          plot.title = element_text(size = 13, face = "bold", margin = margin(b = 6)),
+          plot.subtitle = element_text(size = 9, margin = margin(b = 15)) # Adds breathing room below subtitle
+          )
+  save_gg(p, "27-clinvar_PLP_per_sample.png", 12, 10)
+})
+
+# 28 diseases
+safe_plot("28 conditions linked to P/LP variants", {
+  stopifnot(nrow(clinvar_disease) > 0)
+  d <- head(clinvar_disease, 20) %>% mutate(Disease = stringr::str_trunc(Disease, 70)) %>% distinct(Disease, .keep_all = TRUE) %>% mutate(Disease = factor(Disease, levels = rev(Disease)))
+  p <- ggplot(d, aes(x = Disease, y = Carriers)) + geom_col(fill = "#B2182B", width = 0.7) +
+    geom_text(aes(label = Carriers), hjust = -0.3, size = 3.6) + coord_flip() +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+    labs(title = "Conditions Associated with Pathogenic / Likely Pathogenic Variants (CLNDN, Top 20)",
+         subtitle = "Samples carrying a P/LP variant annotated with the condition. A variant can list several conditions.",
+         x = NULL, y = "Carrier samples") + th
+  save_gg(p, "28-clinvar_PLP_conditions.png", 13, 8)
+})
+
+# 29 AF distribution
+safe_plot("29 allele-frequency distributions", {
+  stopifnot(length(af_num_cols) > 0)
+  d <- sites %>% distinct(Site_Key, .keep_all = TRUE) %>% select(Site_Key, all_of(af_num_cols)) %>%
+    tidyr::pivot_longer(-Site_Key, names_to = "Source", values_to = "AF") %>% filter(!is.na(AF), AF > 0) %>%
+    mutate(Source = sub("_num$", "", Source))
+  stopifnot(nrow(d) > 0)
+  p <- ggplot(d, aes(x = log10(AF))) + geom_histogram(bins = 40, fill = "#2b5d8a", color = "white") +
+    facet_wrap(~Source, scales = "free_y") + geom_vline(xintercept = log10(c(0.001, 0.01)), linetype = "dashed", color = "red") +
+    labs(title = "Population Allele-Frequency Distribution of Cohort Variants",
+         subtitle = "Per source, distinct sites with a reported frequency > 0. Red lines: 0.1% and 1%. Sources: dbSNP/ClinVar-supplied AF fields.",
+         x = "log10(allele frequency)", y = "Distinct sites") + th
+  save_gg(p, "29-allele_frequency_distribution.png", 13, 8)
+})
+
+# 30 frequency class x impact
+safe_plot("30 frequency class by impact", {
+  d <- sites %>% dplyr::count(Annotation_Impact, Freq_Class) %>%
+    mutate(Annotation_Impact = factor(Annotation_Impact, levels = c("HIGH", "MODERATE", "LOW", "MODIFIER")))
+  fcols <- c("#08306B", "#2171B5", "#6BAED6", "#FDAE6B", "#E6550D", "#BDBDBD", "#636363"); names(fcols) <- freq_levels
+  p <- ggplot(d, aes(x = Annotation_Impact, y = n, fill = Freq_Class)) +
+    geom_col(position = "fill", color = "white") + scale_y_continuous(labels = scales::percent) +
+    scale_fill_manual(values = fcols, name = "Population frequency class", drop = FALSE) +
+    labs(title = "Rarity of Variants by Predicted Functional Impact",
+         subtitle = "Damaging (HIGH/MODERATE) variants are expected to be rarer than MODIFIER variants. 'Novel' = no rsID and no frequency in the annotation sources.",
+         x = "Predicted impact tier", y = "Share of variant calls") + th + theme(legend.position = "right")
+  save_gg(p, "30-frequency_class_by_impact.png", 13, 7)
+})
+
+# 31 novel fraction vs burden
+safe_plot("31 novel fraction per sample", {
+  d <- qc_sample_table
+  lab <- d %>% filter(QC_Flag != "" | rank(-Novel_Pct, ties.method = "first") <= 5)
+  p <- ggplot(d, aes(x = Variants, y = Novel_Pct)) + geom_point(size = 3, color = "#2b5d8a", alpha = 0.8) +
+    ggrepel::geom_text_repel(data = lab, aes(label = Sample), size = 3, max.overlaps = 30) +
+    geom_hline(yintercept = median(d$Novel_Pct, na.rm = TRUE), linetype = "dashed", color = "red") +
+    labs(title = "Novel (Unannotated-in-dbSNP) Variant Fraction vs Sample Burden",
+         subtitle = "A high novel fraction together with high burden can indicate artefacts or a different ancestry. Dashed line = cohort median.",
+         x = "Variant calls per sample", y = "% novel calls") + th
+  save_gg(p, "31-novel_fraction_vs_burden.png", 11, 7)
+})
+
+# 32 rare functional burden per sample
+safe_plot("32 rare functional burden", {
+  d <- sites %>% filter(Annotation_Impact %in% c("HIGH", "MODERATE"), Is_Rare) %>%
+    dplyr::count(Sample, Annotation_Impact) %>%
+    tidyr::complete(Sample = all_samples_x, Annotation_Impact = c("HIGH", "MODERATE"), fill = list(n = 0))
+  ord <- d %>% group_by(Sample) %>% summarise(t = sum(n), .groups = "drop") %>% arrange(t)
+  d$Sample <- factor(d$Sample, levels = ord$Sample)
+  p <- ggplot(d, aes(x = Sample, y = n, fill = Annotation_Impact)) + geom_col(width = 0.8) + coord_flip() +
+    scale_fill_manual(values = c(HIGH = "#D73027", MODERATE = "#FC8D59"), name = "Impact") +
+    labs(title = "Rare Protein-Altering Variant Burden per Sample",
+         subtitle = "HIGH / MODERATE impact variants with population frequency < 1% (or no frequency) and not flagged COMMON.",
+         x = "Sample", y = "Rare functional variants") + th + theme(axis.text.y = element_text(size = 6), legend.position = "top")
+  save_gg(p, "32-rare_functional_burden_per_sample.png", 12, 10)
+})
+
+# 33 variant types
+safe_plot("33 variant type distribution", {
+  d <- variant_type_summary %>% mutate(Variant_Type = reorder(Variant_Type, Variant_Calls))
+  p <- ggplot(d, aes(x = Variant_Type, y = Variant_Calls, fill = Variant_Type)) +
+    geom_col(color = "black", linewidth = 0.2, width = 0.7) +
+    geom_text(aes(label = paste0(format(Variant_Calls, big.mark = ","), " (", Percent, "%)")), hjust = -0.1, size = 4) +
+    coord_flip(clip = "off") + scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
+    scale_fill_brewer(palette = "Set2", guide = "none") +
+    labs(title = "Variant Class Distribution", subtitle = "Derived from REF/ALT: SNV, MNV, insertion, deletion.", x = NULL, y = "Variant calls") + th
+  save_gg(p, "33-variant_type_distribution.png", 11, 5)
+})
+
+# 34 indel sizes
+safe_plot("34 indel size distribution", {
+  d <- sites %>% filter(Variant_Type %in% c("Insertion", "Deletion")) %>% mutate(Size = pmax(pmin(Indel_Size, 30), -30))
+  stopifnot(nrow(d) > 0)
+  p <- ggplot(d, aes(x = Size, fill = Variant_Type)) + geom_histogram(binwidth = 1, color = "white") +
+    scale_fill_manual(values = c(Insertion = "#1B9E77", Deletion = "#D95F02"), name = NULL) +
+    labs(title = "Insertion / Deletion Size Distribution",
+         subtitle = "Length change in bp (negative = deletion). Sizes beyond +/-30 bp are pooled. Excess of multiples of 3 suggests in-frame bias in coding regions.",
+         x = "Indel size (bp)", y = "Variant calls") + th + theme(legend.position = "top")
+  save_gg(p, "34-indel_size_distribution.png", 12, 6)
+})
+
+# 35 Ti/Tv
+safe_plot("35 Ti/Tv per sample", {
+  d <- qc_sample_table %>% filter(!is.na(TiTv)); stopifnot(nrow(d) > 0)
+  d$Sample <- factor(d$Sample, levels = d$Sample[order(d$TiTv)])
+  p <- ggplot(d, aes(x = Sample, y = TiTv)) + geom_col(fill = "#2b5d8a", width = 0.8) + coord_flip() +
+    geom_hline(yintercept = median(d$TiTv), linetype = "dashed", color = "red") +
+    labs(title = "Transition / Transversion (Ti/Tv) Ratio per Sample",
+         subtitle = "SNV quality check. Typical values: ~2.8-3.3 for exome, ~2.0-2.1 for whole genome. Red = cohort median; strong outliers suggest artefacts.",
+         x = "Sample", y = "Ti/Tv") + th + theme(axis.text.y = element_text(size = 6))
+  save_gg(p, "35-titv_per_sample.png", 11, 10)
+})
+
+# 36 zygosity
+safe_plot("36 zygosity per sample", {
+  d <- sites %>% filter(Zyg != "Unknown") %>% dplyr::count(Sample, Zyg); stopifnot(nrow(d) > 0)
+  ord <- d %>% group_by(Sample) %>% summarise(t = sum(n), .groups = "drop") %>% arrange(t)
+  d$Sample <- factor(d$Sample, levels = ord$Sample)
+  p <- ggplot(d, aes(x = Sample, y = n, fill = Zyg)) + geom_col(width = 0.8) + coord_flip() +
+    scale_fill_manual(values = c(Het = "#4393C3", Hom = "#D6604D"), name = "Genotype") +
+    labs(title = "Heterozygous vs Homozygous Variant Calls per Sample",
+         subtitle = "Het/Hom ratio outliers can reveal contamination, consanguinity or calling problems.", x = "Sample", y = "Variant calls") +
+    th + theme(axis.text.y = element_text(size = 6), legend.position = "top")
+  save_gg(p, "36-zygosity_per_sample.png", 11, 10)
+})
+
+# 37 VAF
+safe_plot("37 VAF distribution", {
+  d <- sites %>% filter(!is.na(VAF), VAF >= 0, VAF <= 1); stopifnot(nrow(d) > 0)
+  p <- ggplot(d, aes(x = VAF, fill = Zyg)) + geom_histogram(bins = 50, color = "white") +
+    scale_fill_manual(values = c(Het = "#4393C3", Hom = "#D6604D", Unknown = "#BDBDBD"), name = "Genotype") +
+    geom_vline(xintercept = c(0.5, 1), linetype = "dashed", color = "gray30") +
+    labs(title = "Variant Allele Fraction (VAF) Distribution",
+         subtitle = "Germline calls should peak near 0.5 (het) and 1.0 (hom). Excess at low VAF points to mosaicism, contamination or artefacts.",
+         x = "VAF", y = "Variant calls") + th + theme(legend.position = "top")
+  save_gg(p, "37-vaf_distribution.png", 12, 6)
+})
+
+# 38 depth / GQ / QUAL
+safe_plot("38 depth and quality distributions", {
+  d <- sites %>% transmute(`log10(Sample_DP)` = log10(Sample_DP + 1), GQ = GQ, `log10(QUAL)` = log10(QUAL + 1)) %>%
+    tidyr::pivot_longer(everything(), names_to = "Metric", values_to = "Value") %>% filter(!is.na(Value), is.finite(Value))
+  stopifnot(nrow(d) > 0)
+  p <- ggplot(d, aes(x = Value)) + geom_histogram(bins = 50, fill = "#2b5d8a", color = "white") +
+    facet_wrap(~Metric, scales = "free", nrow = 1) +
+    labs(title = "Per-Call Depth, Genotype Quality and Site Quality",
+         subtitle = "Low depth or GQ calls are less reliable. Distributions are shown after the pipeline's SnpSift filtering.", x = NULL, y = "Variant calls") + th
+  save_gg(p, "38-depth_quality_distributions.png", 14, 5)
+})
+
+# 39 GATK site-level annotations
+safe_plot("39 GATK annotation QC", {
+  d <- sites %>% distinct(Site_Key, .keep_all = TRUE) %>%
+    transmute(QD, `log10(FS+1)` = log10(FS + 1), MQ, SOR, ReadPosRankSum, MQRankSum, BaseQRankSum)
+  d <- d[sample(nrow(d), min(nrow(d), 2e5)), ] %>%
+    tidyr::pivot_longer(everything(), names_to = "Metric", values_to = "Value") %>% filter(!is.na(Value), is.finite(Value))
+  stopifnot(nrow(d) > 0)
+  p <- ggplot(d, aes(x = Value)) + geom_histogram(bins = 50, fill = "#4393C3", color = "white") +
+    facet_wrap(~Metric, scales = "free", ncol = 4) +
+    labs(title = "GATK Site-Level Annotation Distributions (post-filter QC)",
+         subtitle = "Distinct sites. QD/MQ high and FS/SOR low indicate clean calls; RankSum values should centre near 0.", x = NULL, y = "Sites") + th
+  save_gg(p, "39-gatk_annotation_qc.png", 14, 8)
+})
+
+# 40 per chromosome
+safe_plot("40 variants per chromosome", {
+  p <- ggplot(chrom_counts, aes(x = Chrom, y = Variant_Calls)) + geom_col(fill = "#2b5d8a", width = 0.75) +
+    geom_text(aes(label = format(Variant_Calls, big.mark = ",")), vjust = -0.4, size = 3) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+    labs(title = "Variant Calls per Chromosome", subtitle = "Raw counts (not normalised for chromosome length or exome capture size).",
+         x = "Chromosome", y = "Variant calls") + th
+  save_gg(p, "40-variants_per_chromosome.png", 13, 6)
+})
+
+# 41 transcript biotype
+safe_plot("41 transcript biotype", {
+  d <- df %>% filter(!is_missing(Transcript_BioType)) %>% dplyr::count(Transcript_BioType) %>% arrange(desc(n))
+  stopifnot(nrow(d) > 0)
+  d <- bind_rows(head(d, 10), if (nrow(d) > 10) tibble(Transcript_BioType = "other", n = sum(d$n[-(1:10)])) else NULL) %>%
+    mutate(Transcript_BioType = reorder(Transcript_BioType, n))
+  p <- ggplot(d, aes(x = Transcript_BioType, y = n)) + geom_col(fill = "#1B9E77", width = 0.7) +
+    geom_text(aes(label = format(n, big.mark = ",")), hjust = -0.1, size = 3.6) + coord_flip(clip = "off") +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.2))) +
+    labs(title = "Transcript Biotype of Annotated Variants", subtitle = "Share of calls in protein-coding vs non-coding transcripts.", x = NULL, y = "Variant calls") + th
+  save_gg(p, "41-transcript_biotype.png", 11, 6)
+})
+
+# 42 protein lollipop
+safe_plot("42 protein lollipop plots", {
+  has_aapos <- col_ok(df, "AA.pos")
+  lol <- df %>% filter(has_gene(Gene_Name), Annotation_Impact %in% c("HIGH", "MODERATE"), HGVS.p != ".") %>%
+    mutate(AA_Pos = suppressWarnings(as.numeric(stringr::str_extract(HGVS.p, "[0-9]+"))),
+           Prot_Len = if (has_aapos) suppressWarnings(as.numeric(sub("^.*/", "", AA.pos))) else NA_real_,
+           Consequence = top_consequence_vec(Annotation)) %>% filter(!is.na(AA_Pos))
+  sm <- lol %>% group_by(Gene_Name, AA_Pos, HGVS.p, Consequence) %>% summarise(Carriers = n_distinct(Sample), .groups = "drop")
+  tg <- sm %>% group_by(Gene_Name) %>% summarise(tot = sum(Carriers), npos = n_distinct(AA_Pos), .groups = "drop") %>%
+    filter(npos >= 2) %>% slice_max(tot, n = 6, with_ties = FALSE)
+  stopifnot(nrow(tg) > 0)
+  sm <- sm %>% filter(Gene_Name %in% tg$Gene_Name) %>% mutate(Gene_Name = factor(Gene_Name, levels = tg$Gene_Name))
+  len <- lol %>% filter(Gene_Name %in% tg$Gene_Name) %>% group_by(Gene_Name) %>%
+    summarise(Prot_Len = safe_max(Prot_Len), Max_Pos = max(AA_Pos), .groups = "drop") %>%
+    mutate(Prot_Len = ifelse(is.na(Prot_Len), Max_Pos * 1.05, pmax(Prot_Len, Max_Pos)), Gene_Name = factor(Gene_Name, levels = tg$Gene_Name))
+  blank <- bind_rows(len %>% transmute(Gene_Name, AA_Pos = 0, Carriers = 0), len %>% transmute(Gene_Name, AA_Pos = Prot_Len, Carriers = 0))
+  p <- ggplot(sm, aes(x = AA_Pos, y = Carriers)) +
+    geom_blank(data = blank) +
+    geom_segment(aes(xend = AA_Pos, yend = 0), color = "gray50") +
+    geom_point(aes(color = Consequence), size = 3) +
+    ggrepel::geom_text_repel(data = sm %>% filter(Carriers >= 2), aes(label = HGVS.p), size = 3, max.overlaps = 20) +
+    facet_wrap(~Gene_Name, scales = "free", ncol = 2) +
+    labs(title = "Protein-Level Mutation Positions in the Most Recurrently Altered Genes",
+         subtitle = "Each lollipop = one amino-acid change (HIGH/MODERATE impact); height = number of carrier samples. Clusters suggest functional hotspots.",
+         x = "Amino-acid position", y = "Carrier samples") + th + theme(legend.position = "top")
+  save_gg(p, "42-protein_lollipop_top_genes.png", 14, 10)
+})
+
+# 43 SnpEff warnings
+safe_plot("43 annotation warnings", {
+  stopifnot(!is.null(snpeff_warnings), nrow(snpeff_warnings) > 0)
+  d <- head(snpeff_warnings, 12) %>% mutate(ERRORS_WARNINGS = reorder(ERRORS_WARNINGS, Records))
+  p <- ggplot(d, aes(x = ERRORS_WARNINGS, y = Records)) + geom_col(fill = "#D95F02", width = 0.7) +
+    geom_text(aes(label = format(Records, big.mark = ",")), hjust = -0.1, size = 3.6) + coord_flip(clip = "off") +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.2))) +
+    labs(title = "Annotation Warnings / Errors Reported by the Annotator",
+         subtitle = "e.g. WARNING_REF_DOES_NOT_MATCH_GENOME suggests a reference mismatch; INCOMPLETE transcript warnings affect HGVS reliability.",
+         x = NULL, y = "Annotation records") + th
+  save_gg(p, "43-annotation_warnings.png", 12, 5)
+})
+
+# ---- 6. add the new tables to the Excel workbook (re-saved) and to an RData for the Rmd -------------------
+add_sheet <- function(name, d) {
+  if (is.null(d) || !is.data.frame(d) || nrow(d) == 0) return(invisible(NULL))
+  addWorksheet(wb, name); writeData(wb, name, d)
+  addStyle(wb, name, style = header_style, rows = 1, cols = 1:ncol(d))
+  setColWidths(wb, name, cols = 1:ncol(d), widths = "auto")
+}
+add_sheet("12. ClinVar Class Summary", clinvar_class_summary)
+add_sheet("13. ClinVar P-LP Variants", clinvar_plp)
+add_sheet("14. ClinVar P-LP Conditions", clinvar_disease)
+add_sheet("15. Frequency Class x Impact", freq_class_summary)
+add_sheet("16. Rare Functional Variants", rare_functional)
+add_sheet("17. Sample QC Summary", qc_sample_table)
+add_sheet("18. Variant Types", variant_type_summary)
+add_sheet("19. Chromosome Counts", chrom_counts)
+add_sheet("20. Annotation Warnings", snpeff_warnings)
+saveWorkbook(wb, file.path(myargs[1], excel_output_name), overwrite = TRUE)
+
+extra_flags <- list(has_clinvar = has_clinvar, af_sources = sub("_num$", "", af_num_cols),
+                    n_sites_calls = nrow(sites), n_with_af = sum(!is.na(sites$AF_max)),
+                    n_in_clinvar = sum(sites$ClinVar_Class != "Not in ClinVar"),
+                    titv_overall = {s <- sites$Variant_Type == "SNV"; round(sum(s & sites$Is_Ti) / max(1, sum(s & !sites$Is_Ti)), 2)})
+save(clinvar_class_summary, clinvar_plp, clinvar_disease, freq_class_summary, rare_functional, variant_type_summary,
+     chrom_counts, qc_sample_table, snpeff_warnings, extra_flags,
+     file = file.path(myargs[1], "report_data_extra.RData"))
+cat("Extended analyses finished.\n\n")
+# ===================== END OF ADDED [E] BLOCK ================================
 
 # =============================================================================
 cat("All analyses and plots generated successfully.\n")
@@ -2636,11 +3222,25 @@ output_pdf_path <- file.path(myargs[1], output_pdf_name)
 
 my_data_file <- file.path(myargs[1], "report_data.RData")
 
+# CHANGED [14]: (a) Rmd path now comes from argument 4 / default (was NA);
+# (b) the YAML subtitle uses params$variant_type_title and params$annotation_tool, which were never
+#     declared or passed -> empty subtitle "( )";  (c) render in a clean environment, not this global
+#     environment, so objects from this script cannot leak into / be overwritten by the report.
+stage_label <- switch(sub("_.*$", "", active_stage), Germline = "Germline", Somatic = "Somatic", "Variant")
+tool_label  <- if (grepl("VEP", active_stage, ignore.case = TRUE)) "VEP" else if (grepl("SnpEff", active_stage, ignore.case = TRUE)) "SnpEff" else "Annotation"
+
 rmarkdown::render(
-  input = myargs[4],
-   output_file = output_pdf_path,
-  params      = list(rdata_path = my_data_file,
-                     lib_path   = myargs[2])
+  input         = myargs[4],
+  output_file   = output_pdf_path,
+  output_dir    = myargs[1],
+  knit_root_dir = myargs[1],
+  intermediates_dir = tempdir(),
+  envir         = new.env(parent = globalenv()),
+  params        = list(rdata_path         = my_data_file,
+                       lib_path           = myargs[2],
+                       variant_type_title = stage_label,
+                       annotation_tool    = tool_label),
+  quiet = TRUE
 )
 
 cat("Success: Text-based narrative evaluation generated as '", output_pdf_name, "'\n", sep = "")
