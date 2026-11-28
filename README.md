@@ -51,7 +51,7 @@ Unlike a single monolithic tool, NGS-CDS is structured as a collection of modula
 - **Local execution** — Runs entirely on the local machine. No sequencing data is sent to external servers — ideal for institutions with strict data-privacy.
 - **Log Maintenance** — Every pipeline execution generates detailed, structured logs for auditing, debugging, reproducibility, and publication-grade reporting. A Console Window inside the GUI shows pipeline output, and pipeline-specific logs can be saved as `.txt` files for later review.
 - **PDF Report Generation** — Downstream R-based reporting produces publication-ready PDFs from annotated VCFs, including tumor mutational burden, gene-level penetrance, and hotspot variant summaries.
-
+- **Extended downstream analysis** — Nine downstream modules for RNA-seq (A1–A9) and five for variant calling (B1–B5), covering classification, immune profiling, survival, co-expression, mutational signatures, neoantigen prediction, and driver-gene prioritisation.- 
 ## Additional Downloads
 
 The following components are not included in this GitHub repository because they exceed GitHub's storage limits.
@@ -91,7 +91,7 @@ Alternatively, after the initial installation, launch the application from the d
 
 ### 1. RNA-seq Analysis Pipeline
 
-End-to-end transcriptomic analysis for cancer research — quality control, alignment, quantification, differential expression, and pathway inspection.
+End-to-end transcriptomic analysis for cancer research — quality control, alignment, quantification, differential expression, pathway inspection and downstream analysis.
 
 ### 2. Variant Calling Pipeline
 
@@ -161,7 +161,31 @@ NGS-CDS/
 └── .gitignore
 ```
 
-## Downstream Reporting
+## Downstream Analysis and Reporting 
+
+Beyond the two core pipelines, NGS-CDS provides optional downstream analysis modules that operate on pipeline output. Modules can be run individually, and every stage writes its results to the `logs/` directory and to the
+accompanying report folder.
+### RNA-Seq — Downstream Analysis
+After quantification, differential expression, and gene set enrichment, the
+RNA-seq output feeds the `DownstreamAnalysis` stage and its nine modules:
+
+fastq → **QC** → **STAR** (`*.bam`) → **featureCounts**
+(`CombinedCounts.featureCounts`) → **metadata** (`sample_groups.tsv`) →
+**DESeq2 Analysis** (`readcounts.RDS`, `df.RDS`, `dds.RDS`, `degenes.RDS`) →
+**DESeqResults** → **GeneEnrich_Results** → **Upregulated/Downregulated** →
+**edgeR Analysis** → **EdgeRResults** → **GSEA** → **DownstreamAnalysis** →
+**A1–A9**
+| Module | Focus |
+|--------|-------|
+| `A1_classifier` | Supervised sample-level classification built on expression features |
+| `A2_immune` | Immune-cell profiling and immune-signature scoring |
+| `A3_pathways` | Pathway-level interpretation of differential expression results |
+| `A4_drug` | Drug candidate and target mapping from deregulated genes |
+| `A5_embeddings` | Compact expression representations for clustering and visualisation |
+| `A6_survival` | Survival analysis linking expression features to clinical outcomes |
+| `A7_Coexpression` | Co-Expression Module Analysis (WGCNA) |
+| `A8_Transcription-Factor` | Transcription-Factor Activity Inference |
+| `A9_Composition Aware` | Composition-Aware / Cell-Type-Specific DE |
 
 ### RNA-Seq — Differential Expression & Functional Enrichment Report
 
@@ -181,6 +205,24 @@ The suite ships with an R Markdown-based report generator. After gene/transcript
 
 Reports are output as fully styled PDFs and PNGs with publication-quality figures, enrichment dot/bar/concept plots, and a session-level reproducibility footer.
 
+### Variant Calling — Downstream Analysis
+Once variants are called, annotated, and reconciled into `mergedLong`/`mergedWide`, five downstream modules extend the analysis beyond the standard report:
+fastq or BAM → **QC** → `bwa mem` → **AddOrReplaceReadGroups** →
+**MarkDuplicates** → **SplitNCigarReads** (optional) →
+**BaseRecalibrator/ApplyBQSR** → **HaplotypeCaller** (germline) or
+**Mutect2** (somatic) → germline: **VariantFiltration** + **SelectVariants**;
+somatic: **LearnReadOrientationModel** + **FilterMutectCalls** →
+**SnpEff** and/or **VEP** → **SnpSift annotate** → **SnpSift filter** →
+`mergedLong`/`mergedWide` → **PDF report plus plots** →
+**Downstream Analysis options** → **B1–B5**
+
+| Module | Focus |
+|--------|-------|
+| `B1` | Mutational Signature Decomposition |
+| `B2` | TMB + Neoantigen Prediction |
+| `B3` | Tissue-of-Origin Classifier |
+| `B4` | ML Driver-Gene Prioritisation |
+| `B5` | Pathogenicity Ensemble & Caller Concordance |
 ### Variant Calling — Clinical & Biological Cohort Evaluation Report
 
 The suite ships with an R Markdown-based report generator. After variant annotation, the report produces:
